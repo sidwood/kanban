@@ -14,6 +14,22 @@
 - Keep the WebView least-privileged. Use typed Tauri commands and events.
 - Run the Ticket gate before reporting `REVIEW-READY`.
 
+## Engineering standards
+
+- The standards in `~/code/kb/wiki/engineering/` are binding. Read the pages
+  a change touches before writing it.
+- A departure needs Sid's approval and an entry under "Approved overrides".
+  A departure that is not listed there is a defect to fix.
+
+### Approved overrides
+
+- Tracker ids as product data. Kanban builds a tracker, so an identifier
+  such as `KAN-T12` may appear where it is the product's own domain data:
+  code, fixtures, and tests that model tickets.
+- The exception stops there. An id that records which ticket, spec, or
+  requirement prompted a change, a `DR-` requirement id included, stays
+  out of code comments, test names, and commit messages.
+
 ## Commits
 
 - Repository hooks enforce CSpell and the commit-message convention.

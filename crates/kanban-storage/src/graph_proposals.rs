@@ -665,7 +665,7 @@ mod tests {
         assert_eq!(
             registered_edges(&database),
             vec![(1, 2)],
-            "the proposal's edges land as the executable graph (AC2)"
+            "the proposal's edges land as the executable graph"
         );
     }
 
@@ -701,7 +701,7 @@ mod tests {
         assert_eq!(
             registered_edges(&database),
             vec![(outside.id().value(), 1)],
-            "the inside edge is replaced by the approved graph; the outside edge stands (AC3)"
+            "the inside edge is replaced by the approved graph; the outside edge stands"
         );
     }
 

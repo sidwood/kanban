@@ -44,6 +44,11 @@ describe('roleOf', () => {
     expect(role('q')).toBe('spinbutton')
     expect(role('g')).toBe('slider')
   })
+
+  it('gives a hidden input no role at all', () => {
+    const root = mountHtml('<input id="hid" type="hidden" value="record-7">')
+    expect(roleOf(root.querySelector('#hid')!)).toBeNull()
+  })
 })
 
 describe('accessibleName', () => {

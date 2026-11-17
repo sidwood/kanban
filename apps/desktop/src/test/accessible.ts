@@ -65,7 +65,12 @@ export function roleOf(element: Element): string | null {
   const explicit = element.getAttribute('role')
   if (explicit) return explicit.split(/\s+/)[0] ?? null
   const tag = element.tagName.toLowerCase()
-  if (tag === 'input') return INPUT_ROLES[(element.getAttribute('type') ?? 'text').toLowerCase()] ?? 'textbox'
+  if (tag === 'input') {
+    const role = INPUT_ROLES[(element.getAttribute('type') ?? 'text').toLowerCase()]
+    // A type mapped to null is no role on purpose; only an unlisted
+    // type falls back to a text box.
+    return role !== undefined ? role : 'textbox'
+  }
   if (tag === 'a' && !element.hasAttribute('href')) return null
   return IMPLICIT_ROLES[tag] ?? null
 }

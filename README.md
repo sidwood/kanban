@@ -19,6 +19,9 @@ Requires Rust, Node.js, pnpm, `just`, and `pre-commit` on `PATH`.
 - `just build` — debug builds of the core and the desktop app.
 - `just dev` — run the core and the desktop app on this checkout's own
   data directory (see below).
+- `just stop-core` — stop the core this checkout's `just dev` session
+  started: the one serving `temp/dev-data`, asked through the core's own
+  stop request. No other core is touched, and it succeeds when none runs.
 
 A development session never opens the installed application's data
 directory. `just dev` creates `temp/dev-data` in the checkout (`temp/` is

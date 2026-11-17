@@ -8,6 +8,7 @@ import type {
 } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import ReviewConfigEditor from './ReviewConfigEditor.vue'
 
 const ticket = {
@@ -181,8 +182,10 @@ describe('the staged review editor', () => {
     await flushPromises()
 
     const error = wrapper.find('[data-testid="review-config-error"]')
-    expect(error.exists()).toBe(true)
-    expect(error.text()).toContain('model family')
+    expect([roleOf(error.element), accessibleName(error.element)]).toEqual([
+      'alert',
+      'the reviewer profile `same-model` shares the implementer’s `opus` model family',
+    ])
     expect(wrapper.find('[data-testid="review-config-standing"]').text()).toContain(
       'version 1',
     )

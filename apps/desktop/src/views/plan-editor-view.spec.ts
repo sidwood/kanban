@@ -5,6 +5,7 @@ import type { PlanGetResponse, PlanListResponse, ProjectListResponse } from '@ka
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
 import router from '../router'
+import { accessibleName, roleOf } from '../test/accessible'
 import PlanningView from './PlanningView.vue'
 
 const project = {
@@ -124,6 +125,12 @@ function specIds(wrapper: Awaited<ReturnType<typeof mountView>>) {
     .map((row) => row.find('span.font-mono').text())
 }
 
+// What a screen reader gets from one control the spec located by test id.
+const control = (wrapper: { get(selector: string): { element: Element } }, testid: string) => {
+  const { element } = wrapper.get(`[data-testid="${testid}"]`)
+  return [roleOf(element), accessibleName(element)]
+}
+
 describe('PlanningView', () => {
   it('lists every project and the plans of the first one', async () => {
     setActivePinia(createPinia())
@@ -214,7 +221,7 @@ describe('PlanningView', () => {
     setActivePinia(createPinia())
     const { wrapper, operations } = await mountedWithSelection()
 
-    expect(wrapper.find('[data-testid="plan-activate"]').exists()).toBe(true)
+    expect(control(wrapper, 'plan-activate')).toEqual(['button', 'Activate'])
     expect(wrapper.find('[data-testid="plan-replan"]').exists()).toBe(false)
     await wrapper.find('[data-testid="plan-activate"]').trigger('submit')
     await flushPromises()
@@ -223,13 +230,13 @@ describe('PlanningView', () => {
     const activeWrapper = wrapper
     await activeWrapper.find('[data-testid="plan-row-2"]').trigger('click')
     await flushPromises()
-    expect(activeWrapper.find('[data-testid="plan-replan"]').exists()).toBe(true)
+    expect(control(activeWrapper, 'plan-replan')).toEqual(['button', 'Replan'])
     expect(activeWrapper.find('[data-testid="plan-activate"]').exists()).toBe(false)
 
     await activeWrapper.find('[data-testid="plan-row-3"]').trigger('click')
     await flushPromises()
     expect(activeWrapper.find('[data-testid="plan-replan"]').exists()).toBe(false)
-    expect(activeWrapper.find('[data-testid="plan-archive"]').exists()).toBe(true)
+    expect(control(activeWrapper, 'plan-archive')).toEqual(['button', 'Archive'])
   })
 
   it('version switching shows the frozen shape beside the working one', async () => {
@@ -238,7 +245,7 @@ describe('PlanningView', () => {
 
     await wrapper.find('[data-testid="plan-row-2"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="plan-version-1"]').exists()).toBe(true)
+    expect(control(wrapper, 'plan-version-1')).toEqual(['button', 'v1'])
 
     await wrapper.find('[data-testid="plan-version-1"]').trigger('click')
     // The frozen order shows.

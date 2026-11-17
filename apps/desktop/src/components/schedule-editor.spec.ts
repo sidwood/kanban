@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { TicketRecord, SchedulePreviewResponse, ScheduleRecord } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import ScheduleEditor from './ScheduleEditor.vue'
 
 const ticket = {
@@ -66,7 +67,8 @@ async function fillRecurring(wrapper: ReturnType<typeof harness>['wrapper']) {
 describe('schedule-editor', () => {
   it('shows server-calculated activations and DST rules before saving', async () => {
     const { wrapper, operations } = harness()
-    expect(wrapper.find('[data-testid="schedule-ticket"]').exists()).toBe(true)
+    const picker = wrapper.get('[data-testid="schedule-ticket"]').element
+    expect([roleOf(picker), accessibleName(picker)]).toEqual(['combobox', 'Ticket'])
     await fillRecurring(wrapper)
     expect(wrapper.get('[data-testid="schedule-save"]').attributes('disabled')).toBeDefined()
     await wrapper.get('[data-testid="schedule-preview"]').trigger('click')

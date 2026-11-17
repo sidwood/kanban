@@ -9,6 +9,7 @@ import type {
 } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import router from '../router'
 import PlanningView from './PlanningView.vue'
 
@@ -161,10 +162,12 @@ describe('PlanningView diagnostics', () => {
     setActivePinia(createPinia())
     const { wrapper, operations } = await mountedWithDiagnostics()
 
-    const editor = wrapper.find('[data-testid="plan-editor"]')
-    expect(editor.exists()).toBe(true)
-    const panel = editor.find('[data-testid="plan-diagnostics"]')
-    expect(panel.exists(), 'the diagnostics sit inside the graph editor').toBe(true)
+    const editor = wrapper.get('[data-testid="plan-editor"]')
+    const panel = editor.get('[data-testid="plan-diagnostics"]')
+    expect([roleOf(panel.element), accessibleName(panel.element)]).toEqual([
+      'region',
+      'Diagnostics of the working shape',
+    ])
 
     expect(panel.find('[data-testid="plan-diagnostics-blocking"]').text()).toContain('blocked')
     expect(panel.find('[data-testid="plan-diagnostics-cycle-0"]').text()).toBe(
@@ -224,7 +227,9 @@ describe('PlanningView diagnostics', () => {
     expect(wrapper.find('[data-testid="plan-diagnostics-profile-0"]').text()).toBe(
       'Profile reference ghost-profile resolves to no catalogue entry.',
     )
-    expect(wrapper.find('[data-testid="plan-diagnostics-blocking"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="plan-diagnostics-blocking"]').text()).toBe(
+      'This graph is blocked: it cannot become executable yet.',
+    )
   })
 
   it('re-reads the retained graph when the view returns', async () => {
@@ -251,7 +256,9 @@ describe('PlanningView diagnostics', () => {
       { plan_id: 1, version: null },
       { plan_id: 1, version: null },
     ])
-    expect(second.find('[data-testid="plan-diagnostics-clear"]').exists()).toBe(true)
+    expect(second.get('[data-testid="plan-diagnostics-clear"]').text()).toBe(
+      'No blocking diagnostics.',
+    )
     expect(second.find('[data-testid="plan-diagnostics-blocking"]').exists()).toBe(false)
   })
 
@@ -319,7 +326,7 @@ describe('PlanningView diagnostics', () => {
     })
 
     const panel = wrapper.find('[data-testid="plan-diagnostics"]')
-    expect(panel.find('[data-testid="plan-diagnostics-clear"]').exists()).toBe(true)
+    expect(panel.get('[data-testid="plan-diagnostics-clear"]').text()).toBe('No blocking diagnostics.')
     expect(panel.find('[data-testid="plan-diagnostics-blocking"]').exists()).toBe(false)
   })
 

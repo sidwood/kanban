@@ -137,8 +137,7 @@ describe('PlanningView coverage matrix', () => {
 
     const wrapper = await mountView(transport)
 
-    const section = wrapper.find('[data-testid="coverage-matrix"]')
-    expect(section.exists()).toBe(true)
+    expect(wrapper.get('[data-testid="coverage-matrix"] h4').text()).toBe('Coverage matrix')
     expect(wrapper.find('[data-testid="coverage-version"]').text()).toBe('v2')
 
     const first = wrapper.find('[data-testid="coverage-row-CORE-S1-US1"]')
@@ -168,7 +167,9 @@ describe('PlanningView coverage matrix', () => {
 
     expect(reads.map((read) => read.spec_id)).toEqual([1, 2])
     expect(wrapper.find('[data-testid="coverage-version"]').text()).toBe('v1')
-    expect(wrapper.find('[data-testid="coverage-row-CORE-S2-US1"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="coverage-row-CORE-S2-US1"] span.font-mono').text()).toBe(
+      'CORE-S2-US1',
+    )
     expect(wrapper.find('[data-testid="coverage-gap-CORE-S2-US1"]').text()).toBe('uncovered')
   })
 

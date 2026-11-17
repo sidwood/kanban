@@ -199,7 +199,7 @@ describe('planning graph approval', () => {
 
     held.resolve({ spec_id: 2, version: 1, stories: [] })
     await flushPromises()
-    expect(wrapper.find('[data-testid="graph-proposal-22"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="graph-proposal-22"] span').text()).toBe('Graph 22')
   })
 
   it('keeps an in-flight approval on its original Spec without stale follow-up reads', async () => {
@@ -244,7 +244,7 @@ describe('planning graph approval', () => {
         request: expect.objectContaining({ proposal_id: 11 }),
       }),
     ])
-    expect(wrapper.find('[data-testid="graph-proposal-22"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="graph-proposal-22"] span').text()).toBe('Graph 22')
     expect(
       queries
         .filter((entry) => entry.name === 'ticket.graph.list')

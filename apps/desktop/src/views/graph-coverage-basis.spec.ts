@@ -207,6 +207,8 @@ describe('graph coverage basis', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="graph-blocking-11"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="graph-empty"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="graph-empty"]').text()).toContain(
+      'No Ticket graph has been proposed against this Spec.',
+    )
   })
 })

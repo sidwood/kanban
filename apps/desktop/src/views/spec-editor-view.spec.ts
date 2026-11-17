@@ -237,7 +237,7 @@ describe('SpecEditorView', () => {
     await flushPromises()
 
     const diff = wrapper.find('[data-testid="spec-diff"]')
-    expect(diff.exists()).toBe(true)
+    expect(diff.get('h4').text()).toBe('Diff v1 → v3')
     const solution = wrapper.find('[data-testid="spec-diff-section-solution"]')
     expect(solution.text()).toContain('− Immutable approved versions.')
     expect(solution.text()).toContain('+ Immutable approved versions, explicitly superseded.')

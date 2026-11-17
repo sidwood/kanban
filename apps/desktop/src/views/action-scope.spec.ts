@@ -13,6 +13,7 @@ import type {
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import { useCoverageMatrixStore } from '../stores/coverage-matrix'
 import { useGraphProposalsStore } from '../stores/graph-proposals'
 import { usePlanEditorStore } from '../stores/plan-editor'
@@ -185,7 +186,8 @@ describe('Project settings never carry a draft across a route change', () => {
 
     held.settle({ projects })
     await flushPromises()
-    expect(wrapper.find('[data-testid="settings-save"]').exists()).toBe(true)
+    const save = wrapper.get('[data-testid="settings-save"]').element
+    expect([roleOf(save), accessibleName(save)]).toEqual(['button', 'Save settings'])
   })
 
   it('drops a settings answer that lands after the route named another Project', async () => {
@@ -328,7 +330,7 @@ describe('Planning takes its scope from the route, never from what was retained'
     const state = planningHarness()
     const pinia = retainedProjectOne()
     const first = await mountAt(PlanningView, '/planning?project=1', state.transport, pinia)
-    expect(first.find('[data-testid="plan-editor"]').exists()).toBe(true)
+    expect(first.get('[data-testid="plan-editor"] [data-testid="plan-title"]').text()).toBe('ONE-P1')
     first.unmount()
     mounted.splice(mounted.indexOf(first), 1)
 
@@ -472,7 +474,7 @@ describe('Planning takes its scope from the route, never from what was retained'
     expect(state.commands.map((entry) => entry.name)).toEqual(['ticket.graph.approve'])
     expect((wrapper.get('[data-testid="coverage-spec"]').element as HTMLSelectElement).value)
       .toBe('22')
-    expect(wrapper.find('[data-testid="graph-proposal-9"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="graph-proposal-9"] span').text()).toBe('Graph 9')
     expect(wrapper.find('[data-testid="graph-proposal-1"]').exists()).toBe(false)
   })
 
@@ -652,7 +654,7 @@ describe('Activity derives its Role filter from the route in both directions', (
       }),
     })
     const first = await mountAt(HomeView, '/activity?project=3', state.transport, pinia)
-    expect(first.find('[data-testid="timeline-event-1"]').exists()).toBe(true)
+    expect(first.get('[data-testid="timeline-event-1"] span').text()).toBe('telemetry')
     first.unmount()
     mounted.splice(mounted.indexOf(first), 1)
 

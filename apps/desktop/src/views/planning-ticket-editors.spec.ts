@@ -98,7 +98,7 @@ describe('the planning surface keeps the per-Ticket execution editors', () => {
     const wrapper = await mountView(harness().transport)
 
     const schedule = wrapper.findComponent(ScheduleEditor)
-    expect(schedule.exists()).toBe(true)
+    expect(schedule.get('h2').text()).toBe('Schedule a Ticket')
     expect(schedule.props('tickets')).toEqual(tickets)
     expect(schedule.props('projectCode')).toBe('CORE')
   })
@@ -122,7 +122,7 @@ describe('the planning surface keeps the per-Ticket execution editors', () => {
     const wrapper = await mountView(harness().transport)
 
     const reviews = wrapper.findComponent(ReviewConfigEditor)
-    expect(reviews.exists()).toBe(true)
+    expect(reviews.get('h2').text()).toBe('Staged review')
     expect(reviews.props('tickets')).toEqual(tickets)
     expect(reviews.props('projectCode')).toBe('CORE')
   })

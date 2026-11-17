@@ -177,9 +177,10 @@ describe('the issue drawer detail', () => {
 
     expect(query).toHaveBeenCalledWith('review.history', { ticket_id: 8 })
     expect(query).toHaveBeenCalledWith('review.latest', { ticket_id: 8 })
-    expect(text('drawer-review-slot-71')).toContain('sol-reviewer')
+    expect(text('drawer-review-stage-0')).toContain('Stage 1 · waiting')
+    expect(text('drawer-review-slot-71')).toContain('sol-reviewer · required')
     expect(text('drawer-review-slot-71')).toContain('rejected')
-    expect(text('drawer-review-slot-72')).toContain('Human')
+    expect(text('drawer-review-slot-72')).toContain('Human · required')
     expect(text('drawer-review-slot-72')).toContain('no verdict')
     expect(text('drawer-review-attempt-1')).toContain('expired')
     expect(text('drawer-review-attempt-1')).toContain('gate expired')
@@ -193,10 +194,36 @@ describe('the issue drawer detail', () => {
     expect(query).toHaveBeenCalledWith('finding.list', { project_id: 1 })
     const shown = text('drawer-finding-f-1')
     expect(shown).toContain('p1')
+    expect(shown).toContain('in scope')
+    expect(shown).toContain('· blocking')
     expect(shown).toContain('Landing drops the integration branch.')
     expect(shown).toContain('crates/kanban-app/src/landing.rs:88')
-    expect(shown).toContain('Guard the branch before the merge.')
-    expect(shown).toContain('blocking')
+    expect(shown).toContain('Evidence — The landing log names the drop.')
+    expect(shown).toContain('Proposed — Guard the branch before the merge.')
+  })
+
+  it('says a finding that does not block is not blocking and out of scope', async () => {
+    await openDrawer([implementation()], 8, {
+      findings: [
+        {
+          ...finding,
+          id: 'f-3',
+          blocking: false,
+          finding: { ...finding.finding, in_scope: false, severity: 'p3' },
+        },
+      ],
+    })
+
+    expect(text('drawer-finding-f-3')).toContain('p3 · out of scope · not blocking')
+  })
+
+  it('says no review has run when the core holds none', async () => {
+    await openDrawer([implementation()], 8)
+
+    expect(text('drawer-reviews')).toContain('No review has run on this Ticket.')
+    expect(document.querySelector('[data-testid^="drawer-review-stage-"]')).toBeNull()
+    expect(document.querySelector('[data-testid^="drawer-review-attempt-"]')).toBeNull()
+    expect(document.querySelector('[data-testid="drawer-reviews-unreadable"]')).toBeNull()
   })
 
   it('leaves out findings recorded against another Ticket', async () => {
@@ -240,6 +267,48 @@ describe('the issue drawer detail', () => {
     expect(text('drawer-review-slot-71')).toContain('sol-reviewer')
     expect(text('drawer-review-slot-71')).toContain('rejected')
     expect(text('drawer-reviews')).not.toContain('No review has run')
+  })
+
+  it('never writes one Ticket\'s findings over another: a superseded read renders nowhere', async () => {
+    const releases: Array<() => void> = []
+    let findingsHeld = false
+    const { wrapper } = await openDrawer([implementation(), implementation({ id: 9, number: 14 })], 8, {
+      override: (name) => {
+        if (name === 'finding.list' && !findingsHeld) {
+          findingsHeld = true
+          return new Promise((resolve) => releases.push(() => resolve({ findings: [finding] })))
+        }
+        return undefined
+      },
+    })
+
+    await wrapper.find('[data-testid="open-ticket-9"]').trigger('click')
+    await flushPromises()
+    for (const release of releases) release()
+    await flushPromises()
+
+    expect(document.querySelector('[data-testid="drawer-finding-f-1"]')).toBeNull()
+    expect(text('drawer-findings')).toContain('No findings recorded against this Ticket.')
+    expect(text('drawer-reviews')).toContain('No review has run on this Ticket.')
+  })
+
+  it('never writes one Ticket\'s review over another: a superseded read renders nowhere', async () => {
+    const releases: Array<() => void> = []
+    const { wrapper } = await openDrawer([implementation(), implementation({ id: 9, number: 14 })], 8, {
+      override: (name, request) =>
+        name === 'review.latest' && (request as { ticket_id: number }).ticket_id === 8
+          ? new Promise((resolve) => releases.push(() => resolve({ review })))
+          : undefined,
+    })
+
+    await wrapper.find('[data-testid="open-ticket-9"]').trigger('click')
+    await flushPromises()
+    for (const release of releases) release()
+    await flushPromises()
+
+    expect(document.querySelector('[data-testid="drawer-review-slot-71"]')).toBeNull()
+    expect(text('drawer-reviews')).toContain('No review has run on this Ticket.')
+    expect(document.querySelector('[data-testid="drawer-review-decision"]')).toBeNull()
   })
 
   it('keeps showing the newer cached issue when the drawer read answers after it', async () => {

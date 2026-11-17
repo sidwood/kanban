@@ -160,3 +160,39 @@ fn a_core_that_never_serves_fails_the_start_loudly() {
     // Safety: still under the lock.
     unsafe { std::env::remove_var("KANBAN_CORE_BIN") };
 }
+
+#[test]
+fn a_core_that_refuses_to_start_has_its_own_reason_carried_into_the_failure() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _guard = ENV_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
+    let socket_path = dir.path().join("core.sock");
+    let reason = "this build understands database schema versions up to 69, but the database \
+                  was migrated past what it can read and needs version 71 or newer; run a \
+                  newer build, or restore the verified backup taken before that migration \
+                  from /scratch/backups";
+    let refusing_core = dir.path().join("refusing-core");
+    std::fs::write(
+        &refusing_core,
+        format!("#!/bin/sh\necho 'kanban core could not start: {reason}' >&2\nexit 1\n"),
+    )
+    .expect("the refusing core is written");
+    std::fs::set_permissions(&refusing_core, std::fs::Permissions::from_mode(0o755))
+        .expect("the refusing core is executable");
+    // Safety: the lock above serialises every env-writing test in
+    // this binary.
+    unsafe { std::env::set_var("KANBAN_CORE_BIN", &refusing_core) };
+
+    let refused = ensure_core_running(&socket_path).expect_err("a refusing core fails the start");
+
+    assert!(
+        refused.contains(&format!("kanban core could not start: {reason}")),
+        "the core's own message reaches the shell unchanged: {refused}"
+    );
+
+    // Safety: still under the lock.
+    unsafe { std::env::remove_var("KANBAN_CORE_BIN") };
+}

@@ -2990,11 +2990,16 @@ pub fn ensure_core_running(socket_path: &Path) -> Result<Option<Child>, String> 
     }
     let binary = locate_core_binary()?;
     let data_dir = socket_path.parent().unwrap_or_else(|| Path::new("."));
+    let capture = startup_capture();
+    let stderr = capture
+        .as_ref()
+        .and_then(|file| file.try_clone().ok())
+        .map_or_else(Stdio::null, Stdio::from);
     let mut child = Command::new(&binary)
         .arg(data_dir)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(stderr)
         // Own process group: signals aimed at the shell's group (a
         // Ctrl-C on `tauri dev`) must not reach the durable core.
         .process_group(0)
@@ -3018,8 +3023,9 @@ pub fn ensure_core_running(socket_path: &Path) -> Result<Option<Child>, String> 
                 return Ok(None);
             }
             return Err(format!(
-                "the core at {} exited before readiness: {status}",
-                binary.display()
+                "the core at {} exited before readiness: {status}{}",
+                binary.display(),
+                captured_reason(capture.as_ref())
             ));
         }
         std::thread::sleep(CORE_START_POLL);
@@ -3034,6 +3040,49 @@ pub fn ensure_core_running(socket_path: &Path) -> Result<Option<Child>, String> 
         binary.display(),
         CORE_START_TIMEOUT.as_secs()
     ))
+}
+
+/// An anonymous file the core's standard error is written to while it
+/// starts, so the reason a core refuses to start can reach the shell's
+/// own failure. The file has no name once it is open, so nothing is
+/// left behind, and a file that cannot be made only loses the reason.
+fn startup_capture() -> Option<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_nanos());
+    let path =
+        std::env::temp_dir().join(format!("kanban-core-start-{}-{unique}", std::process::id()));
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .append(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&path)
+        .ok()?;
+    let _ = std::fs::remove_file(&path);
+    Some(file)
+}
+
+/// What the core wrote to standard error while starting, as a suffix
+/// for the shell's failure; empty when it wrote nothing.
+fn captured_reason(capture: Option<&std::fs::File>) -> String {
+    use std::io::{Read, Seek, SeekFrom};
+
+    let Some(mut file) = capture else {
+        return String::new();
+    };
+    let mut text = String::new();
+    if file.seek(SeekFrom::Start(0)).is_err() || file.read_to_string(&mut text).is_err() {
+        return String::new();
+    }
+    let text = text.trim_end();
+    if text.is_empty() {
+        String::new()
+    } else {
+        format!(": {text}")
+    }
 }
 
 /// Where the core binary is: in debug and test builds an explicit

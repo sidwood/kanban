@@ -1,3 +1,4 @@
+// cspell:words spinbutton
 import { afterEach, describe, expect, it } from 'vitest'
 import { accessibleName, namesOf, roleOf } from './accessible'
 
@@ -22,7 +23,8 @@ describe('roleOf', () => {
       '<button id="b">Go</button><a id="l" href="/x">Go</a><a id="n">Go</a><h2 id="h">Go</h2>' +
         '<ul id="u"><li id="i">Go</li></ul><select id="s"></select><textarea id="t"></textarea>' +
         '<input id="c" type="checkbox"><input id="r" type="radio"><input id="x" type="text">' +
-        '<input id="m" type="submit"><table id="tb"></table><article id="a"></article>',
+        '<input id="m" type="submit"><table id="tb"></table><article id="a"></article>' +
+        '<input id="q" type="number"><input id="g" type="range">',
     )
     const role = (id: string): string | null => roleOf(root.querySelector(`#${id}`)!)
     expect(role('b')).toBe('button')
@@ -39,6 +41,8 @@ describe('roleOf', () => {
     expect(role('m')).toBe('button')
     expect(role('tb')).toBe('table')
     expect(role('a')).toBe('article')
+    expect(role('q')).toBe('spinbutton')
+    expect(role('g')).toBe('slider')
   })
 })
 

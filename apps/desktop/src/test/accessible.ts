@@ -1,3 +1,4 @@
+// cspell:words spinbutton
 // What a user or a screen reader gets from an element: its role and its
 // accessible name. Specs locate by test id, then assert these.
 
@@ -36,6 +37,7 @@ const INPUT_ROLES: Record<string, string | null> = {
   checkbox: 'checkbox',
   hidden: null,
   image: 'button',
+  number: 'spinbutton',
   radio: 'radio',
   range: 'slider',
   reset: 'button',

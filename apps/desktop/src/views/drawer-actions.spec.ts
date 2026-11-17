@@ -269,6 +269,28 @@ describe('the drawer footer actions', () => {
     expect(document.querySelector('[data-testid="drawer-unpark"]')).not.toBeNull()
   })
 
+  it('a refused Park reports the core message and leaves the state alone', async () => {
+    const state = harness({ tickets: [implementation({ state: 'ready' })] })
+    const core = state.command.getMockImplementation() as (
+      name: string,
+      request: unknown,
+    ) => Promise<unknown>
+    state.command.mockImplementation((name: string, request: unknown) =>
+      name === 'ticket.park'
+        ? Promise.reject({ code: 'invalid_request', message: 'executing work cannot be parked' })
+        : core(name, request),
+    )
+    await openDrawer(state)
+
+    await click('drawer-park')
+
+    expect(document.querySelector('[data-testid="drawer-action-error"]')?.textContent).toContain(
+      'executing work cannot be parked',
+    )
+    expect(document.querySelector('[data-testid="drawer-state"]')?.textContent).toContain('Ready')
+    expect(document.querySelector('[data-testid="drawer-unpark"]')).toBeNull()
+  })
+
   it.each([
     {
       command: 'Park',

@@ -1132,6 +1132,34 @@ describe('the human review decision in the drawer', () => {
     expect(document.querySelector('[data-testid="review-decision"]')).toBeNull()
   })
 
+  it('offers no decision on a review the core has closed', async () => {
+    const closed: ReviewExecutionRecord = { ...review, status: 'expired' }
+    const state = harness({ tickets: [implementation()], reviews: [closed] })
+    await openDrawer(state)
+
+    expect(document.querySelector('[data-testid="drawer-review-slot-72"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="drawer-review-decision"]')).toBeNull()
+  })
+
+  it('offers the human stage its decision once the core has reached it', async () => {
+    const ordered: ReviewExecutionRecord = {
+      ...review,
+      stages: [
+        { index: 0, status: 'approved', slots: [profileSlot(71, approval('Reviewed.'))] },
+        { index: 1, status: 'waiting', slots: [humanSlot(72)] },
+      ],
+    }
+    const state = harness({ tickets: [implementation()], reviews: [ordered] })
+    await openDrawer(state)
+
+    await click('drawer-review-decision')
+    await type('review-decision-summary', 'The slice holds; the gates are green.')
+    await click('review-decision-submit')
+
+    expect(issued(state, 'review.human.submit')[0]).toMatchObject({ slot_id: 72 })
+    expect(state.reviews.get(55).status).toBe('approved')
+  })
+
   it('Approve sends the review version, the review, the slot, the tip, and the summary', async () => {
     const state = harness({ tickets: [implementation()], reviews: [review] })
     await openDrawer(state)

@@ -186,39 +186,48 @@ prove_contract_verification_rejects_untracked() {
 # the tree.
 prove_citation_check_bites() {
   local tree="$work/citation-tree"
-  mkdir -p "$tree/crates/kanban-domain/src"
-  printf '// The queue drains in order (KAN-T31).\n' \
-    >"$tree/crates/kanban-domain/src/citation_probe.rs"
-  expect_failure "names a tracker or requirement id" \
-    "the citation check with a planted citation" \
-    python3 "$root/scripts/check_tracker_citations.py" "$tree"
-  rm "$tree/crates/kanban-domain/src/citation_probe.rs"
+  local judge="$root/scripts/check_tracker_citations.py"
+  local domain="crates/kanban-domain/src/citation_probe.rs"
 
-  # A trailing comment after code must be judged like a leading one.
-  printf 'fn probe() {} // drains in order (KAN-T31)\n' \
-    >"$tree/crates/kanban-domain/src/citation_probe.rs"
-  expect_failure "names a tracker or requirement id" \
-    "the citation check with a planted trailing citation" \
-    python3 "$root/scripts/check_tracker_citations.py" "$tree"
-  rm "$tree/crates/kanban-domain/src/citation_probe.rs"
-  python3 "$root/scripts/check_tracker_citations.py" "$tree" \
-    >"$work/citations-trailing.log" 2>&1 \
-    || fail "the citation check refused a clean tree:"$'\n'"$(cat "$work/citations-trailing.log")"
+  # Plant one file, require the judge to refuse it, withdraw it, and
+  # require the tree to read clean again.
+  plant_and_refuse() {
+    local relative="$1" content="$2" subject="$3"
+    mkdir -p "$tree/$(dirname "$relative")"
+    printf '%s' "$content" >"$tree/$relative"
+    expect_failure "names a tracker or requirement id" "$subject" \
+      python3 "$judge" "$tree"
+    rm "$tree/$relative"
+    python3 "$judge" "$tree" >"$work/citations-clean.log" 2>&1 \
+      || fail "the citation check refused a clean tree after $subject:"$'\n'"$(cat "$work/citations-clean.log")"
+  }
 
-  # A block-comment line must be judged wherever its block sits.
-  printf '/* the queue drains\n * in order (DR-PS-13)\n */\n' \
-    >"$tree/crates/kanban-domain/src/citation_probe.rs"
-  expect_failure "names a tracker or requirement id" \
-    "the citation check with a planted block-comment citation" \
-    python3 "$root/scripts/check_tracker_citations.py" "$tree"
-  rm "$tree/crates/kanban-domain/src/citation_probe.rs"
-  python3 "$root/scripts/check_tracker_citations.py" "$tree" \
-    >"$work/citations-clean.log" 2>&1 \
-    || fail "the citation check refused a clean tree:"$'\n'"$(cat "$work/citations-clean.log")"
+  plant_and_refuse "$domain" \
+    $'// The queue drains in order (KAN-T31).\n' \
+    "the citation check with a planted citation"
+
+  # A trailing comment after code is judged like a leading one.
+  plant_and_refuse "$domain" \
+    $'fn probe() {} // drains in order (KAN-T31)\n' \
+    "the citation check with a planted trailing citation"
+
+  # A block-comment line is judged wherever its block sits.
+  plant_and_refuse "$domain" \
+    $'/* the queue drains\n * in order (DR-PS-13)\n */\n' \
+    "the citation check with a planted block-comment citation"
+
+  # A quote or an apostrophe inside a comment hides nothing.
+  plant_and_refuse "$domain" \
+    $'// the "(KAN-T31)" case\n' \
+    "the citation check with a planted quoted citation"
+  plant_and_refuse "scripts/citation_probe.sh" \
+    $'# don\'t cite (T38), it isn\'t the reason\n' \
+    "the citation check with a planted citation between apostrophes"
+
   rm -rf "$tree"
 
   local live
-  if ! live="$(python3 "$root/scripts/check_tracker_citations.py" 2>&1)"; then
+  if ! live="$(python3 "$judge" 2>&1)"; then
     fail "the working tree carries a citation:"$'\n'"$live"
   fi
 }

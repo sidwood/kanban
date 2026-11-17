@@ -4,19 +4,23 @@
 The areas scanned are the Rust crates, the Tauri shell, the scripts,
 the justfile, and the CI workflows. A commit message is judged by the
 commit-msg hook; this judge covers the tree the commit would add.
-Leading, trailing, and block comments are all judged, with string
-literals masked so an id a program prints or parses is not read as a
-citation. Product-data identifiers — a ticket key a test creates, a
-story id a fixture carries, a stored value a migration splits — are
-enumerated in scripts/tracker_citation_allowlist, each with its reason.
+Leading, trailing, and block comments are all judged. Each line is read
+from left to right so a string literal before a comment marker is
+skipped, an id a program prints or parses is not read as a citation,
+and a quote inside a comment hides nothing. Product-data identifiers —
+a ticket key a test creates, a story id a fixture carries, a stored
+value a migration splits — are enumerated in
+scripts/tracker_citation_allowlist, each with its reason.
 """
+# cspell:words lastgroup
 import re
 import sys
 from pathlib import Path
 
 # A full identifier carries its family prefix; a bare one is a ticket
-# or criterion row cited alone, as a parenthesised "(T38)" or "(AC3)".
-# The lookbehind keeps rendered keys and full ids out of the bare net.
+# or criterion row cited alone, usually in parentheses after a
+# sentence. The lookbehind keeps rendered keys and full ids out of the
+# bare net.
 FULL_ID = re.compile(
     r'kan-[tsp][0-9]+(?:-us[0-9]+|-ac[0-9]+)?'
     r'|kan_[tsp][0-9]+(?:_(?:us|ac)[0-9]+)?'
@@ -27,19 +31,20 @@ BARE_ID = re.compile(r'(?<![\w-])(?:t[0-9]+|ac[0-9]+)\b', re.I)
 HASH_COMMENT = {'.sh', '.py', '.yml', '.yaml', '.toml', '.workflow'}
 SLASH_COMMENT = {'.rs', '.mjs', '.js', '.ts'}
 DASH_COMMENT = {'.sql'}
-BLOCK_COMMENT = SLASH_COMMENT | DASH_COMMENT
 
-# One mask per language family, matching the literals a line can hold.
-# Masking replaces each literal with blanks so a marker or an id inside
-# quotes never looks like a comment. Rust keeps its single-quoted arm
-# to one character so a lifetime apostrophe swallows nothing.
-RUST_STRINGS = re.compile(
-    r'r#*"(?:[^"]|"(?!#*"))*"#*|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)\''
+# One literal pattern per language family. A literal is skipped whole so
+# a marker or an id inside quotes never looks like a comment. Rust keeps
+# its single-quoted arm to one character so a lifetime apostrophe
+# swallows nothing, and its raw strings close on their own hashes.
+RUST_STRINGS = (
+    r'(?<!\w)b?r(?P<hashes>#*)".*?"(?P=hashes)'
+    r'|"(?:[^"\\]|\\.)*"'
+    r"|'(?:[^'\\]|\\.)'"
 )
-SCRIPT_STRINGS = re.compile(
+SCRIPT_STRINGS = (
     r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|`(?:[^`\\]|\\.)*`'
 )
-SQL_STRINGS = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"\\]|\\.)*\"")
+SQL_STRINGS = r"'(?:[^']|'')*'|\"(?:[^\"\\]|\\.)*\""
 
 AREAS = ('crates', 'apps/desktop/src-tauri', 'scripts', '.github')
 SKIP_DIRS = {'node_modules', 'temp', 'target', 'dist', '__pycache__'}
@@ -56,52 +61,67 @@ def comment_marker(suffix: str, name: str) -> str | None:
     return None
 
 
-def string_mask(suffix: str) -> re.Pattern[str] | None:
+def line_scanner(marker: str, literals: str | None) -> re.Pattern[str]:
+    """Build the pattern that finds the next thing worth stopping at.
+
+    A string literal comes first so it is skipped whole; then the line
+    comment marker; then, outside the hash languages, a block opener.
+    """
+    arms = []
+    if literals is not None:
+        arms.append(f'(?P<string>{literals})')
+    arms.append(f'(?P<line>{re.escape(marker)})')
+    if marker != '#':
+        arms.append(r'(?P<opener>/\*)')
+    return re.compile('|'.join(arms))
+
+
+def string_literals(suffix: str) -> str | None:
     if suffix == '.rs':
         return RUST_STRINGS
-    if suffix in SLASH_COMMENT:
+    if suffix in SLASH_COMMENT or suffix in HASH_COMMENT:
         return SCRIPT_STRINGS
     if suffix in DASH_COMMENT:
         return SQL_STRINGS
-    if suffix in HASH_COMMENT:
-        return SCRIPT_STRINGS
     return None
 
 
 def comment_segments(
-    line: str, marker: str, in_block: bool, mask: re.Pattern[str] | None
+    line: str, scanner: re.Pattern[str], in_block: bool
 ) -> tuple[list[str], bool]:
     """Split one line into its comment text, honouring block state.
 
-    String literals are masked first, so a marker or an opener inside
-    quotes is ignored. A line comment runs to the end of the line; a
-    block comment runs to its closer, on this line or a later one.
+    The line is read left to right. Code is scanned for the next string
+    literal, line marker, or block opener; a literal is skipped whole,
+    so a marker or an opener inside quotes is ignored. A line comment
+    runs to the end of the line; a block comment runs to its closer, on
+    this line or a later one. Quotes inside a comment are never read,
+    so they cannot hide an id.
     """
-    visible = line if mask is None else mask.sub(
-        lambda match: ' ' * len(match.group(0)), line
-    )
     segments: list[str] = []
     index = 0
-    while index < len(visible):
+    while index < len(line):
         if in_block:
-            closer = visible.find('*/', index)
+            closer = line.find('*/', index)
             if closer == -1:
-                segments.append(visible[index:])
+                segments.append(line[index:])
                 return segments, True
-            segments.append(visible[index:closer])
+            segments.append(line[index:closer])
             index = closer + 2
             in_block = False
             continue
-        opener = visible.find('/*', index) if marker != '#' else -1
-        inline = visible.find(marker, index)
-        if inline != -1 and (opener == -1 or inline <= opener):
-            segments.append(visible[inline + len(marker):])
-            return segments, in_block
-        if opener != -1:
+        found = scanner.search(line, index)
+        if found is None:
+            break
+        kind = found.lastgroup
+        if kind == 'string':
+            index = found.end()
+        elif kind == 'line':
+            segments.append(line[found.end():])
+            return segments, False
+        else:
             in_block = True
-            index = opener + 2
-            continue
-        return segments, in_block
+            index = found.end()
     return segments, in_block
 
 
@@ -172,13 +192,11 @@ def scan(root: Path, allowlist_path: Path) -> list[str]:
             continue
         if relative.as_posix() == f'scripts/{ALLOWLIST_NAME}':
             continue
-        mask = string_mask(path.suffix)
+        scanner = line_scanner(marker, string_literals(path.suffix))
         in_block = False
         text = path.read_text(errors='replace')
         for number, line in enumerate(text.splitlines(), 1):
-            segments, in_block = comment_segments(
-                line, marker, in_block, mask
-            )
+            segments, in_block = comment_segments(line, scanner, in_block)
             for segment in segments:
                 for identifier in identifiers(segment):
                     if allowed(relative, identifier, allowlist):

@@ -208,6 +208,40 @@ describe('the issue drawer detail', () => {
     expect(text('drawer-findings')).toContain('No findings recorded')
   })
 
+  it('keeps findings when the review cannot be read, and does not claim no review ran', async () => {
+    await openDrawer([implementation()], 8, {
+      reviews: [review],
+      findings: [finding],
+      override: (name) =>
+        name === 'review.latest' || name === 'review.history'
+          ? Promise.reject({ code: 'unavailable', message: 'the review could not be read' })
+          : undefined,
+    })
+
+    expect(text('drawer-reviews-unreadable')).toContain('could not be read')
+    expect(text('drawer-reviews')).not.toContain('No review has run')
+    expect(document.querySelector('[data-testid="drawer-review-decision"]')).toBeNull()
+    expect(text('drawer-finding-f-1')).toContain('Landing drops the integration branch.')
+    expect(text('drawer-findings')).not.toContain('No findings recorded')
+  })
+
+  it('keeps the open review when findings cannot be read, and does not claim none exist', async () => {
+    await openDrawer([implementation()], 8, {
+      reviews: [review],
+      findings: [finding],
+      override: (name) =>
+        name === 'finding.list'
+          ? Promise.reject({ code: 'unavailable', message: 'the findings could not be read' })
+          : undefined,
+    })
+
+    expect(text('drawer-findings-unreadable')).toContain('could not be read')
+    expect(text('drawer-findings')).not.toContain('No findings recorded')
+    expect(text('drawer-review-slot-71')).toContain('sol-reviewer')
+    expect(text('drawer-review-slot-71')).toContain('rejected')
+    expect(text('drawer-reviews')).not.toContain('No review has run')
+  })
+
   it('keeps showing the newer cached issue when the drawer read answers after it', async () => {
     const record = (overrides: Partial<IssueRecord>): IssueRecord => ({
       identifier: 'CORE-12',

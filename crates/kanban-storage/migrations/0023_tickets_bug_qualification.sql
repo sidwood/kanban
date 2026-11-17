@@ -1,10 +1,10 @@
 -- 0023 tickets bug qualification
 --
--- Bug capture and qualification (KAN-T18). Four columns join
--- `tickets`: the quick-capture facts every Bug is created with
--- (DR-TK-08), the qualification that completes it as one JSON record
--- (DR-TK-09), and the vendor-neutral collections it carries while it
--- waits (DR-TK-10). Rows written by 0020 named none of these, so the
+-- Bug capture and qualification. Four columns join
+-- `tickets`: the quick-capture facts every Bug is created with,
+-- the qualification that completes it as one JSON record,
+-- and the vendor-neutral collections it carries while it
+-- waits. Rows written by 0020 named none of these, so the
 -- columns arrive nullable and triggers — the same schema-level
 -- strengthening pattern 0012 set — keep every new write to each
 -- kind's own fields: a Bug carries its capture facts and its facts

@@ -1,7 +1,7 @@
 -- 0006 idempotency outcomes
 --
 -- A successful mutation and the outcome that replays it commit in
--- one transaction (DR-SS-03, KAN-S1-US2), so no crash boundary can
+-- one transaction, so no crash boundary can
 -- leave a mutation applied with no outcome for its retry to find. A
 -- key is spent once and its outcome never rewritten; pruning the
 -- oldest beyond the retained bound is the only delete.

@@ -1,7 +1,7 @@
 -- 0013 workspaces
 --
--- Registered working copies with observed git state and health
--- (KAN-S6-US1). Nothing in Kanban deletes a Workspace.
+-- Registered working copies with observed git state and health.
+-- Nothing in Kanban deletes a Workspace.
 
 CREATE TABLE workspaces (
     id                   INTEGER PRIMARY KEY AUTOINCREMENT,

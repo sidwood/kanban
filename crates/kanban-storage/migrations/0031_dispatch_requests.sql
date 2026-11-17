@@ -1,6 +1,6 @@
 -- 0031 dispatch requests
 --
--- Durable Dispatch Requests (CONTEXT.md, DR-EP-08, DR-HB-14): one
+-- Durable Dispatch Requests (CONTEXT.md): one
 -- row per request, queued while capacity is unavailable and claimed
 -- by exactly one concurrent claimant. Profile families, priority,
 -- and readiness are snapshotted at enqueue so a later catalogue or

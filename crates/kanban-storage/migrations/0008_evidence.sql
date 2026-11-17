@@ -1,6 +1,6 @@
 -- 0008 evidence
 --
--- Evidence metadata is append-only (DR-AE-11, DR-AE-13). Managed-file
+-- Evidence metadata is append-only. Managed-file
 -- bytes live under attachments/ in managed application data; this
 -- table stores hashes and repository references only.
 

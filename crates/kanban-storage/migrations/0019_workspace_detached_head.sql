@@ -1,6 +1,6 @@
 -- 0019 workspace detached head
 --
--- Detached checkouts are an explicit closed state (KAN-T98, KAN-S6).
+-- Detached checkouts are an explicit closed state.
 -- Rows recorded before this migration stored the artifact that
 -- `git rev-parse --abbrev-ref HEAD` prints for a detached checkout —
 -- the literal string `HEAD` — as a branch name. The flag marks the

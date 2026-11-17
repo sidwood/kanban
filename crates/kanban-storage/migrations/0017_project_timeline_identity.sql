@@ -1,8 +1,8 @@
 -- 0017 project timeline identity
 --
 -- Every project-scoped row now names its Project by the numeric
--- identity the application resolved through the Project store
--- (KAN-T79). The earlier commands wrote whatever string the request
+-- identity the application resolved through the Project store.
+-- The earlier commands wrote whatever string the request
 -- carried, so one Project's permanent history could sit split across
 -- several unrelated scopes.
 --

@@ -1,9 +1,9 @@
 -- 0033 runs
 --
--- Runs (CONTEXT.md, DR-EP-04): one execution attempt behind a claimed
+-- Runs (CONTEXT.md): one execution attempt behind a claimed
 -- Dispatch Request, freezing the requested and effective profile
 -- snapshots at mint so a later catalogue change never rewrites what
--- ran (DR-EP-05). The fallback path is stored as a JSON array of the
+-- ran. The fallback path is stored as a JSON array of the
 -- names the walk touched, requested first. The partial unique index
 -- keeps one executing run per request; a retry in a fresh run is
 -- recovery's to mint after settlement exists.

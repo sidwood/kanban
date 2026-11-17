@@ -1,9 +1,10 @@
 -- 0015 project Herdr workspace binding
 --
--- Version 2 of KAN-S1 and KAN-S8 replaces the exclusive named-session
+-- Version 2 of the project and observation settings replaces the
+-- exclusive named-session
 -- contract: a Project stores one required target Herdr workspace and
--- an optional session whose absence selects Herdr's default session
--- (DR-PH-07, DR-HB-18). Session names stop being exclusive, so the
+-- an optional session whose absence selects Herdr's default session.
+-- Session names stop being exclusive, so the
 -- rebuild drops that uniqueness rule; codes stay globally unique and
 -- Projects stay archived, never deleted.
 --

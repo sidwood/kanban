@@ -1,6 +1,6 @@
 -- 0036 ticket review configurations
 --
--- One staged review configuration per Ticket (CONTEXT.md, DR-EP-09):
+-- One staged review configuration per Ticket (CONTEXT.md):
 -- the ordered stages of parallel slots — each required or optional,
 -- occupied by a human or by a catalogue profile named by reference —
 -- stored as JSON in the shape the wire carries, with the aggregate

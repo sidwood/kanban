@@ -1,6 +1,6 @@
 -- 0034 capabilities
 --
--- Run-scoped capabilities (CONTEXT.md, DR-HB-17, DR-SS-14): one row
+-- Run-scoped capabilities (CONTEXT.md): one row
 -- per won Dispatch Request claim, minted inside that claim's
 -- transaction so a claim and the authority it grants land together
 -- or not at all. The row binds the Ticket, the Lane the run executes

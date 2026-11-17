@@ -1,7 +1,7 @@
 -- 0018 supersession uniqueness
 --
--- One non-null successor per original for rulings and deferrals
--- (KAN-S2-US3, DR-AE-03). Supersession forms a single unambiguous
+-- One non-null successor per original for rulings and deferrals.
+-- Supersession forms a single unambiguous
 -- chain; legacy stores may already hold duplicate successors and
 -- are recovered deterministically before the unique indexes apply.
 

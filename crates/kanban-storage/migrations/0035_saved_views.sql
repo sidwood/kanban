@@ -1,6 +1,6 @@
 -- 0035 saved views
 --
--- Saved Views (CONTEXT.md, DR-BP-05, DR-BP-06): the named operator
+-- Saved Views (CONTEXT.md): the named operator
 -- perspectives that own the board's presentation decisions, stored
 -- as per-operator data in the authoritative store rather than browser
 -- state. The scope is a kind plus a Project identity — 0 for the
@@ -26,7 +26,7 @@ CREATE TABLE saved_views (
 );
 
 -- Exactly one default view per scope, whatever else the operator
--- names (DR-BP-06); the application generates the missing ones before
+-- names; the application generates the missing ones before
 -- any read answers.
 CREATE UNIQUE INDEX saved_views_one_default_per_scope
     ON saved_views (scope_kind, project_id)

@@ -2,7 +2,7 @@
 --
 -- One append-only timeline per Project: every row carries the
 -- project identity and optional entity reference the query surface
--- filters on (KAN-S2-US1).
+-- filters on.
 
 ALTER TABLE timeline_events ADD COLUMN project_id TEXT NOT NULL DEFAULT '';
 ALTER TABLE timeline_events ADD COLUMN entity_kind TEXT;

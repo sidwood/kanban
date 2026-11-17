@@ -8,7 +8,8 @@
 -- criteria stored as JSON. The schema-level CHECK keeps each kind to
 -- exactly its own fields, the UNIQUE keeps minted numbers from
 -- colliding, and the trigger keeps Tickets never deleted. Lifecycle
--- transitions land with KAN-T21; every row starts in draft.
+-- transitions land with the lifecycle tables; every row starts in
+-- draft.
 
 CREATE TABLE tickets (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

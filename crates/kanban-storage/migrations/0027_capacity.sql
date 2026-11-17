@@ -1,7 +1,7 @@
 -- 0027 capacity
 --
--- Global capacity defaults and stricter per-Project caps (CONTEXT.md,
--- DR-EP-06, DR-EP-07). The global row carries the maximum active
+-- Global capacity defaults and stricter per-Project caps (CONTEXT.md).
+-- The global row carries the maximum active
 -- runs one harness, model family, or usage pool may hold across
 -- every Project; a Project row carries the stricter ceilings it
 -- imposes plus its maximum active Lane count. A NULL cap constrains

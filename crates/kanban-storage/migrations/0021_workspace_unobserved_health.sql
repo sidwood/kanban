@@ -1,6 +1,6 @@
 -- 0021 workspace unobserved health
 --
--- KAN-T99 separates observation failure from a genuinely dirty
+-- Separates observation failure from a genuinely dirty
 -- worktree: a present Workspace whose git status could not be read
 -- holds the `unobserved` health, which claims neither a clean nor a
 -- dirty tree and never counts as reuse capacity. The health check

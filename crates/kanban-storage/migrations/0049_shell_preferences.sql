@@ -1,7 +1,7 @@
 -- 0049 shell preferences
 --
--- How the operator keeps the surface arranged (KAN-S5-US1,
--- KAN-S5-US3): whether the navigation rail stands open, and which
+-- How the operator keeps the surface arranged: whether the
+-- navigation rail stands open, and which
 -- board columns are collapsed to their rail in each scope. This is
 -- per-operator data in the authoritative store rather than browser
 -- state, so the arrangement survives a reload, a new window, and a

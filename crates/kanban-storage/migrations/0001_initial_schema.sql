@@ -1,7 +1,7 @@
 -- 0001 initial schema
 --
 -- The audit trail and activity timeline exist from the first
--- migration (ADR-0002, DR-SS-04) and accept inserts only: the
+-- migration (ADR-0002) and accept inserts only: the
 -- triggers refuse every update and delete at the schema level,
 -- so no code path can work around the append-only rule.
 

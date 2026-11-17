@@ -1,10 +1,10 @@
 -- 0024 task fields
 --
--- KAN-T19: a Task is bounded work. It names one subtype of the closed
+-- A Task is bounded work. It names one subtype of the closed
 -- set, a human-or-agent mode, and the completion criteria that bound
 -- it — never story-linked criteria — and stores optional schedule or
--- due-date timing for KAN-S11, whose activation behaviour lands with
--- KAN-T53 and KAN-T54 (DR-TK-06, DR-TK-07). The `tickets` rebuild
+-- due-date timing for recurring activation, whose behaviour lands
+-- with later slices. The `tickets` rebuild
 -- adds the five Task columns, carries 0023's four Bug columns and
 -- restates its two shape triggers across the rebuild that would
 -- otherwise drop them, and keeps each kind to exactly its own

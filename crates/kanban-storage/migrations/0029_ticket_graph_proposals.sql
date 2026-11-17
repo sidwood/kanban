@@ -1,6 +1,6 @@
 -- 0029 ticket graph proposals
 --
--- One row per recorded Ticket graph proposal (DR-PS-16): the Spec and
+-- One row per recorded Ticket graph proposal: the Spec and
 -- the Spec content version it is proposed against, the complete
 -- Ticket set and its dependency edges as JSON, and the closed
 -- proposed/approved lifecycle. The partial UNIQUE keeps one approved

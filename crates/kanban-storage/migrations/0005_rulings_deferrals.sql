@@ -1,7 +1,7 @@
 -- 0005 rulings and deferrals
 --
--- Immutable operator decisions and finding deferrals (KAN-S2-US3,
--- DR-AE-03). Supersession appends a new row referencing the
+-- Immutable operator decisions and finding deferrals. Supersession
+-- appends a new row referencing the
 -- original; no update or delete path exists.
 
 CREATE TABLE rulings (

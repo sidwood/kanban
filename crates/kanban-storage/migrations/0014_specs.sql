@@ -56,7 +56,7 @@ BEGIN
     SELECT RAISE(ABORT, 'spec versions are never deleted');
 END;
 
--- Approved and superseded content is immutable (DR-PS-09): once a
+-- Approved and superseded content is immutable: once a
 -- version leaves draft, rewriting any PRD section is refused at the
 -- schema level. Only the state column may still move, forward.
 CREATE TRIGGER spec_versions_frozen_content

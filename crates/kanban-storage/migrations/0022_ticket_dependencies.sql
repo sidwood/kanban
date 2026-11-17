@@ -1,8 +1,8 @@
 -- 0022 ticket dependencies
 --
 -- Registered Ticket dependency edges and the explicit external
--- blockers that carry unregistered waiting work (DR-DE-02,
--- DR-DE-04). Edges may cross Specs and registered Projects, so the
+-- blockers that carry unregistered waiting work. Edges may cross
+-- Specs and registered Projects, so the
 -- rows name Tickets alone; the CHECK keeps a Ticket from depending
 -- on itself, the UNIQUE keeps each edge registered once, and the
 -- foreign keys keep both endpoints registered Tickets. Blockers name

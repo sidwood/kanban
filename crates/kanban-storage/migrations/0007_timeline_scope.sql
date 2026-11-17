@@ -2,7 +2,7 @@
 --
 -- Every timeline row states the scope it belongs to: `global` for
 -- entities that sit above every Project, `project` for everything
--- recorded inside one (KAN-S2-US1).
+-- recorded inside one.
 --
 -- Initiative history was written with an empty Project identity and
 -- uncatalogued `initiative.*` kinds, so the query surface could
@@ -10,7 +10,7 @@
 -- global, the kind becomes the closed `transition`, and the
 -- transition it recorded moves into the detail as an action. Each
 -- row keeps its identity, its recorded time, and every fact it
--- already carried (KAN-S2-US5).
+-- already carried.
 
 ALTER TABLE timeline_events ADD COLUMN scope TEXT NOT NULL DEFAULT 'project';
 

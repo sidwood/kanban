@@ -1,13 +1,13 @@
 -- 0032 schedules
 --
--- One Schedule row per scheduled activation (KAN-T53): a one-time
+-- One Schedule row per scheduled activation: a one-time
 -- Schedule holds the existing Ticket it will make ready, carrying
 -- its activation instant, its timezone, its eligible Execution
--- Profile, and its next activation (DR-SA-01). The closed trigger
+-- Profile, and its next activation. The closed trigger
 -- vocabulary keeps one_time and cron rows to exactly their own
--- columns — recurring rows arrive with KAN-T54 — and a one-time
+-- columns — recurring rows arrive with later slices — and a one-time
 -- row's next activation is its activation. The waiting/fired state
--- keeps a fired one-time Schedule from ever firing again (DR-SA-06)
+-- keeps a fired one-time Schedule from ever firing again
 -- and gives the due scan its index; firing and the overdue restart
 -- pass live in the core service, not the schema.
 

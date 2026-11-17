@@ -8,7 +8,7 @@
 -- fact, and the trigger refuses deletes at the schema level. Tickets
 -- gain the assignment reference as a stored name: a name, not a
 -- value, so catalogue changes never rewrite what a past assignment
--- named (DR-EP-05); the reference guards at the schema level that it
+-- named; the reference guards at the schema level that it
 -- names a catalogue entry.
 
 CREATE TABLE execution_profiles (

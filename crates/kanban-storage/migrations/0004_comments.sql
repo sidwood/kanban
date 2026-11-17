@@ -1,7 +1,7 @@
 -- 0004 comments
 --
 -- Comments attach to timeline-visible entities with immutable
--- revision history (DR-AE-02). Revisions are append-only; only a
+-- revision history. Revisions are append-only; only a
 -- new revision changes the current text.
 
 CREATE TABLE comments (

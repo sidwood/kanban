@@ -1,4 +1,4 @@
--- Herdr observation settings and global defaults (KAN-S8).
+-- Herdr observation settings and global defaults.
 
 CREATE TABLE herdr_global_defaults (
     id INTEGER PRIMARY KEY CHECK (id = 1),

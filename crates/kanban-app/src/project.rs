@@ -1441,11 +1441,11 @@ mod repository_anchor_deleted_cwd {
     use super::canonicalise_repository_anchor;
 
     /// Selects the scenario the isolated child process runs.
-    const SCENARIO: &str = "KAN_T83_CHILD_SCENARIO";
+    const SCENARIO: &str = "KANBAN_TEST_CHILD_SCENARIO";
     /// Carries the absolute path of the cwd the child deletes.
-    const DELETED_CWD: &str = "KAN_T83_DELETED_CWD";
+    const DELETED_CWD: &str = "KANBAN_TEST_DELETED_CWD";
     /// Carries the repository anchor the child canonicalises.
-    const ANCHOR: &str = "KAN_T83_ANCHOR";
+    const ANCHOR: &str = "KANBAN_TEST_ANCHOR";
 
     fn scratch_repository() -> (TempDir, String) {
         let dir = kanban_scratch::tempdir().expect("a scratch directory is available");

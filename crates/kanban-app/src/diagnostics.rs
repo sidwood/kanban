@@ -5,8 +5,8 @@
 //! profile references that keep the Plan's Ticket graph from becoming
 //! executable. The invalid-profile list arrives through the
 //! [`ProfileCatalogue`] seam; the service fills it with the stored
-//! execution profile catalogue ([`StoredProfileCatalogue`],
-//! T38), while [`AbsentCatalogue`] keeps it empty for the cores no
+//! execution profile catalogue ([`StoredProfileCatalogue`]), while
+//! [`AbsentCatalogue`] keeps it empty for the cores no
 //! Ticket store backs. The story claims a member Spec's coverage is
 //! measured against arrive through the [`CoverageClaims`] seam for
 //! the same reason: a story is covered by what the Spec's own

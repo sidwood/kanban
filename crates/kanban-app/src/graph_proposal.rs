@@ -1356,7 +1356,7 @@ mod executable_graph {
         let (edges, _) = proposals.dependencies().snapshot();
         assert!(
             edges.is_empty(),
-            "the separately registered inside edge cannot remain (Sid ruling 3)"
+            "the separately registered inside edge cannot remain"
         );
         let ready = harness
             .core
@@ -1365,7 +1365,7 @@ mod executable_graph {
         assert_eq!(
             ready["ready"],
             json!(true),
-            "readiness consults the installed graph, not the leftover (AC3)"
+            "readiness consults the installed graph, not the leftover"
         );
         assert_eq!(
             ready["blocked_by"],
@@ -1431,7 +1431,7 @@ mod executable_graph {
         assert_eq!(
             edges,
             vec![edge(first, second)],
-            "the executable graph is the proposal's, not the leftover's (AC3)"
+            "the executable graph is the proposal's, not the leftover's"
         );
         let blocked = harness
             .core
@@ -1571,7 +1571,7 @@ mod executable_graph {
 
         // A direct add between two Tickets the installed graph holds
         // would desynchronise the executable graph; only a new
-        // approval replaces it (AC4, Sid ruling 3).
+        // approval replaces it.
         let added = harness
             .core
             .command(

@@ -1052,8 +1052,7 @@ mod coverage_matrix {
         let claims = claimed_pairs(&current);
         assert!(
             !claims.iter().any(|(ticket, _)| *ticket == first),
-            "a cancelled Ticket never satisfies current executable coverage \
-            "
+            "a cancelled Ticket never satisfies current executable coverage"
         );
         assert!(
             claims.iter().any(|(ticket, _)| *ticket == second),
@@ -1086,8 +1085,7 @@ mod coverage_matrix {
                 (first, "Covered stories stay claimed.".to_owned()),
                 (second, "The gate runs before execution.".to_owned()),
             ],
-            "the cancelled member stays visible in its version's history \
-            "
+            "the cancelled member stays visible in its version's history"
         );
     }
 

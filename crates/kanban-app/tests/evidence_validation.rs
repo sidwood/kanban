@@ -882,6 +882,6 @@ fn evidence_validation_refuses_only_the_a_approval_when_observing_approved_b() {
     assert_eq!(attached["void"], false);
     validate_bound_evidence(&h.core, ticket, "validate-b");
     let satisfied = satisfy(&h.core, ticket, &tip_b, "satisfy-b")
-        .expect("AC2 can be satisfied at the current approved tip");
+        .expect("the criterion can be satisfied at the current approved tip");
     assert_eq!(satisfied["satisfied"], true);
 }

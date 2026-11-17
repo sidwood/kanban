@@ -371,7 +371,7 @@ fn render_client(
     );
     output.push_str(&render_operation_command_map());
     output.push_str(&render_event_catalog());
-    output.push_str("export interface KanbanTransport {\n");
+    output.push_str("export interface IKanbanTransport {\n");
     output.push_str(
         "  query<Request, Response>(name: KanbanOperationName, request: Request): Promise<Response>;\n",
     );
@@ -381,7 +381,7 @@ fn render_client(
     output.push_str("  subscribe(handler: (event: KanbanLiveEvent) => void): () => void;\n");
     output.push_str("}\n\n");
     output.push_str("export class KanbanClient {\n");
-    output.push_str("  constructor(private readonly transport: KanbanTransport) {}\n\n");
+    output.push_str("  constructor(private readonly transport: IKanbanTransport) {}\n\n");
 
     let operations = exposed_operations();
     for (index, operation) in operations.iter().enumerate() {
@@ -676,6 +676,55 @@ mod tests {
             assert!(
                 !source.ends_with("\n\n"),
                 "{file_name} must not end with a blank line"
+            );
+        }
+    }
+
+    /// The name an `interface` declaration on this line introduces, if it
+    /// is one.
+    fn declared_interface_name(line: &str) -> Option<&str> {
+        let declaration = line.strip_prefix("export ").unwrap_or(line);
+        let declaration = declaration.strip_prefix("declare ").unwrap_or(declaration);
+        let rest = declaration.strip_prefix("interface ")?;
+        let end = rest
+            .find(|character: char| !(character.is_ascii_alphanumeric() || character == '_'))
+            .unwrap_or(rest.len());
+        Some(&rest[..end])
+    }
+
+    #[test]
+    fn generated_interfaces_carry_the_interface_prefix() {
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
+
+        let mut declared = Vec::new();
+        for file_name in [
+            "src/client.ts",
+            "src/types.ts",
+            "src/vocabulary.ts",
+            "src/index.ts",
+        ] {
+            let source = fs::read_to_string(temp_root.path().join(file_name))
+                .expect("generated file exists");
+            for line in source.lines() {
+                if let Some(name) = declared_interface_name(line) {
+                    declared.push((file_name, name.to_owned()));
+                }
+            }
+        }
+
+        assert!(
+            declared.iter().any(|(_, name)| name == "IKanbanTransport"),
+            "the transport is declared as an interface named with the prefix: {declared:?}"
+        );
+        for (file_name, name) in &declared {
+            let mut characters = name.chars();
+            assert!(
+                characters.next() == Some('I')
+                    && characters
+                        .next()
+                        .is_some_and(|character| character.is_ascii_uppercase()),
+                "interface `{name}` in {file_name} must be prefixed with I and an upper-case letter"
             );
         }
     }

@@ -490,14 +490,14 @@ export function parseKanbanLiveEvent(envelope: EventEnvelope): KanbanLiveEvent {
   return envelope as KanbanLiveEvent;
 }
 
-export interface KanbanTransport {
+export interface IKanbanTransport {
   query<Request, Response>(name: KanbanOperationName, request: Request): Promise<Response>;
   command<Request, Response>(name: KanbanOperationName, request: Request): Promise<Response>;
   subscribe(handler: (event: KanbanLiveEvent) => void): () => void;
 }
 
 export class KanbanClient {
-  constructor(private readonly transport: KanbanTransport) {}
+  constructor(private readonly transport: IKanbanTransport) {}
 
   commandServiceLogin_launchSet(request: LoginLaunchSetRequest): Promise<LoginLaunchSetResponse> {
     return this.transport.command('service.login_launch.set', request);

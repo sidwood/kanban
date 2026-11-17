@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import type { HealthResponse, KanbanTransport } from '@kanban/contracts'
+import type { HealthResponse, IKanbanTransport } from '@kanban/contracts'
 import HealthDashboard from './HealthDashboard.vue'
 import { kanbanTransportKey } from '../core/transport'
 import { useHealthStore } from '../stores/health'
@@ -75,7 +75,7 @@ function harness(answer: HealthResponse = healthAnswer()) {
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as KanbanTransport & { onConnectionChange: () => () => void }
+  } as unknown as IKanbanTransport & { onConnectionChange: () => () => void }
   return { transport, query }
 }
 

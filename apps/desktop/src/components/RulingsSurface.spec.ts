@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import type {
   DeferralListResponse,
-  KanbanTransport,
+  IKanbanTransport,
   RulingListResponse,
 } from '@kanban/contracts'
 import RulingsSurface from '../components/RulingsSurface.vue'
@@ -12,7 +12,7 @@ import { kanbanTransportKey } from '../core/transport'
 function transportWithRecords(
   rulings: RulingListResponse,
   deferrals: DeferralListResponse,
-): KanbanTransport & { onConnectionChange: () => () => void } {
+): IKanbanTransport & { onConnectionChange: () => () => void } {
   return {
     async query(name, request) {
       if (name === 'ruling.list') {

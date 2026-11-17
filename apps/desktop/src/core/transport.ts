@@ -8,9 +8,9 @@ import type { InjectionKey } from 'vue'
 import type {
   ApiError,
   EventEnvelope,
+  IKanbanTransport,
   KanbanLiveEvent,
   KanbanOperationName,
-  KanbanTransport,
 } from '@kanban/contracts'
 import { KANBAN_OPERATION_COMMANDS, parseKanbanLiveEvent } from '@kanban/contracts'
 
@@ -30,7 +30,7 @@ export type ShellConnectionState = 'connected' | 'disconnected'
 
 // The transport the generated client runs on, plus the shell's
 // connection announcements.
-export interface IShellTransport extends KanbanTransport {
+export interface IShellTransport extends IKanbanTransport {
   onConnectionChange(handler: (state: ShellConnectionState) => void): () => void
 }
 

@@ -6,8 +6,8 @@ import {
   KANBAN_OPERATION_COMMANDS,
   KanbanClient,
   parseKanbanLiveEvent,
+  type IKanbanTransport,
   type KanbanOperationName,
-  type KanbanTransport,
 } from './client.js'
 import type { CommentCreateRequest, EventEnvelope, IssueGetQuery, IssueListQuery, IssueSaveRequest } from './types.js'
 
@@ -129,7 +129,7 @@ describe('generated client', () => {
 
   it('routes queries through the transport boundary', async () => {
     const calls: Array<{ name: string; request: unknown }> = []
-    const transport: KanbanTransport = {
+    const transport: IKanbanTransport = {
       query: async <Request, Response>(
         name: KanbanOperationName,
         request: Request,

@@ -1,14 +1,14 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import type { KanbanTransport, TimelineQueryResponse } from '@kanban/contracts'
+import type { IKanbanTransport, TimelineQueryResponse } from '@kanban/contracts'
 import TimelineSurface from '../components/TimelineSurface.vue'
 import { useTimelineStore } from '../stores/timeline'
 import { kanbanTransportKey } from '../core/transport'
 
 function transportWithTimeline(
   response: TimelineQueryResponse,
-): KanbanTransport & { onConnectionChange: () => () => void } {
+): IKanbanTransport & { onConnectionChange: () => () => void } {
   return {
     async query(name, request) {
       if (name === 'timeline.query') {

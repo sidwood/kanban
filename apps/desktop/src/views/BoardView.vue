@@ -1230,6 +1230,8 @@ const columnWidthStyle = (collapsed: boolean): Record<string, string> =>
         v-if="!settled && !board.error && !projectMissing"
         class="flex flex-col gap-3 pb-2"
         :class="presentation === 'board' && !shell.narrow ? 'overflow-x-auto md:flex-row' : undefined"
+        role="status"
+        aria-label="Loading the board"
         data-testid="board-loading"
       >
         <div

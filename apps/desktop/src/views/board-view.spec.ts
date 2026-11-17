@@ -7,6 +7,7 @@ import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
 import { useShellStore } from '../stores/shell'
+import { accessibleName, namesOf, roleOf } from '../test/accessible'
 import { coreProject, edgeProject, harness, ticket } from '../test/shell-harness'
 import type { HarnessOptions } from '../test/shell-harness'
 import { COLLAPSED_ROW_HEIGHT_PX } from './board-layout'
@@ -104,6 +105,53 @@ async function dragCard(card: Surface, column: Surface): Promise<void> {
   await flushPromises()
 }
 
+// The names of the cards one column holds, in the order it renders them.
+function cardsIn(root: ParentNode, column: string): string[] {
+  return namesOf(
+    root.querySelectorAll(`[data-testid="kanban-column-${column}"] [data-testid^="kanban-card-"]`),
+  )
+}
+
+// The names of every card on the board, in rendered order.
+function allCards(root: ParentNode): string[] {
+  return namesOf(root.querySelectorAll('[data-testid^="kanban-card-"]'))
+}
+
+// The accessible names of the register's move controls, in rendered order.
+function moveSelects(root: ParentNode): string[] {
+  return namesOf(root.querySelectorAll('select[data-testid^="move-"]'))
+}
+
+// The text of the register rows one column holds, in rendered order.
+function registerRows(root: ParentNode, column: string): string[] {
+  return [
+    ...root.querySelectorAll(
+      `[data-testid="register-column-${column}"] tr[data-testid^="register-row-"]`,
+    ),
+  ].map((row) => accessibleName(row))
+}
+
+// What a screen reader gets from the placeholder shown while the board loads.
+function loadingBoard(root: ParentNode): { role: string | null; name: string } | null {
+  const placeholder = root.querySelector('[data-testid="board-loading"]')
+  return placeholder ? { role: roleOf(placeholder), name: accessibleName(placeholder) } : null
+}
+
+// The section headings of the issue panel in the drawer, in rendered order.
+function panelHeadings(): string[] {
+  return namesOf(document.querySelectorAll('[data-testid="issue-detail-panel"] h3'))
+}
+
+// The buttons a drifted view offers, in rendered order.
+function driftControls(root: ParentNode): string[] {
+  return namesOf(root.querySelectorAll('[data-testid="view-drift"] button'))
+}
+
+// The names of the columns the board renders, in rendered order.
+function columnsOf(root: ParentNode): string[] {
+  return namesOf(root.querySelectorAll('section[data-testid^="kanban-column-"]'))
+}
+
 function boardCalls(query: ReturnType<typeof harness>['query']): unknown[] {
   return query.mock.calls.filter(([name]) => name === 'board.global').map(([, request]) => request)
 }
@@ -180,10 +228,17 @@ describe('the board', () => {
       'kanban-group-completion',
       'kanban-group-done',
     ])
-    expect(wrapper.find('[data-testid="kanban-column-backlog"] [data-testid="kanban-card-7"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="kanban-column-current"] [data-testid="kanban-card-8"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="kanban-column-staged"] [data-testid="kanban-card-9"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="kanban-column-done"] [data-testid="kanban-card-10"]').exists()).toBe(true)
+    expect(columnsOf(wrapper.element)).toEqual([
+      'Backlog column, 1 ticket',
+      'Current column, 1 ticket',
+      'Review column, 0 tickets',
+      'Staged column, 1 ticket',
+      'Done column, 1 ticket',
+    ])
+    expect(cardsIn(wrapper.element, 'backlog')).toEqual(['Archive the old exports, Ready'])
+    expect(cardsIn(wrapper.element, 'current')).toEqual(['Serve the lifecycle command surface'])
+    expect(cardsIn(wrapper.element, 'staged')).toEqual(['Clone guard misses a dirty tree, Approved'])
+    expect(cardsIn(wrapper.element, 'done')).toEqual(['Archive the old exports'])
     // Another Project's card never reaches this Project's board.
     expect(wrapper.find('[data-testid="kanban-card-11"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="card-number-7"]').text()).toBe('CORE-12')
@@ -198,7 +253,7 @@ describe('the board', () => {
 
     expect(boardCalls(query)[0]).toEqual({ filter: {} })
     expect(wrapper.get('[data-testid="board-title"]').text()).toBe('All projects')
-    expect(wrapper.find('[data-testid="kanban-column-review"] [data-testid="kanban-card-11"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'review')).toContain('Edge review')
     expect(wrapper.get('[data-testid="card-number-11"]').text()).toBe('EDGE-3')
     expect(wrapper.get('[data-testid="card-project-11"]').text()).toContain('EDGE')
     expect(wrapper.get('[data-testid="board-count"]').text()).toContain('5 of 5')
@@ -209,7 +264,7 @@ describe('the board', () => {
       tickets: [...boardTickets(), ticket({ id: 12, number: 16, state: 'draft' })],
     })
 
-    expect(wrapper.find('[data-testid="kanban-column-draft"] [data-testid="kanban-card-12"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'draft')).toContain('Archive the old exports')
     // The record still says auto; a populated auto Draft cannot be
     // hidden, and the control says so rather than pretending.
     const toggle = wrapper.get('[data-testid="toggle-draft"]')
@@ -231,7 +286,7 @@ describe('the board', () => {
 
     expect(command).not.toHaveBeenCalled()
     expect(wrapper.get('[data-testid="board-notice"]').text()).toContain('Nothing moves into Draft')
-    expect(wrapper.find('[data-testid="kanban-column-backlog"] [data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'backlog')).toContain('Archive the old exports, Ready')
   })
 
   it('shows and hides Draft from the toolbar, drifting the view', async () => {
@@ -242,8 +297,8 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="toggle-draft"]').trigger('click')
 
-    expect(wrapper.find('[data-testid="kanban-column-draft"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(true)
+    expect(columnsOf(wrapper.element)).toContain('Draft column, 0 tickets')
+    expect(driftControls(wrapper.element)).toEqual(['Save view', 'Reset'])
     // A presentation change is a working change until saved.
     expect(command).not.toHaveBeenCalled()
   })
@@ -252,17 +307,17 @@ describe('the board', () => {
     const { wrapper } = await mounted()
 
     await wrapper.get('[data-testid="layout-axis-backlog-expanded"]').trigger('click')
-    expect(wrapper.find('[data-testid="kanban-column-ready"] [data-testid="kanban-card-7"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="kanban-column-parked"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'ready')).toContain('Archive the old exports')
+    expect(columnsOf(wrapper.element)).toContain('Parked column, 0 tickets')
     expect(wrapper.get('[data-testid="kanban-group-backlog"]').attributes('data-grouped')).toBe('true')
 
     await wrapper.get('[data-testid="layout-axis-completion-expanded"]').trigger('click')
-    expect(wrapper.find('[data-testid="kanban-column-approved"] [data-testid="kanban-card-9"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="kanban-column-landing"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'approved')).toContain('Clone guard misses a dirty tree')
+    expect(columnsOf(wrapper.element)).toContain('Landing column, 0 tickets')
 
     await wrapper.get('[data-testid="layout-axis-backlog-collapsed"]').trigger('click')
     expect(wrapper.find('[data-testid="kanban-column-parked"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="kanban-column-backlog"] [data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'backlog')).toContain('Archive the old exports, Ready')
   })
 
   it('collapses a column to a named 48px rail with its live count, and expands it back', async () => {
@@ -284,7 +339,7 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="column-expand-backlog"]').trigger('click')
     expect(wrapper.get('[data-testid="kanban-column-backlog"]').attributes('data-collapsed')).toBe('false')
-    expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'backlog')).toEqual(['Archive the old exports, Ready'])
   })
 
   it('keeps a collapsed column collapsed across a reload, through the core', async () => {
@@ -326,21 +381,21 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="columns-open"]').trigger('click')
     const flyout = onPage('columns-flyout')
-    expect(flyout.attributes('role')).toBe('dialog')
+    expect([flyout.attributes('role'), accessibleName(flyout.element)]).toEqual(['dialog', 'Columns'])
     expect(flyout.get('[data-testid="column-pref-hide-review"]').text()).toBe('Visible')
     expect(flyout.get('[data-testid="column-pref-collapse-review"]').text()).toBe('Expanded')
 
     await flyout.get('[data-testid="column-pref-hide-review"]').trigger('click')
     expect(wrapper.find('[data-testid="kanban-column-review"]').exists()).toBe(false)
     expect(flyout.get('[data-testid="column-pref-hide-review"]').text()).toBe('Hidden')
-    expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(true)
+    expect(driftControls(wrapper.element)).toEqual(['Save view', 'Reset'])
 
     await flyout.get('[data-testid="column-pref-collapse-current"]').trigger('click')
     expect(wrapper.get('[data-testid="kanban-column-current"]').attributes('data-collapsed')).toBe('true')
     expect(flyout.get('[data-testid="column-pref-collapse-current"]').text()).toBe('Collapsed')
 
     await flyout.get('[data-testid="columns-show-all"]').trigger('click')
-    expect(wrapper.find('[data-testid="kanban-column-review"]').exists()).toBe(true)
+    expect(columnsOf(wrapper.element)).toContain('Review column, 0 tickets')
     expect(wrapper.get('[data-testid="kanban-column-current"]').attributes('data-collapsed')).toBe('false')
 
     await flyout.get('[data-testid="columns-close"]').trigger('click')
@@ -360,7 +415,7 @@ describe('the board', () => {
     expect(command).not.toHaveBeenCalledWith('issue.save', expect.anything())
     expect(wrapper.get('[data-testid="board-notice"]').text()).toContain('Expand the Current column')
     expect(wrapper.get('[data-testid="board-notice"]').text()).toContain('CORE-12')
-    expect(wrapper.find('[data-testid="kanban-column-backlog"] [data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'backlog')).toContain('Archive the old exports, Ready')
   })
 
   it('drags cards that have workflow targets, and a drop sends issue.save', async () => {
@@ -380,7 +435,7 @@ describe('the board', () => {
       identifier: 'CORE-12',
       state: 'Active',
     })
-    expect(wrapper.find('[data-testid="kanban-column-current"] [data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'current')).toContain('Archive the old exports')
     expect(wrapper.find('[data-testid="kanban-column-backlog"] [data-testid="kanban-card-7"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="board-error"]').exists()).toBe(false)
   })
@@ -408,7 +463,7 @@ describe('the board', () => {
       state: 'Active',
     })
     expect(wrapper.get('[data-testid="board-error"]').text()).toContain('the issue moved on')
-    expect(wrapper.find('[data-testid="kanban-column-staged"] [data-testid="kanban-card-9"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'staged')).toContain('Clone guard misses a dirty tree, Approved')
     expect(wrapper.get('[data-testid="kanban-card-9"]').attributes('data-state')).toBe('approved')
   })
 
@@ -418,9 +473,10 @@ describe('the board', () => {
     await wrapper.get('[data-testid="move-done-below-board"]').trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="kanban-column-done"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="done-table"]').exists()).toBe(true)
+    const doneTable = wrapper.get('[data-testid="done-table"]').element
+      expect([roleOf(doneTable), accessibleName(doneTable)]).toEqual(['region', 'Done'])
     expect(wrapper.get('[data-testid="done-count"]').text()).toBe('1')
-    expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(true)
+    expect(driftControls(wrapper.element)).toEqual(['Save view', 'Reset'])
     // Keyboard operators land on the relocated table.
     expect(document.activeElement?.getAttribute('data-testid')).toBe('bring-done-back-to-board')
 
@@ -434,9 +490,9 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="bring-done-back-to-board"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="kanban-column-done"]').exists()).toBe(true)
+    expect(columnsOf(wrapper.element)).toContain('Done column, 1 ticket')
     expect(wrapper.find('[data-testid="done-table"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(true)
+    expect(driftControls(wrapper.element)).toEqual(['Save view', 'Reset'])
     expect(document.activeElement?.getAttribute('data-testid')).toBe('move-done-below-board')
   })
 
@@ -457,7 +513,7 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="sort-readiness"]').trigger('click')
     expect(numbers()).toEqual(['CORE-21', 'CORE-23', 'CORE-22'])
-    expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(true)
+    expect(driftControls(wrapper.element)).toEqual(['Save view', 'Reset'])
 
     await wrapper.get('[data-testid="board-presentation-register"]').trigger('click')
     expect(
@@ -471,7 +527,9 @@ describe('the board', () => {
     const { wrapper, command } = await mounted()
 
     await wrapper.get('[data-testid="board-presentation-register"]').trigger('click')
-    expect(wrapper.find('[data-testid="board-register"]').exists()).toBe(true)
+    expect(
+      namesOf(wrapper.element.querySelectorAll('[data-testid^="register-column-"]')),
+    ).toEqual(['Backlog', 'Current', 'Review', 'Staged', 'Done'])
     expect(
       wrapper
         .findAll('[data-testid^="register-column-"]')
@@ -484,9 +542,11 @@ describe('the board', () => {
       'register-column-done',
     ])
     expect(wrapper.get('[data-testid="register-count-backlog"]').text()).toBe('1')
-    expect(wrapper.find('[data-testid="move-7"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="move-8"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="move-9"]').exists()).toBe(true)
+    expect(moveSelects(wrapper.element)).toEqual([
+      'Move CORE-12 to',
+      'Move CORE-13 to',
+      'Move CORE-14 to',
+    ])
 
     await wrapper.get('[data-testid="move-7"]').setValue('current')
     await flushPromises()
@@ -540,7 +600,7 @@ describe('the board', () => {
 
     // Ticket 10 is a done Task: done is final.
     expect(wrapper.find('[data-testid="move-10"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="register-row-10"]').exists()).toBe(true)
+    expect(registerRows(wrapper.element, 'done')).toEqual([expect.stringContaining('CORE-15')])
   })
 
   it('names expanded states under their group in the register', async () => {
@@ -549,7 +609,7 @@ describe('the board', () => {
     await wrapper.get('[data-testid="board-presentation-register"]').trigger('click')
 
     expect(wrapper.get('[data-testid="register-column-parked"]').text()).toContain('Backlog · Parked')
-    expect(wrapper.find('[data-testid="register-column-ready"] [data-testid="register-row-7"]').exists()).toBe(true)
+    expect(registerRows(wrapper.element, 'ready')).toEqual([expect.stringContaining('CORE-12')])
   })
 
   it('offers the eight filters, re-queries the core, and shows removable chips', async () => {
@@ -557,7 +617,7 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="filters-open"]').trigger('click')
     const flyout = onPage('filters-flyout')
-    expect(flyout.attributes('role')).toBe('dialog')
+    expect([flyout.attributes('role'), accessibleName(flyout.element)]).toEqual(['dialog', 'Filters'])
     expect(
       flyout.findAll('select').map((select) => select.attributes('aria-label')),
     ).toEqual([
@@ -577,11 +637,11 @@ describe('the board', () => {
 
     expect(boardCalls(query).at(-1)).toEqual({ filter: { projects: [1], kinds: ['bug'] } })
     expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="kanban-card-9"]').exists()).toBe(true)
+    expect(allCards(wrapper.element)).toEqual(['Clone guard misses a dirty tree, Approved'])
     expect(wrapper.get('[data-testid="board-count"]').text()).toContain('1 of 4')
     expect(flyout.get('[data-testid="filters-count"]').text()).toContain('1 of 4')
     expect(wrapper.get('[data-testid="filters-badge"]').text()).toBe('1')
-    expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(true)
+    expect(driftControls(wrapper.element)).toEqual(['Save view', 'Reset'])
 
     await flyout.get('[data-testid="filters-close"]').trigger('click')
     const chip = wrapper.get('[data-testid="filter-chip-kinds-bug"]')
@@ -591,7 +651,12 @@ describe('the board', () => {
 
     expect(boardCalls(query).at(-1)).toEqual({ filter: { projects: [1] } })
     expect(wrapper.find('[data-testid="filter-chip-kinds-bug"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(allCards(wrapper.element)).toEqual([
+      'Archive the old exports, Ready',
+      'Serve the lifecycle command surface',
+      'Clone guard misses a dirty tree, Approved',
+      'Archive the old exports',
+    ])
   })
 
   it('says when the filters match nothing and clears them in place', async () => {
@@ -606,7 +671,12 @@ describe('the board', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="board-filtered-empty"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(allCards(wrapper.element)).toEqual([
+      'Archive the old exports, Ready',
+      'Serve the lifecycle command surface',
+      'Clone guard misses a dirty tree, Approved',
+      'Archive the old exports',
+    ])
   })
 
   it('restores a Saved View whole, keeps drift until saved, and survives a reload', async () => {
@@ -637,15 +707,18 @@ describe('the board', () => {
     expect(boardCalls(shell.query).at(-1)).toEqual({
       filter: { projects: [1], states: ['in_review', 'approved'] },
     })
-    expect(wrapper.find('[data-testid="board-register"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="register-column-approved"]').exists()).toBe(true)
+    expect(
+      namesOf(wrapper.element.querySelectorAll('[data-testid^="register-column-"]')),
+    ).toEqual(['Backlog', 'Current', 'Review', 'Staged · Approved', 'Staged · Landing'])
     expect(wrapper.find('[data-testid="register-column-done"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="sort-readiness"]').attributes('aria-pressed')).toBe('true')
-    expect(wrapper.find('[data-testid="filter-chip-states-in_review"]').exists()).toBe(true)
+    expect(
+      namesOf(wrapper.element.querySelectorAll('[data-testid^="filter-chip-"]')),
+    ).toEqual(['Remove filter State In Review', 'Remove filter State Approved'])
     expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(false)
 
     await wrapper.get('[data-testid="sort-priority"]').trigger('click')
-    expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(true)
+    expect(driftControls(wrapper.element)).toEqual(['Save view', 'Reset'])
     await wrapper.get('[data-testid="view-reset"]').trigger('click')
     expect(wrapper.find('[data-testid="view-drift"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="sort-readiness"]').attributes('aria-pressed')).toBe('true')
@@ -672,7 +745,13 @@ describe('the board', () => {
     await again.get('[data-testid="board-view-select"]').setValue('8')
     await flushPromises()
     expect(again.find('[data-testid="board-register"]').exists()).toBe(false)
-    expect(again.find('[data-testid="kanban-board"]').exists()).toBe(true)
+    expect(columnsOf(again.element)).toEqual([
+      'Backlog column, 0 tickets',
+      'Current column, 0 tickets',
+      'Review column, 0 tickets',
+      'Approved column, 1 ticket',
+      'Landing column, 0 tickets',
+    ])
     expect(again.get('[data-testid="sort-readiness"]').attributes('aria-pressed')).toBe('true')
   })
 
@@ -703,7 +782,7 @@ describe('the board', () => {
     expect(heading?.textContent).toContain('CORE-12')
     expect(heading?.textContent).toContain('Archive the old exports')
     expect(document.querySelector('[data-testid="drawer-state"]')?.textContent).toBe('Ready')
-    expect(document.querySelector('[data-testid="issue-detail-panel"]')).toBeTruthy()
+    expect(panelHeadings()).toEqual(['Description', 'Relations', 'State history', 'Comments'])
     expect(document.querySelector('[data-testid="drawer-completion"]')).toBeFalsy()
     expect(document.querySelector('[data-testid="drawer-timeline"]')).toBeFalsy()
     ;(document.querySelector('[aria-label="Close panel"]') as HTMLElement).click()
@@ -723,7 +802,7 @@ describe('the board', () => {
     const { wrapper } = await mounted({}, '/projects/1/board?ticket=8')
 
     expect(document.querySelector('[role="dialog"] h2')?.textContent).toContain('CORE-13')
-    expect(wrapper.find('[data-testid="kanban-card-8"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'current')).toEqual(['Serve the lifecycle command surface'])
   })
 
   it('stacks the board down the page at narrow width', async () => {
@@ -766,7 +845,7 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="open-ticket-7"]').trigger('click')
     await flushPromises()
-    expect(document.querySelector('[data-testid="drawer-loading"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="drawer-loading"]')?.textContent?.trim()).toBe('Loading issue detail…')
     expect(document.querySelector('[data-testid="drawer-state"]')).toBeNull()
 
     answer?.(boardTickets()[0])
@@ -781,7 +860,7 @@ describe('the board', () => {
     })
     const wrapper = await mountBoard(shell.transport)
 
-    expect(wrapper.find('[data-testid="board-loading"]').exists()).toBe(true)
+    expect(loadingBoard(wrapper.element)).toEqual({ role: 'status', name: 'Loading the board' })
     expect(wrapper.find('[data-testid="kanban-board"]').exists()).toBe(false)
   })
 
@@ -789,7 +868,12 @@ describe('the board', () => {
     const { wrapper } = await mounted({ tickets: [] })
 
     expect(wrapper.get('[data-testid="board-empty"]').text()).toContain('No tickets in this Project yet')
-    expect(wrapper.find('[data-testid="board-empty"] a[href="/planning"]').exists()).toBe(true)
+    const planning = wrapper.get('[data-testid="board-empty"] a').element
+    expect([roleOf(planning), accessibleName(planning), planning.getAttribute('href')]).toEqual([
+      'link',
+      'Open planning',
+      '/planning',
+    ])
     expect(wrapper.find('[data-testid="kanban-board"]').exists()).toBe(false)
   })
 
@@ -814,14 +898,15 @@ describe('the board', () => {
     const wrapper = await mountBoard(shell.transport)
     await wrapper.get('[data-testid="open-ticket-7"]').trigger('click')
     await flushPromises()
-    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    const dialog = document.querySelector('[role="dialog"]')
+    expect(dialog && accessibleName(dialog)).toBe('CORE-12 Archive the old exports')
 
     shell.query.mockImplementation(() => new Promise<BoardGlobalResponse>(() => undefined))
     await router.push('/projects/2/board')
     await flushPromises()
 
     expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="board-loading"]').exists()).toBe(true)
+    expect(loadingBoard(wrapper.element)).toEqual({ role: 'status', name: 'Loading the board' })
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
@@ -854,7 +939,7 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="open-ticket-8"]').trigger('click')
     await flushPromises()
-    expect(document.querySelector('[data-testid="issue-detail-panel"]')).toBeTruthy()
+    expect(panelHeadings()).toEqual(['Description', 'Relations', 'State history', 'Comments'])
   })
 
   it('does not wear legacy reviewer chips on cards', async () => {
@@ -891,7 +976,7 @@ describe('the board', () => {
     const pinia = createPinia()
     const shell = harness({ tickets: boardTickets() })
     const first = await mountBoard(shell.transport, '/projects/1/board', pinia)
-    expect(first.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardsIn(first.element, 'backlog')).toEqual(['Archive the old exports, Ready'])
     first.unmount()
     mountedBoards.splice(mountedBoards.indexOf(first), 1)
 
@@ -910,17 +995,17 @@ describe('the board', () => {
     const second = await mountBoard(held.transport, '/projects/2/board', pinia)
 
     expect(second.find('[data-testid="kanban-card-7"]').exists()).toBe(false)
-    expect(second.find('[data-testid="board-loading"]').exists()).toBe(true)
+    expect(loadingBoard(second.element)).toEqual({ role: 'status', name: 'Loading the board' })
     releaseProjects()
     await flushPromises()
-    expect(second.find('[data-testid="kanban-card-11"]').exists()).toBe(true)
+    expect(cardsIn(second.element, 'review')).toEqual(['Edge review'])
   })
 
   it('leaves no card actionable when the route names a Project that is not registered', async () => {
     const pinia = createPinia()
     const shell = harness({ tickets: boardTickets() })
     const first = await mountBoard(shell.transport, '/projects/1/board', pinia)
-    expect(first.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardsIn(first.element, 'backlog')).toEqual(['Archive the old exports, Ready'])
     first.unmount()
     mountedBoards.splice(mountedBoards.indexOf(first), 1)
 
@@ -980,7 +1065,7 @@ describe('the board', () => {
 
     await wrapper.get('[data-testid="open-ticket-7"]').trigger('click')
     await flushPromises()
-    expect(document.querySelector('[data-testid="drawer-loading"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="drawer-loading"]')?.textContent?.trim()).toBe('Loading issue detail…')
     ;(document.querySelector('[aria-label="Close panel"]') as HTMLElement).click()
     await flushPromises()
 
@@ -1026,7 +1111,7 @@ describe('the board', () => {
     await onPage('filter-states').setValue('ready')
     await flushPromises()
     await onPage('filters-close').trigger('click')
-    expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(allCards(wrapper.element)).toEqual(['Archive the old exports, Ready'])
     const before = boardCalls(query).length
 
     await dragCard(
@@ -1052,9 +1137,9 @@ describe('the board', () => {
     await flushPromises()
 
     expect(boardCalls(query).length).toBeGreaterThan(before)
-    expect(wrapper.find('[data-testid="kanban-card-12"]').exists()).toBe(true)
+    expect(cardsIn(wrapper.element, 'draft')).toEqual(['Capture the export gap'])
     // A populated Draft column reveals itself without being asked.
-    expect(wrapper.find('[data-testid="kanban-column-draft"]').exists()).toBe(true)
+    expect(columnsOf(wrapper.element)).toContain('Draft column, 1 ticket')
 
     const afterEvent = boardCalls(query).length
     connection('connected')
@@ -1089,7 +1174,7 @@ describe('the board', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="board-error"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(allCards(wrapper.element)).toContain('Archive the old exports, Ready')
     // The views were read again, not just the projection: their
     // boot-time failure is what the banner would otherwise keep.
     expect(
@@ -1196,6 +1281,10 @@ describe('the board', () => {
       const open = testid === 'columns-flyout' ? 'columns-open' : 'filters-open'
       await wrapper.get(`[data-testid="${open}"]`).trigger('click')
       const dialog = document.querySelector(`[data-testid="${testid}"]`)
+      expect(dialog && [roleOf(dialog), accessibleName(dialog)]).toEqual([
+        'dialog',
+        testid === 'columns-flyout' ? 'Columns' : 'Filters',
+      ])
       const scroller = dialog?.querySelector('.overflow-y-auto')
       const footer = dialog?.querySelector('footer')
       expect(scroller, `${testid} body`).not.toBeNull()
@@ -1207,12 +1296,19 @@ describe('the board', () => {
         expect.arrayContaining(['min-h-0', 'flex-1', 'overflow-y-auto']),
       )
       expect(footer?.className.split(/\s+/)).toContain('shrink-0')
+      expect(namesOf(footer?.querySelectorAll('button') ?? [])).toEqual(
+        testid === 'columns-flyout' ? ['Show all', 'Done'] : ['Clear all', 'Done'],
+      )
       const close = document.querySelector(
         `[data-testid="${testid.replace('-flyout', '-close')}"]`,
       )
       if (!(close instanceof HTMLElement)) {
         throw new Error(`missing close control for ${testid}`)
       }
+      expect([roleOf(close), accessibleName(close)]).toEqual([
+        'button',
+        testid === 'columns-flyout' ? 'Close columns' : 'Close filters',
+      ])
       close.click()
       await flushPromises()
     }

@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { IssueRecord } from '@kanban/contracts'
+import { accessibleName, namesOf, roleOf } from '../../test/accessible'
 import { ticket } from '../../test/shell-harness'
 import type { CardChip } from '../../views/board-chips'
 import { linearChipsFor } from '../../views/linear-chips'
@@ -70,6 +71,10 @@ describe('BoardCard opening', () => {
 
     const title = wrapper.find('button[data-testid="open-ticket-7"]')
     expect(title.exists()).toBe(true)
+    expect([roleOf(title.element), accessibleName(title.element)]).toEqual([
+      'button',
+      'Archive the old exports',
+    ])
     expect(title.attributes('type')).toBe('button')
     expect(title.text()).toBe('Archive the old exports')
     expect(title.classes()).toEqual(expect.arrayContaining(['text-sm', 'font-medium', 'text-ink']))
@@ -86,6 +91,10 @@ describe('BoardCard opening', () => {
 
   it('still opens from a pointer click anywhere on the card', async () => {
     const wrapper = mountCard()
+    expect([roleOf(wrapper.element), accessibleName(wrapper.element)]).toEqual([
+      'article',
+      'Archive the old exports',
+    ])
 
     await wrapper.find('[data-testid="card-number-7"]').trigger('click')
 
@@ -116,7 +125,7 @@ describe('BoardCard label chips', () => {
 
     await wrapper.setProps({ chips: chipsWithLabels(['Beta']) })
 
-    expect(labelChips()).toHaveLength(1)
+    expect(namesOf(labelChips().map((chip) => chip.element))).toEqual(['LabelBeta'])
     expect(labelChips()[0]?.element).toBe(beta)
     const duplicateKeyWarnings = warn.mock.calls.filter((call) =>
       String(call[0]).includes('Duplicate keys'),

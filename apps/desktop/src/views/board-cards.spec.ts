@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { IssueMilestoneRecord, IssueRecord, TicketRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
+import { accessibleName, namesOf, roleOf } from '../test/accessible'
 import { harness, ticket } from '../test/shell-harness'
 import type { HarnessOptions } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
@@ -118,30 +119,40 @@ afterEach(() => {
 const chip = (wrapper: VueWrapper, kind: string, ticketId: number) =>
   wrapper.find(`[data-testid="card-chip-${kind}-${ticketId}"]`)
 
+// What one card's chip list says, chip by chip in rendered order.
+const chipsOf = (wrapper: VueWrapper, ticketId: number): string[] =>
+  namesOf(wrapper.element.querySelectorAll(`[data-testid="card-chips-${ticketId}"] li`))
+
+// The cards the board renders, named as a screen reader names them,
+// in rendered order.
+const cardNames = (wrapper: VueWrapper): string[] =>
+  namesOf(wrapper.element.querySelectorAll('[data-testid^="kanban-card-"]'))
+
 describe('board cards', () => {
   it('gives every card the fixed regions: number and title without kind badges', async () => {
     const { wrapper } = await mounted()
 
-    for (const [id, number, title] of [
-      [7, 'CORE-12', 'Archive the old exports'],
-      [8, 'CORE-13', 'Serve the lifecycle command surface'],
-      [9, 'CORE-14', 'Clone guard misses a dirty tree'],
-    ] as const) {
-      expect(wrapper.find(`[data-testid="card-number-${id}"]`).text()).toBe(number)
-      expect(wrapper.find(`[data-testid="card-kind-${id}"]`).exists()).toBe(false)
-      expect(wrapper.find(`[data-testid="open-ticket-${id}"]`).text()).toBe(title)
-    }
+    const cards = [...wrapper.element.querySelectorAll('[data-testid^="kanban-card-"]')]
+    expect(
+      cards.map((card) => card.querySelector('[data-testid^="card-number-"]')?.textContent?.trim()),
+    ).toEqual(['CORE-12', 'CORE-13', 'CORE-14'])
+    const openers = [...wrapper.element.querySelectorAll('[data-testid^="open-ticket-"]')]
+    expect(openers.map((opener) => [roleOf(opener), accessibleName(opener)])).toEqual([
+      ['button', 'Archive the old exports'],
+      ['button', 'Serve the lifecycle command surface'],
+      ['button', 'Clone guard misses a dirty tree'],
+    ])
+    expect(wrapper.find('[data-testid^="card-kind-"]').exists()).toBe(false)
   })
 
   it('names each card by its title, adding the state where its column holds several', async () => {
     const { wrapper } = await mounted()
 
-    const cards = wrapper.findAll('[data-testid^="kanban-card-"]')
-    expect(cards.map((card) => card.element.tagName)).toEqual(['ARTICLE', 'ARTICLE', 'ARTICLE'])
-    expect(cards.map((card) => card.attributes('aria-label'))).toEqual([
-      'Archive the old exports, Ready',
-      'Serve the lifecycle command surface',
-      'Clone guard misses a dirty tree, Approved',
+    const cards = [...wrapper.element.querySelectorAll('[data-testid^="kanban-card-"]')]
+    expect(cards.map((card) => [roleOf(card), accessibleName(card)])).toEqual([
+      ['article', 'Archive the old exports, Ready'],
+      ['article', 'Serve the lifecycle command surface'],
+      ['article', 'Clone guard misses a dirty tree, Approved'],
     ])
   })
 
@@ -194,7 +205,7 @@ describe('board card due dates', () => {
       override: answeringIssue(() => Promise.resolve(issueRecord({ due_date: null }))),
     })
 
-    expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(cardNames(wrapper)).toEqual(['Archive the old exports, Ready'])
     expect(chip(wrapper, 'schedule', 7).exists()).toBe(false)
   })
 
@@ -268,7 +279,7 @@ describe('board card priority and milestone chips', () => {
       override: answeringIssueIn(issueRecord({ milestone_id: 11 }), [beta]),
     })
 
-    expect(chip(wrapper, 'priority', 7).exists()).toBe(true)
+    expect(chipsOf(wrapper, 7)).toEqual(['PriorityMedium', 'StateReady'])
     expect(chip(wrapper, 'spec', 7).exists()).toBe(false)
     expect(wrapper.get('[data-testid="kanban-card-7"]').text()).not.toContain('Milestone')
   })
@@ -283,9 +294,13 @@ describe('board card labels', () => {
       ),
     })
 
-    expect(
-      wrapper.findAll('[data-testid="card-chips-7"] li').map((chip) => chip.text()),
-    ).toEqual(['PriorityMedium', 'StateReady', 'LabelQueued', 'LabelAlpha', 'LabelUrgent fix'])
+    expect(chipsOf(wrapper, 7)).toEqual([
+      'PriorityMedium',
+      'StateReady',
+      'LabelQueued',
+      'LabelAlpha',
+      'LabelUrgent fix',
+    ])
   })
 })
 
@@ -375,7 +390,14 @@ describe('board issue reads', () => {
     mountedBoards.push(wrapper)
     await flushPromises()
 
-    expect(wrapper.findAll('[data-testid^="kanban-card-"]')).toHaveLength(12)
+    expect(
+      [...wrapper.element.querySelectorAll('[data-testid^="card-number-"]')].map((number) =>
+        number.textContent?.trim(),
+      ),
+    ).toEqual([
+      'CORE-1', 'CORE-2', 'CORE-3', 'CORE-4', 'CORE-5', 'CORE-6', 'CORE-7',
+      'EDGE-8', 'EDGE-9', 'EDGE-10', 'EDGE-11', 'EDGE-12',
+    ])
     expect(issueReads(shell.query, 'issue.get')).toEqual([])
     expect(issueReads(shell.query, 'issue.list')).toEqual([
       { project_id: 1, limit: 100 },

@@ -123,8 +123,7 @@ describe('BoardView linear chips', () => {
     const wrapper = await mountBoard(transport)
 
     const stateChip = wrapper.find('[data-testid="card-chip-lane-8"]')
-    expect(stateChip.exists()).toBe(true)
-    expect(stateChip.text()).toContain('Active')
+    expect(stateChip.text()).toBe('StateActive')
     expect(wrapper.find('[data-testid="card-chip-implementer-8"]').exists()).toBe(false)
   })
 
@@ -132,7 +131,7 @@ describe('BoardView linear chips', () => {
     const { transport } = harness({ tickets: [executingTicket], runs: [] })
     const wrapper = await mountBoard(transport)
 
-    expect(wrapper.find('[data-testid="card-chip-priority-8"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="card-chip-priority-8"]').text()).toBe('PriorityMedium')
     expect(wrapper.find('[data-testid="card-chip-implementer-8"]').exists()).toBe(false)
   })
 })

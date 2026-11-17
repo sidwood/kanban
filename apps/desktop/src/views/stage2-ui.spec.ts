@@ -9,11 +9,16 @@ import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import TicketEditorDialog from '../components/TicketEditorDialog.vue'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
+import { namesOf } from '../test/accessible'
 import { editorHarness } from '../test/editor-harness'
 import { harness, ticket } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
 
 const mounted: VueWrapper[] = []
+
+// The section headings of the issue panel in the drawer, in rendered order.
+const panelHeadings = (): string[] =>
+  namesOf(document.querySelectorAll('[data-testid="issue-detail-panel"] h3'))
 
 beforeEach(() => {
   localStorage.clear()
@@ -79,7 +84,7 @@ describe('Stage 2 UI (U1–U8)', () => {
     await wrapper.find('[data-testid="open-ticket-8"]').trigger('click')
     await flushPromises()
 
-    expect(document.querySelector('[data-testid="issue-detail-panel"]')).toBeTruthy()
+    expect(panelHeadings()).toEqual(['Description', 'Relations', 'State history', 'Comments'])
     expect(document.querySelector('[data-testid="drawer-timeline"]')).toBeFalsy()
     expect(document.querySelector('[data-testid="drawer-criteria"]')).toBeFalsy()
   })
@@ -144,12 +149,14 @@ describe('Stage 2 UI (U1–U8)', () => {
         slice: 'One click',
       }),
     ])
-    expect(wrapper.find('[data-testid="kanban-card-8"]').exists()).toBe(true)
+    expect(namesOf(wrapper.element.querySelectorAll('[data-testid="kanban-card-8"]'))).toEqual([
+      'One click',
+    ])
     await wrapper.find('[data-testid="kanban-card-8"]').trigger('click')
     await flushPromises()
     await flushPromises()
     expect(document.querySelector('[data-testid="drawer-error"]')).toBeFalsy()
-    expect(document.querySelector('[data-testid="drawer-state"]')).toBeTruthy()
-    expect(document.querySelector('[data-testid="issue-detail-panel"]')).toBeTruthy()
+    expect(document.querySelector('[data-testid="drawer-state"]')?.textContent?.trim()).toBe('Active')
+    expect(panelHeadings()).toEqual(['Description', 'Relations', 'State history', 'Comments'])
   })
 })

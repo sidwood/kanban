@@ -141,6 +141,35 @@ describe('issue drawer', () => {
     expect(history?.querySelectorAll('[data-testid^="drawer-attempt-"]')).toHaveLength(2)
   })
 
+  it('shows each attempt oldest first with its status, and marks only the one that fell back', async () => {
+    const shell = harness({
+      tickets: [implementation()],
+      runs: [
+        run({ id: 2, created_at: 30, status: 'executing', effective: snapshot('second-run'), fallback: false }),
+        run({ id: 1, created_at: 10, status: 'superseded', effective: snapshot('first-run') }),
+      ],
+    })
+    await openDrawer(shell, 8)
+
+    const rows = [...document.querySelectorAll('[data-testid^="drawer-attempt-"]')]
+    const text = (row: Element): string => row.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+    expect(rows.map((row) => text(row.querySelector('p')!))).toEqual(['first-run (fallback)', 'second-run'])
+    expect(text(rows[0]!)).toContain('Run 1')
+    expect(text(rows[0]!)).toContain('superseded')
+    expect(text(rows[1]!)).toContain('Run 2')
+    expect(text(rows[1]!)).toContain('executing')
+  })
+
+  it('says a Ticket no run has executed has no attempts', async () => {
+    const shell = harness({ tickets: [implementation()], runs: [] })
+    await openDrawer(shell, 8)
+
+    const history = document.querySelector('[data-testid="drawer-attempts"]')
+    expect(history?.querySelector('h3')?.textContent?.trim()).toBe('Historical attempts')
+    expect(history?.textContent).toContain('No attempts yet.')
+    expect(history?.querySelectorAll('[data-testid^="drawer-attempt-"]')).toHaveLength(0)
+  })
+
   it('asks the core to resume a stopped run from the drawer and reads the attempts again', async () => {
     const shell = harness({ tickets: [implementation()], runs: [run()], override: recoverable })
     await openDrawer(shell, 8)

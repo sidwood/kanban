@@ -3,24 +3,22 @@
 //! version it proposes for, approve it through the human gate —
 //! pinning every Ticket in the graph to that Spec content version —
 //! and read the proposals of one Spec back. A proposal joins the
-//! dependencies the store
-//! keeps past the install — the registered edges crossing out of its
-//! Tickets across Specs and Projects, never the edges between its own
-//! Tickets, which the install replaces — so recording and the gate
-//! both refuse edges that would close a cycle with them.
-//! Approval installs
-//! the proposal's edges as the executable graph for the Spec version
-//! in the DependencyStore, replacing every separately registered edge
-//! between the graph's own Tickets, so readiness and dispatch run the
-//! approved graph and no other (Sid ruling 3). Recording mutates no
-//! Ticket and names only executable members — a Ticket pinned to an
-//! earlier version or a terminal one stays history, never a member
-//! of a new graph; approval's proposal move, Ticket pins, edge
-//! install, and timeline rows land in one storage write, so a graph
-//! approval never splits across a crash boundary. The gate also
-//! refuses a graph whose Tickets carry assignments referencing
-//! profiles the catalogue no longer offers, so
-//! approval never pins a Ticket nothing can dispatch.
+//! dependencies the store keeps past the install — the registered
+//! edges crossing out of its Tickets across Specs and Projects, never
+//! the edges between its own Tickets, which the install replaces — so
+//! recording and the gate both refuse edges that would close a cycle
+//! with them. Approval installs the proposal's edges as the
+//! executable graph for the Spec version in the DependencyStore,
+//! replacing every separately registered edge between the graph's own
+//! Tickets, so readiness and dispatch run the approved graph and no
+//! other. Recording mutates no Ticket and names only executable
+//! members — a Ticket pinned to an earlier version or a terminal one
+//! stays history, never a member of a new graph; approval's proposal
+//! move, Ticket pins, edge install, and timeline rows land in one
+//! storage write, so a graph approval never splits across a crash
+//! boundary. The gate also refuses a graph whose Tickets carry
+//! assignments referencing profiles the catalogue no longer offers,
+//! so approval never pins a Ticket nothing can dispatch.
 
 use std::sync::Arc;
 
@@ -455,8 +453,8 @@ impl CommandHandler for ApproveGraph {
         // The approval installs the proposal's edges as the executable
         // graph for the Spec version, replacing every registered edge
         // between the graph's own Tickets; edges crossing out of the
-        // graph stand (Sid ruling 3). The timeline row records both
-        // halves of the replacement.
+        // graph stand. The timeline row records both halves of the
+        // replacement.
         let replaced: Vec<TicketDependency> = registered.edges_within(proposal.tickets());
         // Pin every Ticket the graph holds — each one exactly the
         // version the proposal named — and record the decision.

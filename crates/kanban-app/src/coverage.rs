@@ -150,8 +150,8 @@ impl Core {
 /// Serves `spec.coverage.matrix`: one Spec version's claims, story by
 /// story, from the Tickets attached to the Spec whose claims belong to
 /// that version — its pinned members and, for the operative read, the
-/// active unpinned population a new graph completes over (Sid ruling
-/// 5) — never another version's Tickets, a reused story id included.
+/// active unpinned population a new graph completes over — never
+/// another version's Tickets, a reused story id included.
 /// The version read is the query's when it names one, else the
 /// approved one when operative, else the working content.
 struct CoverageMatrix {

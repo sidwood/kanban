@@ -174,8 +174,8 @@ impl CoverageClaims for AbsentClaims {
 /// The stored claims behind the coverage-gap diagnostics: the criteria
 /// the Spec's own attached Tickets claim, scoped to the content
 /// version on display by the same rule the coverage matrix applies
-/// (`claims_count_for_version`, Sid ruling 5). The version the
-/// diagnostics read is always the Spec's operative one — its approved
+/// (`claims_count_for_version`). The version the diagnostics read
+/// is always the Spec's operative one — its approved
 /// version, else its working content — so a pinned Ticket counts while
 /// it stays open and the active unpinned population a new graph
 /// completes over counts beside it. A claim pinned to another version

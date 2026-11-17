@@ -3,15 +3,13 @@
 //! with cycles refused — record the explicit external blockers that
 //! carry unregistered waiting work, and compute readiness as a
 //! projection of exactly those facts. Direct edits of an edge an
-//! approved Ticket
-//! graph holds are refused: the graph approval installs the
-//! executable graph for its Spec version (Sid ruling 3), and only a
-//! new approval may replace it. Edges crossing out of an installed
-//! graph stay the operator's to manage. Readiness never mutates
-//! state; dispatch consumes it. Every change appends a
-//! timeline row on the waiting Ticket's Project timeline inside the
-//! same write as the row change, and guards on the waiting Ticket's
-//! aggregate version.
+//! approved Ticket graph holds are refused: the graph approval
+//! installs the executable graph for its Spec version, and only a new
+//! approval may replace it. Edges crossing out of an installed graph
+//! stay the operator's to manage. Readiness never mutates state;
+//! dispatch consumes it. Every change appends a timeline row on the
+//! waiting Ticket's Project timeline inside the same write as the row
+//! change, and guards on the waiting Ticket's aggregate version.
 
 use std::sync::Arc;
 
@@ -131,11 +129,12 @@ fn state_of(state: DomainState) -> TicketState {
         DomainState::Duplicate => TicketState::Duplicate,
     }
 }
-/// (Sid ruling 3): both Tickets attach to the same Spec and
-/// carry the same pinned Spec content version. The pin is exactly
-/// graph approval's mark and one approved graph exists per
-/// Spec version, so the two are members of one installed executable
-/// graph, and its edges change only through a new approval.
+
+/// Whether both Tickets attach to the same Spec and carry the same
+/// pinned Spec content version. The pin is exactly graph approval's
+/// mark and one approved graph exists per Spec version, so the two
+/// are members of one installed executable graph, and its edges
+/// change only through a new approval.
 fn inside_installed_graph(waiting: &Ticket, blocking: &Ticket) -> bool {
     match (waiting.spec(), blocking.spec()) {
         (Some(waiting_spec), Some(blocking_spec)) => {
@@ -147,9 +146,9 @@ fn inside_installed_graph(waiting: &Ticket, blocking: &Ticket) -> bool {
     }
 }
 
-/// Refuse a direct edit of an edge an approved Ticket graph holds
-/// (Sid ruling 3): the installed executable graph would
-/// desynchronise from the approval that authorised it.
+/// Refuse a direct edit of an edge an approved Ticket graph holds:
+/// the installed executable graph would desynchronise from the
+/// approval that authorised it.
 fn refuse_installed_graph_edit() -> ApiError {
     ApiError::invalid_request(
         "an approved Ticket graph holds both Tickets; its edges change only through a new approval",

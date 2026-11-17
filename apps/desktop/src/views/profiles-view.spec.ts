@@ -155,7 +155,17 @@ describe('ProfilesView catalogue', () => {
   it('reads the authoritative catalogue, retired entries included', async () => {
     const { wrapper } = await mountView()
 
-    expect(wrapper.findAll('[data-testid="profile-row"]')).toHaveLength(4)
+    expect(
+      wrapper.findAll('[data-testid="profile-row"]').map((row) => [
+        row.get('[data-testid="profile-name"]').text(),
+        row.find('[data-testid="profile-retired"]').exists() ? 'retired' : '',
+      ]),
+    ).toEqual([
+      ['deep', ''],
+      ['standard', ''],
+      ['legacy', ''],
+      ['withdrawn', 'retired'],
+    ])
     expect(wrapper.get('[data-testid="profile-retired"]').text()).toBe('retired')
   })
 

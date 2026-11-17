@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { NotificationSettingsUpdateRequest, NotificationPermissionRecord, NotificationDeliveryRecord, NotificationRetryRequest, ProjectRecord } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import NotificationSettings from './NotificationSettings.vue'
 
 const project = {
@@ -12,6 +13,19 @@ const project = {
   counters: { plan: 0, spec: 0, ticket: 1 }, version: 1,
 } satisfies ProjectRecord
 const mounted: Array<{ unmount(): void }> = []
+
+// What a screen reader gets from one control the spec located by test id.
+const control = (wrapper: { get(selector: string): { element: Element } }, testid: string) => {
+  const { element } = wrapper.get(`[data-testid="${testid}"]`)
+  return [roleOf(element), accessibleName(element)]
+}
+
+// The delivery receipts in rendered order, each with the retry controls it offers.
+const receipts = (wrapper: { element: Element }) =>
+  [...wrapper.element.querySelectorAll('[data-testid="notification-delivery"]')].map((row) => [
+    row.firstChild?.textContent?.trim(),
+    [...row.querySelectorAll('[data-testid="notification-retry"]')].map(accessibleName),
+  ])
 afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()) })
 
 function harness(native: NotificationPermissionRecord = { state: 'granted', reason: null, request_pending: false }, history: NotificationDeliveryRecord[] = []) {
@@ -57,7 +71,7 @@ describe('notification-settings', () => {
   it('saves explicit channel preferences without acknowledging attention', async () => {
     const { wrapper, operations } = harness()
     await flushPromises()
-    expect(wrapper.find('[data-testid="notification-local"]').exists()).toBe(true)
+    expect(control(wrapper, 'notification-local')).toEqual(['checkbox', 'Local macOS notifications'])
     expect(operations.filter((op) => op.kind === 'command')).toEqual([])
     await wrapper.get('[data-testid="notification-local"]').setValue(true)
     await wrapper.get('[data-testid="notification-mirror"]').setValue(true)
@@ -77,7 +91,10 @@ describe('notification-settings', () => {
     const { wrapper, operations } = harness({ state: 'not_determined', reason: null, request_pending: false })
     await flushPromises()
     expect(wrapper.get('[data-testid="notification-local"]').attributes('disabled')).toBeDefined()
-    expect(wrapper.find('[data-testid="notification-request-permission"]').exists()).toBe(true)
+    expect(control(wrapper, 'notification-request-permission')).toEqual([
+      'button',
+      'Request macOS permission',
+    ])
     expect(operations.filter((op) => op.kind === 'command')).toEqual([])
     await wrapper.get('[data-testid="notification-request-permission"]').trigger('click')
     await flushPromises()
@@ -95,7 +112,10 @@ describe('notification-settings', () => {
     const { wrapper, operations, answers } = harness({ state: 'not_determined', reason: null, request_pending: false })
     await flushPromises()
     answers['notification.permission.get'] = { state: 'granted', reason: null, request_pending: false }
-    expect(wrapper.find('[data-testid="notification-refresh"]').exists()).toBe(true)
+    expect(control(wrapper, 'notification-refresh')).toEqual([
+      'button',
+      'Refresh permission and receipts',
+    ])
     await wrapper.get('[data-testid="notification-refresh"]').trigger('click')
     await flushPromises()
     expect(wrapper.get('[data-testid="notification-local"]').attributes('disabled')).toBeUndefined()
@@ -112,7 +132,11 @@ describe('notification-settings', () => {
     }
     const { wrapper, operations } = harness(undefined, [base, { ...base, id: 2, status: 'submitted' }, { ...base, id: 3, status: 'uncertain' }])
     await flushPromises()
-    expect(wrapper.findAll('[data-testid="notification-retry"]')).toHaveLength(1)
+    expect(receipts(wrapper)).toEqual([
+      ['Delivery #1 · local · failed', ['Retry known unsent failure']],
+      ['Delivery #2 · local · submitted', []],
+      ['Delivery #3 · local · uncertain', []],
+    ])
     await wrapper.get('[data-testid="notification-retry"]').trigger('click')
     await flushPromises()
     expect(operations.filter((op) => op.kind === 'command')).toEqual([{
@@ -120,7 +144,11 @@ describe('notification-settings', () => {
         mutation: { optimistic_version: 2, idempotency_key: expect.any(String) }, delivery_id: 1,
       },
     }])
-    expect(wrapper.findAll('[data-testid="notification-retry"]')).toHaveLength(0)
+    expect(receipts(wrapper)).toEqual([
+      ['Delivery #1 · local · queued', []],
+      ['Delivery #2 · local · submitted', []],
+      ['Delivery #3 · local · uncertain', []],
+    ])
   })
 
 })

@@ -1,3 +1,4 @@
+// cspell:words spinbutton
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
@@ -10,6 +11,7 @@ import type {
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import HerdrSettingsView from '../views/HerdrSettingsView.vue'
 import { useHerdrSettingsStore } from './herdr-settings'
 
@@ -123,8 +125,15 @@ describe('herdr-settings', () => {
     expect(query).toHaveBeenCalledWith('project.list', {})
     expect(query).toHaveBeenCalledWith('herdr.defaults.get', {})
     expect(query).toHaveBeenCalledWith('herdr.settings.get', { project_id: 1 })
-    expect(wrapper.find('[data-testid="defaults-reconciliation"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-reconciliation"]').exists()).toBe(true)
+    expect(
+      ['defaults-reconciliation', 'settings-reconciliation'].map((testid) => {
+        const { element } = wrapper.get(`[data-testid="${testid}"]`)
+        return [roleOf(element), accessibleName(element)]
+      }),
+    ).toEqual([
+      ['spinbutton', 'Reconciliation interval (seconds)'],
+      ['spinbutton', 'Reconciliation interval (seconds)'],
+    ])
     expect(wrapper.find('[data-testid="diagnostics-connected"]').text()).toBe('yes')
     expect(wrapper.find('[data-testid="diagnostics-session"]').text()).toBe('kanban-main')
   })
@@ -172,11 +181,30 @@ describe('herdr-settings', () => {
   it('shows reconciliation, fallback polling, deadlines, and diagnostics fields', async () => {
     const { wrapper } = await mounted()
 
-    expect(wrapper.find('[data-testid="settings-polling-enabled"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-polling-interval"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-stall"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-missing-result"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="diagnostics-product-workspace"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="diagnostics-last-snapshot"]').exists()).toBe(true)
+    expect(
+      [
+        'settings-polling-enabled',
+        'settings-polling-interval',
+        'settings-stall',
+        'settings-missing-result',
+      ].map((testid) => {
+        const { element } = wrapper.get(`[data-testid="${testid}"]`)
+        return [roleOf(element), accessibleName(element)]
+      }),
+    ).toEqual([
+      ['checkbox', 'Enable polling fallback'],
+      ['spinbutton', 'Polling fallback interval (seconds)'],
+      ['spinbutton', 'Stall deadline (seconds)'],
+      ['spinbutton', 'Missing-result deadline (seconds)'],
+    ])
+    expect(
+      ['diagnostics-product-workspace', 'diagnostics-last-snapshot'].map((testid) => {
+        const { element } = wrapper.get(`[data-testid="${testid}"]`)
+        return [element.previousElementSibling?.textContent?.trim(), element.textContent?.trim()]
+      }),
+    ).toEqual([
+      ['Product workspace', '/workspaces/kanban.seed'],
+      ['Last snapshot', '2026-09-05T04:46:00Z'],
+    ])
   })
 })

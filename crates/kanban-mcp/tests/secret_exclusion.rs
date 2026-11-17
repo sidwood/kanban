@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 #[test]
 fn secret_exclusion_managed_service_refuses_credential_payloads() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let secret = Arc::new(InstallationSecret::from_key(&[9; 32]));
     let runtime = kanban_service::ServiceRuntime {
         mcp_executable: env!("CARGO_BIN_EXE_kanban-mcp").into(),
@@ -74,7 +74,7 @@ fn scan(path: &std::path::Path, secret: &str) {
 
 #[test]
 fn secret_exclusion_diagnostics_scrub_credentials_without_plaintext_config() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let secret = Arc::new(InstallationSecret::from_key(&[12; 32]));
     let service = kanban_service::serve_with_runtime(
         dir.path(),
@@ -111,7 +111,7 @@ fn secret_exclusion_diagnostics_scrub_credentials_without_plaintext_config() {
 
 #[test]
 fn secret_exclusion_logs_scrub_the_native_credential() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let secret = InstallationSecret::from_key(&[11; 32]);
     let logs = kanban_service::logs::LogWriter::open(dir.path())
         .unwrap()

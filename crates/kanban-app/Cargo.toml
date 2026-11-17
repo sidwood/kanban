@@ -30,8 +30,8 @@ name = "kanban-contracts-gen"
 path = "src/bin/kanban-contracts-gen.rs"
 
 [dev-dependencies]
-tempfile = "3.27.0"
 kanban-herdr = { path = "../kanban-herdr", features = ["test-support"] }
+kanban-scratch = { workspace = true }
 kanban-service = { path = "../kanban-service" }
 kanban-storage = { path = "../kanban-storage", features = ["test-support"] }
 rusqlite = { version = "0.40.2", features = ["bundled"] }

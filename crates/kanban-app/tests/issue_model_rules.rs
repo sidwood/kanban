@@ -59,7 +59,7 @@ fn register_issue_stack(core: &mut Core, database: &Database, attachments: &std:
 }
 
 struct RulesHarness {
-    _dir: tempfile::TempDir,
+    _dir: kanban_scratch::TempDir,
     core: Arc<Core>,
     session: OperatorSession,
     database: Database,
@@ -4216,7 +4216,7 @@ impl EventSink for RecordingSink {
 }
 
 fn rules_harness_with_events() -> (RulesHarness, Arc<RecordingSink>) {
-    let dir = tempfile::TempDir::new().expect("a scratch directory");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory");
     let path = dir.path().join("kanban.sqlite");
     let mut database = Database::open(&path).expect("a scratch database opens");
     database

@@ -63,7 +63,7 @@ fn register_issue_stack(core: &mut Core, database: &Database, attachments: &std:
 }
 
 struct NameCaseHarness {
-    _dir: tempfile::TempDir,
+    _dir: kanban_scratch::TempDir,
     session: OperatorSession,
     database: Database,
 }
@@ -317,7 +317,7 @@ fn new_issue(session: &OperatorSession, key: &str, title: &str) -> String {
 /// the current schema. The current schema refuses such a pair, so only
 /// an upgrade can produce one.
 fn upgraded_pair_session() -> NameCaseHarness {
-    let dir = tempfile::TempDir::new().expect("scratch dir");
+    let dir = kanban_scratch::tempdir().expect("scratch dir");
     let mut database =
         Database::open(&dir.path().join("kanban.sqlite")).expect("the database opens");
     migrations::apply_through(&database.connection(), PREVIOUS_BUILD_SCHEMA)
@@ -726,7 +726,7 @@ fn milestone_id(session: &OperatorSession, name: &str) -> u64 {
 /// only judges what is written afterwards.
 #[test]
 fn an_upgraded_database_keeps_its_case_variant_pairs_usable() {
-    let dir = tempfile::TempDir::new().expect("scratch dir");
+    let dir = kanban_scratch::tempdir().expect("scratch dir");
     let mut database =
         Database::open(&dir.path().join("kanban.sqlite")).expect("the database opens");
     migrations::apply_through(&database.connection(), PREVIOUS_BUILD_SCHEMA)

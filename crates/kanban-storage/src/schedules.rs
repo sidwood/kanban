@@ -314,7 +314,7 @@ mod tests {
     const NOW: &str = "2026-09-11T00:00:00.000Z";
 
     fn store() -> (
-        tempfile::TempDir,
+        kanban_scratch::TempDir,
         Database,
         SqliteScheduleStore,
         SqliteTicketStore,

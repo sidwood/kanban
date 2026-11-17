@@ -21,7 +21,6 @@ use kanban_storage::{
     SqliteSpecStore, SqliteTicketStore,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 struct Wired {
     core: Core,
@@ -163,7 +162,7 @@ fn drift() -> Value {
 
 #[test]
 fn export_drift_reports_drift_through_the_real_filesystem() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let seed = scratch.path().join("kanban.seed");
     fs::create_dir_all(&seed).expect("the seed directory is created");
     let Wired { core, projects } = wired(scratch.path());

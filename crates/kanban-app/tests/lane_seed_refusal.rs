@@ -22,7 +22,6 @@ use kanban_storage::{
 };
 use rusqlite::params;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 struct Wired {
     core: Core,
@@ -95,7 +94,7 @@ fn mutation(version: u64, key: &str) -> Value {
 
 #[test]
 fn a_refused_seed_assignment_keeps_its_record_and_discards_its_mutation() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,

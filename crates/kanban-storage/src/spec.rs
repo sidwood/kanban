@@ -469,7 +469,7 @@ mod tests {
         .expect("the fixture content validates")
     }
 
-    fn store() -> (tempfile::TempDir, Database, SqliteSpecStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteSpecStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

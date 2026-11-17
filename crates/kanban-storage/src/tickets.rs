@@ -1179,7 +1179,7 @@ mod tests {
         .expect("the fixture qualification is complete")
     }
 
-    fn store() -> (tempfile::TempDir, Database, SqliteTicketStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteTicketStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

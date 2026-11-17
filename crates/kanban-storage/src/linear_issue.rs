@@ -220,7 +220,7 @@ mod tests {
 
     #[test]
     fn migration_0053_seeds_thirteen_workflow_states_per_project() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         database.migrate(&AllowAllMigrations).unwrap();

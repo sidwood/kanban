@@ -3,11 +3,10 @@ mod support;
 use kanban_domain::HerdrSession;
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{SessionClient, SessionMapping};
-use tempfile::TempDir;
 
 #[test]
 fn a_named_session_connects_through_its_own_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -36,7 +35,7 @@ fn a_named_session_connects_through_its_own_socket() {
 
 #[test]
 fn a_project_without_a_session_connects_to_the_default_session_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind_default(
         dir.path(),
         "/workspaces/kanban.seed",
@@ -63,7 +62,7 @@ fn a_project_without_a_session_connects_to_the_default_session_socket() {
 
 #[test]
 fn identical_workspace_identifiers_resolve_inside_their_own_sessions() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     // Two sessions serve the same Herdr workspace identifier mapped to
     // two different product workspaces: identity resolves inside the
     // session the binding selected, never across sessions (DR-HB-19).
@@ -112,7 +111,7 @@ fn identical_workspace_identifiers_resolve_inside_their_own_sessions() {
 
 #[test]
 fn a_workspace_identifier_resolved_against_the_wrong_session_is_refused() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind_with_workspace(
         dir.path(),
         "alpha",

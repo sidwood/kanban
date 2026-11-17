@@ -74,8 +74,8 @@ fn session() -> OperatorSession {
     OperatorSession::new(Arc::new(h.core))
 }
 
-fn migrated_session() -> (tempfile::TempDir, OperatorSession) {
-    let dir = tempfile::TempDir::new().expect("scratch dir");
+fn migrated_session() -> (kanban_scratch::TempDir, OperatorSession) {
+    let dir = kanban_scratch::tempdir().expect("scratch dir");
     let path = dir.path().join("kanban.sqlite");
     let mut database = Database::open(&path).expect("database opens");
     migrations::apply_through(&database.connection(), 52).expect("schema 52");
@@ -1536,7 +1536,7 @@ fn resolve_edit_and_unresolve_chain_versions_and_revisions() {
 
 /// A session over a database with a second registered project, so filters
 /// and ownership can be proved across team boundaries.
-fn session_with_second_project() -> (tempfile::TempDir, OperatorSession) {
+fn session_with_second_project() -> (kanban_scratch::TempDir, OperatorSession) {
     let mut h = harness();
     let attachments = h._dir.path().join("attachments");
     std::fs::create_dir_all(&attachments).expect("attachments dir");
@@ -1573,7 +1573,7 @@ fn session_with_second_project() -> (tempfile::TempDir, OperatorSession) {
 
 /// A session whose second project is archived, so writes against it
 /// meet the terminal-archive rule while project 1 stays writable.
-fn session_with_archived_project() -> (tempfile::TempDir, OperatorSession) {
+fn session_with_archived_project() -> (kanban_scratch::TempDir, OperatorSession) {
     let mut h = harness();
     let attachments = h._dir.path().join("attachments");
     std::fs::create_dir_all(&attachments).expect("attachments dir");
@@ -2623,8 +2623,11 @@ fn save_issue_schema_documents_the_description_patch_object() {
 
 /// The second-project session with a Spec seated in project 1, so a
 /// non-ticket target with a real owner exists to be misaddressed.
-fn session_with_second_project_and_spec()
--> (tempfile::TempDir, kanban_storage::Database, OperatorSession) {
+fn session_with_second_project_and_spec() -> (
+    kanban_scratch::TempDir,
+    kanban_storage::Database,
+    OperatorSession,
+) {
     let (dir, session) = session_with_second_project();
     let database = kanban_storage::Database::open(&dir.path().join("kanban.sqlite"))
         .expect("the harness database reopens");
@@ -2730,8 +2733,11 @@ fn listing_comments_refuses_a_missing_non_ticket_target() {
 /// The second-project session with a Workspace and an attention item
 /// seated in project 1: non-ticket targets whose identifiers are not
 /// plain integers, or whose kind was left out of the ownership audit.
-fn session_with_second_project_workspace_and_attention()
--> (tempfile::TempDir, kanban_storage::Database, OperatorSession) {
+fn session_with_second_project_workspace_and_attention() -> (
+    kanban_scratch::TempDir,
+    kanban_storage::Database,
+    OperatorSession,
+) {
     let (dir, database, session) = session_with_second_project_and_spec();
     {
         let conn = database.connection();

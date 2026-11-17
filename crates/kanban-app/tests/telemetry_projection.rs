@@ -14,6 +14,7 @@ use kanban_app::timeline::{TimelineEnvelope, TimelineStore};
 use kanban_dto::{
     TimelineEntityKind, TimelineEntityRef, TimelineEventKind, TimelineQuery, TimelineScope,
 };
+use kanban_scratch::TempDir;
 use kanban_service::timeline::StorageTimelineStore;
 use kanban_storage::{
     AllowAllMigrations, Database, RetentionPolicy, SqliteHerdrSettingsStore,
@@ -21,7 +22,6 @@ use kanban_storage::{
     SqliteSpecStore,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 struct Wired {
     core: Core,
@@ -184,7 +184,7 @@ mod telemetry_projection {
 
     #[test]
     fn push_events_append_to_the_timeline_as_telemetry() {
-        let scratch = TempDir::new().expect("a scratch directory is available");
+        let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
         let wired = wired(&scratch);
         create_project(&wired.projects, scratch.path().to_str().unwrap());
 
@@ -217,7 +217,7 @@ mod telemetry_projection {
 
     #[test]
     fn role_tab_metadata_rides_the_telemetry_row() {
-        let scratch = TempDir::new().expect("a scratch directory is available");
+        let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
         let wired = wired(&scratch);
         create_project(&wired.projects, scratch.path().to_str().unwrap());
 
@@ -259,7 +259,7 @@ mod telemetry_projection {
 
     #[test]
     fn exits_disconnects_and_stalls_leave_workflow_state_untouched() {
-        let scratch = TempDir::new().expect("a scratch directory is available");
+        let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
         let wired = wired(&scratch);
         create_project(&wired.projects, scratch.path().to_str().unwrap());
         create_spec(&wired.core, 1, "spec-1");

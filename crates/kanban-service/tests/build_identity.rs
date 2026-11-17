@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 #[test]
 fn installed_version_reports_embedded_identity_without_starting_core() {
-    let home = tempfile::TempDir::new().expect("isolated home");
+    let home = kanban_scratch::tempdir().expect("isolated home");
     let mut child = Command::new(env!("CARGO_BIN_EXE_kanban-service"))
         .arg("--version")
         .env_clear()

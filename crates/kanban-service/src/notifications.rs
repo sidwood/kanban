@@ -338,7 +338,7 @@ mod tests {
     #[test]
     fn notification_no_ack_mirrors_use_the_exact_session_binding_without_waking() {
         for named in [true, false] {
-            let dir = tempfile::TempDir::new().unwrap();
+            let dir = kanban_scratch::tempdir().unwrap();
             let session = if named {
                 ScriptedSession::bind(
                     dir.path(),

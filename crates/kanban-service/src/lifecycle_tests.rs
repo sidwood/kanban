@@ -2,7 +2,7 @@ use crate::test_client::{Client, boot};
 
 #[test]
 fn lifecycle_startup_does_not_reuse_an_unhealthy_socket_or_prepare_its_database() {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let listener = std::os::unix::net::UnixListener::bind(dir.path().join("core.sock")).unwrap();
     let started = std::time::Instant::now();
     let result = crate::run_with_runtime(
@@ -30,7 +30,7 @@ fn lifecycle_startup_does_not_reuse_an_unhealthy_socket_or_prepare_its_database(
 
 #[test]
 fn lifecycle_stop_requires_confirmation_rejects_unknown_stale_and_replays() {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     let warning = client.query("service.stop_warning");
@@ -72,7 +72,6 @@ fn lifecycle_stop_requires_confirmation_rejects_unknown_stale_and_replays() {
 }
 
 use serde_json::json;
-use tempfile::TempDir;
 
 #[test]
 fn lifecycle_startup_honours_selected_data_directory_and_rejects_extra_arguments() {
@@ -94,7 +93,7 @@ fn lifecycle_startup_honours_selected_data_directory_and_rejects_extra_arguments
 
 #[test]
 fn lifecycle_stop_flushes_response_removes_socket_and_restarts() {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let core = boot(&dir);
     let socket = core.socket_path().to_path_buf();
     let mut client = Client::connect(&socket);
@@ -115,7 +114,7 @@ fn lifecycle_stop_flushes_response_removes_socket_and_restarts() {
 
 #[test]
 fn lifecycle_stop_warning_comes_from_current_health() {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     let health = client.query("health.get");

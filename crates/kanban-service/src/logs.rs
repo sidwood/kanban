@@ -280,8 +280,8 @@ fn unix_millis() -> u64 {
 mod tests {
     use std::num::{NonZeroU32, NonZeroU64};
 
+    use kanban_scratch::TempDir;
     use serde_json::json;
-    use tempfile::TempDir;
 
     use super::{LogLevel, LogRecord, LogRotation, LogWriter};
     use crate::redaction::{REDACTED, serialized_forms};
@@ -436,7 +436,7 @@ mod tests {
 
     #[test]
     fn structured_log_entries_write_as_json_lines() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let writer = bounded_writer(&dir, 8192, 3);
         writer
             .append(&LogRecord::new(LogLevel::Info, "service", "core starting"))
@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn structured_logs_rotate_at_the_size_bound() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let writer = bounded_writer(&dir, 220, 3);
         for index in 0..4 {
             writer
@@ -500,7 +500,7 @@ mod tests {
 
     #[test]
     fn rotated_logs_stay_within_the_bounded_total_size() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let max_file_bytes = 240_u64;
         let retained_files = 4;
         let writer = bounded_writer(&dir, max_file_bytes, retained_files);
@@ -540,7 +540,7 @@ mod tests {
 
     #[test]
     fn log_rotation_preserves_entry_order() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let writer = bounded_writer(&dir, 200, 5);
         for index in 1..=20 {
             writer
@@ -584,7 +584,7 @@ mod tests {
 
     #[test]
     fn secret_exclusion_redacts_configured_secrets_in_written_logs() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(
             dir.path().join("config.json"),
             format!(r#"{{"mcp_install_token":"{PLANTED_SECRET}"}}"#),
@@ -629,7 +629,7 @@ mod tests {
     /// files alike.
     #[test]
     fn secret_exclusion_learns_secrets_added_or_rotated_after_open() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(
             dir.path().join("config.json"),
             format!(r#"{{"mcp_install_token":"{PLANTED_SECRET}"}}"#),
@@ -698,7 +698,7 @@ mod tests {
             reason,
         } in BROKEN_CONFIGURATIONS
         {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             plant(dir.path());
             let writer = bounded_writer(&dir, 220, 3);
 
@@ -738,7 +738,7 @@ mod tests {
             reason,
         } in BROKEN_CONFIGURATIONS
         {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             std::fs::write(
                 dir.path().join("config.json"),
                 format!(r#"{{"mcp_install_token":"{PLANTED_SECRET}"}}"#),
@@ -800,7 +800,7 @@ mod tests {
     /// backup outcomes the scheduler records.
     #[test]
     fn the_running_core_writes_structured_logs() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = crate::test_client::boot(&dir);
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         loop {

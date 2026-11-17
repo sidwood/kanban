@@ -618,7 +618,6 @@ mod tests {
     use std::time::Duration;
 
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use super::{SOCKET_FILE_NAME, ServerHandle, SocketServer};
     use crate::error::TransportError;
@@ -875,7 +874,7 @@ mod tests {
 
     #[test]
     fn apply_mode_reports_the_callers_surface() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let missing = dir.path().join("no-such-path");
 
         let secured = super::apply_mode(&missing, 0o600, super::Surface::Socket);
@@ -893,7 +892,7 @@ mod tests {
 
     #[test]
     fn binding_creates_an_owner_only_directory_and_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_dir = dir.path().join("Kanban");
         std::fs::create_dir(&socket_dir).expect("the directory is created");
         std::fs::set_permissions(&socket_dir, std::fs::Permissions::from_mode(0o755))
@@ -939,7 +938,7 @@ mod tests {
     }
 
     fn shutdown_with_non_reading_clients(kind: FrameKind) {
-        let dir = TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let server = SocketServer::bind(dir.path()).unwrap();
         let socket_path = server.socket_path().to_owned();
         let (entered, requests) = std::sync::mpsc::channel();
@@ -1022,7 +1021,7 @@ mod tests {
     #[test]
     fn a_disconnected_non_reading_subscriber_releases_its_writer() {
         use kanban_app::EventSink;
-        let dir = TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let server = SocketServer::bind(dir.path()).unwrap();
         let connections = server.connections.clone();
         let broker = server.broker();
@@ -1079,7 +1078,7 @@ mod tests {
     }
 
     fn shutdown_with_delayed_stop_response(within_grace: bool) {
-        let dir = TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let server = SocketServer::bind(dir.path()).unwrap();
         let stopping = server.shutdown.clone();
         let (requested, stop_request) = std::sync::mpsc::channel();
@@ -1168,7 +1167,7 @@ mod tests {
     }
 
     fn shutdown_with_blocked_event_writer(kind: FrameKind) {
-        let dir = TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let handle = served(dir.path());
         let socket_path = handle.socket_path().to_owned();
         let mut subscriber = TestClient::connect(&socket_path);
@@ -1221,7 +1220,7 @@ mod tests {
 
     #[test]
     fn a_query_round_trips_over_the_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let server = SocketServer::bind(dir.path()).expect("the server binds");
         let broker = server.broker();
         let core = Core::with_health(
@@ -1288,7 +1287,7 @@ mod tests {
 
     #[test]
     fn a_command_round_trips_and_streams_ordered_events() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut subscriber = TestClient::connect(handle.socket_path());
@@ -1338,7 +1337,7 @@ mod tests {
 
     #[test]
     fn every_subscriber_sees_the_same_ordered_events() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut first = TestClient::connect(handle.socket_path());
@@ -1357,7 +1356,7 @@ mod tests {
 
     #[test]
     fn resubscription_retires_the_old_writer_first() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut subscriber = TestClient::connect(handle.socket_path());
@@ -1413,7 +1412,7 @@ mod tests {
 
     #[test]
     fn the_acknowledgement_precedes_the_first_event() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         // A second client keeps events flowing while fresh
@@ -1447,7 +1446,7 @@ mod tests {
 
     #[test]
     fn an_evicted_subscriber_is_told_and_can_resubscribe() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut subscriber = TestClient::connect(handle.socket_path());
@@ -1496,7 +1495,7 @@ mod tests {
 
     #[test]
     fn late_subscribers_miss_earlier_events() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut caller = TestClient::connect(handle.socket_path());
@@ -1524,7 +1523,7 @@ mod tests {
 
     #[test]
     fn a_stale_optimistic_version_error_reaches_the_client() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut client = TestClient::connect(handle.socket_path());
@@ -1545,7 +1544,7 @@ mod tests {
 
     #[test]
     fn unknown_fields_are_rejected_over_the_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut client = TestClient::connect(handle.socket_path());
@@ -1567,7 +1566,7 @@ mod tests {
 
     #[test]
     fn a_frame_without_an_operation_is_rejected() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut client = TestClient::connect(handle.socket_path());
@@ -1589,7 +1588,7 @@ mod tests {
 
     #[test]
     fn a_malformed_line_is_answered_then_disconnected() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let mut client = TestClient::connect(handle.socket_path());
@@ -1611,7 +1610,7 @@ mod tests {
 
     #[test]
     fn connection_is_refused_without_directory_permission() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o000))
@@ -1639,7 +1638,7 @@ mod tests {
 
     #[test]
     fn a_stale_socket_is_replaced() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_path = dir.path().join(SOCKET_FILE_NAME);
         let crashed = UnixListener::bind(&socket_path).expect("the abandoned socket binds");
         drop(crashed);
@@ -1653,7 +1652,7 @@ mod tests {
 
     #[test]
     fn a_live_socket_refuses_a_second_server() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let handle = served(dir.path());
 
         let second = SocketServer::bind(dir.path());
@@ -1670,7 +1669,7 @@ mod tests {
 
     #[test]
     fn a_non_socket_file_blocks_binding() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_path = dir.path().join(SOCKET_FILE_NAME);
         std::fs::write(&socket_path, b"not a socket").expect("the file is written");
 

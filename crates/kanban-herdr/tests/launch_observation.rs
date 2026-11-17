@@ -7,11 +7,10 @@ use kanban_domain::HerdrSession;
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{HerdrRequest, PromptRequest, SessionClient, SessionMapping};
 use serde_json::json;
-use tempfile::TempDir;
 
 #[test]
 fn launch_observation_delivers_through_the_session_socket_prompt() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -59,7 +58,7 @@ fn launch_observation_delivers_through_the_session_socket_prompt() {
 
 #[test]
 fn launch_observation_never_uses_a_direct_kanban_launch_method() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

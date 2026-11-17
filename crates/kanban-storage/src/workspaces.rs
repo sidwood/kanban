@@ -297,7 +297,7 @@ mod workspace_store {
     use crate::migrations::AllowAllMigrations;
     use crate::test_support::scratch_database;
 
-    fn store() -> (tempfile::TempDir, Database, SqliteWorkspaceStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteWorkspaceStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

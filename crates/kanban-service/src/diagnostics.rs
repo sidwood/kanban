@@ -205,8 +205,8 @@ mod tests {
     use std::num::{NonZeroU32, NonZeroU64};
     use std::path::{Path, PathBuf};
 
+    use kanban_scratch::TempDir;
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use super::{DiagnosticsExportHandler, export_diagnostic_bundle};
     use crate::health::ComponentHealthHandler;
@@ -334,7 +334,7 @@ mod tests {
     /// text, and one rotation of structured logs carrying the secret
     /// in a message and a field.
     fn planted_fixture() -> (TempDir, Value) {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(
             dir.path().join("config.json"),
             format!(
@@ -521,7 +521,7 @@ mod tests {
     /// exports a complete, honest bundle.
     #[test]
     fn diagnostic_bundle_exports_from_an_empty_data_directory() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let health = json!({ "connected": true, "service_version": "0.1.0" });
 
         let bundle = export_diagnostic_bundle(dir.path(), &health).expect("the bundle exports");
@@ -554,7 +554,7 @@ mod tests {
             ("an unreadable configuration", String::new()),
         ];
         for (label, malformed) in refusals {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             let config_path = dir.path().join("config.json");
             if malformed.is_empty() {
                 std::fs::create_dir(&config_path).expect("the unreadable configuration is planted");
@@ -584,7 +584,7 @@ mod tests {
     /// writer never wrote.
     #[test]
     fn diagnostic_bundle_scrubs_serialized_secret_forms_from_the_shipped_logs() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(
             dir.path().join("config.json"),
             format!(
@@ -636,7 +636,7 @@ mod tests {
     /// proven against every serialized form, not the raw bytes alone.
     #[test]
     fn secret_exclusion_holds_for_escaping_secrets_through_the_writer_and_the_export() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         write_config(dir.path(), &escaping_secret_config());
         let writer = rotating_writer(dir.path());
         append_escaping_secret_records(&writer, "escaping");
@@ -673,7 +673,7 @@ mod tests {
     /// held.
     #[test]
     fn diagnostic_bundle_ships_entries_withheld_from_a_configuration_broken_at_open() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(dir.path().join("config.json"), "{ not json")
             .expect("the malformed configuration is written");
         let writer = rotating_writer(dir.path());
@@ -698,7 +698,7 @@ mod tests {
     /// planted value in either.
     #[test]
     fn diagnostic_bundle_ships_entries_withheld_from_a_configuration_broken_after_rotation() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         write_config(dir.path(), &escaping_secret_config());
         let writer = rotating_writer(dir.path());
         append_escaping_secret_records(&writer, "healthy");
@@ -785,7 +785,7 @@ mod tests {
     /// `health.get` serves — reached through the typed query alone.
     #[test]
     fn diagnostics_export_serves_a_redacted_bundle_over_the_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let nested_secret = "hct_live_t61_nested_under_credentials";
         std::fs::write(
             dir.path().join("config.json"),
@@ -876,7 +876,7 @@ mod tests {
     /// inside the very text the parser choked on.
     #[test]
     fn the_export_refusal_never_echoes_the_configuration_it_could_not_parse() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let planted = "kct_t112_planted_inside_a_broken_config";
         std::fs::write(
             dir.path().join("config.json"),
@@ -911,7 +911,7 @@ mod tests {
     /// redactor makes the export refuse, and nothing is created.
     #[test]
     fn diagnostics_export_refuses_over_the_socket_when_redaction_cannot_be_trusted() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(dir.path().join("config.json"), "{ not json")
             .expect("the malformed configuration is written");
         let core = crate::test_client::boot(&dir);

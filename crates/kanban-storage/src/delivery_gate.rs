@@ -67,7 +67,7 @@ mod delivery_authorisation {
 
     #[test]
     fn one_database_file_has_one_gate() {
-        let dir = tempfile::tempdir().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let path = dir.path().join("kanban.sqlite");
         std::fs::write(&path, b"").expect("the file exists to be canonicalised");
 
@@ -81,7 +81,7 @@ mod delivery_authorisation {
 
     #[test]
     fn a_held_gate_excludes_another_thread_until_it_is_released() {
-        let dir = tempfile::tempdir().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let path = dir.path().join("kanban.sqlite");
         let gate = gate_for(&path);
         let (entered, waiting) = std::sync::mpsc::channel();

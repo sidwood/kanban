@@ -91,7 +91,7 @@ fn core_binary_debug_honours_kanban_core_bin_override() {
 #[test]
 fn core_binary_release_ignores_kanban_core_bin_override() {
     let probe = release_probe_exe();
-    let dir = tempfile::tempdir().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let shell = packaged_shell_dir(dir.path(), &probe);
     let trusted = dir.path().join("kanban-service");
 
@@ -120,7 +120,7 @@ fn core_binary_release_ignores_kanban_core_bin_override() {
 #[test]
 fn core_binary_release_fails_without_packaged_core() {
     let probe = release_probe_exe();
-    let dir = tempfile::tempdir().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let shell = shell_without_core(dir.path(), &probe);
 
     let output = Command::new(&shell)

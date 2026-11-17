@@ -8,8 +8,8 @@
 //! complete one, and leaves every member pinned across a service
 //! restart (T23).
 
+use kanban_scratch::TempDir;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 use crate::test_client::{Client, boot};
 
@@ -143,7 +143,7 @@ const STORIES_TWO: &str = "\
 
 #[test]
 fn coverage_diagnostics_read_the_members_own_claims_over_the_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     register_project(&mut client, &dir, "CORE");
@@ -175,7 +175,7 @@ fn coverage_diagnostics_read_the_members_own_claims_over_the_socket() {
 
 #[test]
 fn the_graph_gate_refuses_an_uncovered_graph_and_pins_an_approved_one_across_restart() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     register_project(&mut client, &dir, "CORE");

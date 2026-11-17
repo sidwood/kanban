@@ -368,7 +368,7 @@ mod resume_eligibility {
     /// Ticket, an open Dispatch Request, the active authority that
     /// claim minted, and the Run it acknowledged. This is the state
     /// recovery's resume is legitimately offered from.
-    fn attempt() -> (tempfile::TempDir, Database, SqliteRunRecoveryStore) {
+    fn attempt() -> (kanban_scratch::TempDir, Database, SqliteRunRecoveryStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

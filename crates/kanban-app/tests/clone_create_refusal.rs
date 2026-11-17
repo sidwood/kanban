@@ -25,7 +25,6 @@ use kanban_storage::{
     SqliteProjectStore, SqliteWorkspaceStore,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 /// The fleet skill stand-in: it records every invocation and accepts
 /// everything, so the guard's ordering — refuse before invoking — is
@@ -175,7 +174,7 @@ fn recorded_actions(database_path: &Path) -> Vec<String> {
 
 #[test]
 fn clone_create_refuses_a_real_unregistered_clone_at_the_target() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,
@@ -184,7 +183,7 @@ fn clone_create_refuses_a_real_unregistered_clone_at_the_target() {
         database_path,
     } = wired(scratch.path());
 
-    let git_dir = TempDir::new().expect("a scratch directory is available");
+    let git_dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let repository = init_repo(git_dir.path());
     // The clone made outside Kanban: sanctioned branch-clone shape,
     // registered to no Workspace, exactly the occupant Kanban must not
@@ -249,7 +248,7 @@ fn clone_create_refuses_a_real_unregistered_clone_at_the_target() {
 
 #[test]
 fn a_free_target_still_reaches_the_fleet_skill_through_the_real_probe() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,
@@ -258,7 +257,7 @@ fn a_free_target_still_reaches_the_fleet_skill_through_the_real_probe() {
         database_path,
     } = wired(scratch.path());
 
-    let git_dir = TempDir::new().expect("a scratch directory is available");
+    let git_dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let repository = init_repo(git_dir.path());
     let target = git_dir.path().join("kanban.fleet-t34");
     create_project(&projects, &repository, &repository);

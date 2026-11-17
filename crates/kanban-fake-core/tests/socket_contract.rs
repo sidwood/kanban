@@ -3,11 +3,9 @@
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
-use tempfile::TempDir;
-
 #[test]
 fn fake_core_serves_the_socket_contract() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let socket_path = dir.path().join("core.sock");
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_fake-core"))
         .arg(dir.path())

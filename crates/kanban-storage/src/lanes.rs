@@ -258,7 +258,7 @@ mod lane_store {
     use crate::test_support::scratch_database;
     use crate::workspaces::SqliteWorkspaceStore;
 
-    fn store() -> (tempfile::TempDir, Database, SqliteLaneStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteLaneStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

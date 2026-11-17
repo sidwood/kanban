@@ -13,8 +13,8 @@ use kanban_herdr::{
     DEFAULT_RECONCILIATION_INTERVAL, Reconciler, ReconciliationPlan, SessionClient, SessionMapping,
     Snapshot, StateDifference,
 };
+use kanban_scratch::TempDir;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 fn at(secs: u64) -> SystemTime {
     UNIX_EPOCH + Duration::from_secs(secs)
@@ -179,7 +179,7 @@ fn reconcile_compares_non_object_state_whole() {
 
 #[test]
 fn reconcile_captures_through_the_session_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = quiet_session(
         &dir,
         vec![
@@ -214,7 +214,7 @@ fn reconcile_captures_through_the_session_socket() {
 
 #[test]
 fn reconcile_captures_on_a_live_subscription() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

@@ -63,7 +63,7 @@ fn register_issue_stack(core: &mut Core, database: &Database, attachments: &std:
 }
 
 struct Stage2Harness {
-    _dir: tempfile::TempDir,
+    _dir: kanban_scratch::TempDir,
     session: OperatorSession,
     database_path: std::path::PathBuf,
 }
@@ -79,7 +79,7 @@ fn stage2_harness() -> Stage2Harness {
     }
 }
 
-fn session_with_path() -> (OperatorSession, std::path::PathBuf, tempfile::TempDir) {
+fn session_with_path() -> (OperatorSession, std::path::PathBuf, kanban_scratch::TempDir) {
     let held = stage2_harness();
     (held.session, held.database_path, held._dir)
 }

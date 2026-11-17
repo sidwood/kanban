@@ -276,14 +276,14 @@ fn register_text_functions(conn: &Connection) -> Result<(), StorageError> {
 
 #[cfg(test)]
 mod tests {
+    use kanban_scratch::TempDir;
     use rusqlite::Connection;
-    use tempfile::TempDir;
 
     use super::Database;
     use crate::error::StorageError;
 
     fn scratch_dir() -> TempDir {
-        tempfile::tempdir().expect("a scratch directory is available")
+        kanban_scratch::tempdir().expect("a scratch directory is available")
     }
 
     #[test]

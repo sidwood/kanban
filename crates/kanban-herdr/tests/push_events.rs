@@ -3,8 +3,8 @@ mod support;
 use kanban_domain::HerdrSession;
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{SessionClient, SessionMapping, WaitRequest};
+use kanban_scratch::TempDir;
 use serde_json::json;
-use tempfile::TempDir;
 
 fn role_events() -> Vec<serde_json::Value> {
     vec![
@@ -43,7 +43,7 @@ fn connected_client(dir: &TempDir, script: SessionScript) -> SessionClient {
 
 #[test]
 fn push_events_arrive_in_order_after_subscribe() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let mut client = connected_client(&dir, SessionScript::default().with_events(role_events()));
 
     let first = client.read_event().expect("the first event arrives");
@@ -57,7 +57,7 @@ fn push_events_arrive_in_order_after_subscribe() {
 
 #[test]
 fn push_events_during_a_wait_are_kept_in_order() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let mut client = connected_client(
         &dir,
         SessionScript::default()
@@ -92,7 +92,7 @@ fn push_events_during_a_wait_are_kept_in_order() {
 
 #[test]
 fn push_events_during_a_prompt_are_kept() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let mut client = connected_client(
         &dir,
         SessionScript::default()

@@ -35,7 +35,7 @@ fn loopback_auth_failed_start_stops_observers_before_returning() {
 
 #[test]
 fn loopback_auth_never_reads_a_configuration_secret_as_fallback() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     std::fs::write(
         dir.path().join("config.json"),
         r#"{"http_secret":"planted-secret"}"#,
@@ -73,7 +73,7 @@ fn loopback_auth_never_reads_a_configuration_secret_as_fallback() {
 
 #[test]
 fn loopback_auth_production_orchestration_preserves_owned_credential_failure() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let result = run_with_args(
         [
             dir.path().as_os_str().to_owned(),
@@ -105,7 +105,7 @@ fn loopback_auth_production_orchestration_preserves_owned_credential_failure() {
 
 #[test]
 fn loopback_auth_production_orchestration_reuses_without_credentials_or_reconfiguration() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let core = crate::test_client::boot(&dir);
     let held = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let address = held.local_addr().unwrap();
@@ -235,7 +235,7 @@ fn configured_operator_identity_is_preserved_over_http() {
 
 #[test]
 fn blank_configured_operator_names_are_unset() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     assert_eq!(configured_operator_name(dir.path()), None);
     for name in ["", " ", "\t\r\n", "\u{2003}"] {
         std::fs::write(

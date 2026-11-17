@@ -206,8 +206,6 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::process::Command;
 
-    use tempfile::TempDir;
-
     use super::LocalWorkspaceGitObserver;
     use kanban_app::WorkspaceGitObserver;
     use kanban_domain::WorkspaceCheckout;
@@ -317,7 +315,7 @@ mod tests {
 
     #[test]
     fn branch_clone_observation_is_present() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         git(
             Path::new(&repository),
@@ -349,7 +347,7 @@ mod tests {
 
     #[test]
     fn observation_reports_the_head_tree_hash() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
 
         let snapshot = LocalWorkspaceGitObserver.observe(&repository, &repository);
@@ -371,7 +369,7 @@ mod tests {
 
     #[test]
     fn a_genuinely_dirty_worktree_reports_a_dirty_verdict() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         fs::write(dir.path().join("notes.md"), "uncommitted\n")
             .expect("the uncommitted change is written");
@@ -387,7 +385,7 @@ mod tests {
 
     #[test]
     fn local_commits_on_a_clone_report_as_unlanded() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let workspace = dir.path().join("clone");
         git_clone_local(&repository, workspace.to_str().unwrap());
@@ -420,7 +418,7 @@ mod tests {
 
     #[test]
     fn landed_work_stops_reporting_unlanded_once_the_seed_advances() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let workspace = dir.path().join("clone");
         git_clone_local(&repository, workspace.to_str().unwrap());
@@ -464,7 +462,7 @@ mod tests {
 
     #[test]
     fn unique_work_on_another_ref_reports_unlanded_at_equal_head() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let workspace = dir.path().join("clone");
         git_clone_local(&repository, workspace.to_str().unwrap());
@@ -501,7 +499,7 @@ mod tests {
 
     #[test]
     fn unique_work_on_another_ref_reports_unlanded_at_divergent_head() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let workspace = dir.path().join("clone");
         git_clone_local(&repository, workspace.to_str().unwrap());
@@ -541,7 +539,7 @@ mod tests {
 
     #[test]
     fn remote_divergence_does_not_report_unlanded() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let upstream = dir.path().join("upstream");
         git_clone_local(&repository, upstream.to_str().unwrap());
@@ -584,7 +582,7 @@ mod tests {
 
     #[test]
     fn codex_checkpoint_refs_do_not_report_unlanded() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let workspace = dir.path().join("clone");
         git_clone_local(&repository, workspace.to_str().unwrap());
@@ -624,7 +622,7 @@ mod tests {
 
     #[test]
     fn detached_head_work_reports_unlanded() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let workspace = dir.path().join("clone");
         git_clone_local(&repository, workspace.to_str().unwrap());
@@ -660,7 +658,7 @@ mod tests {
 
     #[test]
     fn worktree_observation_shares_the_common_directory() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let worktree = dir.path().join("worktree");
         git(
@@ -690,7 +688,7 @@ mod tests {
 
     #[test]
     fn transitive_bc_source_membership_observes_nested_clones() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let first = dir.path().join("first");
         let second = dir.path().join("second");
@@ -716,7 +714,7 @@ mod tests {
 
     #[test]
     fn detached_head_observation_carries_the_closed_state() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         git(Path::new(&repository), &["checkout", "--detach"]);
 
@@ -733,7 +731,7 @@ mod tests {
 
     #[test]
     fn unrelated_same_origin_clone_is_refused() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let origin = init_repo_at(dir.path(), "origin");
         let repository = dir.path().join("repository");
         let unrelated = dir.path().join("unrelated");
@@ -758,7 +756,7 @@ mod tests {
         use std::os::unix::fs::MetadataExt;
         use std::time::Duration;
 
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = init_repo(dir.path());
         let readme = dir.path().join("README.md");
         let index_path = dir.path().join(".git").join("index");
@@ -844,7 +842,7 @@ mod tests {
             let barrier = barrier.clone();
             move || {
                 barrier.wait();
-                let dir = TempDir::new().expect("a scratch directory is available");
+                let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
                 let repository = init_repo(dir.path());
                 let snapshot = LocalWorkspaceGitObserver.observe(&repository, &repository);
                 assert!(snapshot.present);

@@ -117,8 +117,8 @@ mod timeline_socket_sqlite {
     //! against the real database, with no substitutes anywhere in the
     //! path (KAN-S2-US1).
 
+    use kanban_scratch::TempDir;
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use crate::CoreProcess;
     use crate::test_client::{Client, boot};
@@ -168,7 +168,7 @@ mod timeline_socket_sqlite {
 
     #[test]
     fn initiative_history_is_queryable_in_the_global_scope() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let (core, mut client) = core_with_initiative_history(&dir);
 
         let answer = client.query_with("timeline.query", json!({ "scope": "global" }));
@@ -209,7 +209,7 @@ mod timeline_socket_sqlite {
 
     #[test]
     fn archived_initiative_history_survives_a_restart() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let (core, _) = core_with_initiative_history(&dir);
         core.shutdown();
 
@@ -234,7 +234,7 @@ mod timeline_socket_sqlite {
 
     #[test]
     fn the_project_scope_holds_no_initiative_history() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let (core, mut client) = core_with_initiative_history(&dir);
 
         let answer = client.query_with("timeline.query", json!({ "scope": { "project": 1 } }));
@@ -249,7 +249,7 @@ mod timeline_socket_sqlite {
 
     #[test]
     fn the_entity_filter_narrows_to_one_initiative() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let (core, mut client) = core_with_initiative_history(&dir);
 
         let answer = client.query_with(
@@ -268,7 +268,7 @@ mod timeline_socket_sqlite {
 
     #[test]
     fn the_kind_filter_answers_from_the_closed_vocabulary() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let (core, mut client) = core_with_initiative_history(&dir);
 
         let transitions = client.query_with(
@@ -291,7 +291,7 @@ mod timeline_socket_sqlite {
 
     #[test]
     fn a_project_scope_without_an_identity_is_refused() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
 
@@ -309,7 +309,7 @@ mod timeline_socket_sqlite {
 
     #[test]
     fn a_row_outside_the_vocabulary_is_refused_rather_than_hidden() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let (core, mut client) = core_with_initiative_history(&dir);
         // The shape this Ticket removed, written straight into the
         // file: an audit surface must say it cannot read a row, never

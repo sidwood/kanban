@@ -71,7 +71,7 @@ fn an_argument_that_is_neither_a_flag_nor_a_link_is_refused() {
         "kanban-dev://issue/CORE-12",
         "issue/CORE-12",
     ] {
-        let home = tempfile::TempDir::new().expect("isolated home");
+        let home = kanban_scratch::tempdir().expect("isolated home");
         let mut child = Command::new(env!("CARGO_BIN_EXE_kanban-desktop"))
             .arg(argument)
             .env_clear()

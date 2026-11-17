@@ -1139,8 +1139,8 @@ mod tests {
     };
     use kanban_herdr::fixture::{ScriptedSession, SessionScript};
     use kanban_herdr::{COORDINATOR_ROLE, HerdrRequest};
+    use kanban_scratch::TempDir;
     use serde_json::json;
-    use tempfile::TempDir;
 
     use super::{
         BackoffPolicy, HerdrObserver, LiveHerdrDiagnostics, Observation, ObservationTuning,
@@ -1286,7 +1286,7 @@ mod tests {
 
     #[test]
     fn startup_snapshot_appends_a_telemetry_event() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1310,7 +1310,7 @@ mod tests {
     /// after the snapshot they raced, carrying the payload whole.
     #[test]
     fn push_events_inside_the_settle_window_land_after_the_snapshot() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let role_opened = json!({
             "kind": "role.opened",
@@ -1366,7 +1366,7 @@ mod tests {
     /// keep landing through the steady read loop.
     #[test]
     fn push_events_after_the_settle_window_still_land() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1398,7 +1398,7 @@ mod tests {
     /// Herdr's default session socket, with no session selection.
     #[test]
     fn a_sessionless_project_is_observed_through_the_default_session_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind_default(
             &socket_root,
@@ -1467,7 +1467,7 @@ mod tests {
     /// and no timing sleep backs it.
     #[test]
     fn cancelling_mid_loop_leaves_no_leftover_entry() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -1523,7 +1523,7 @@ mod tests {
     /// rests on the join, not on a timing sleep.
     #[test]
     fn observer_shutdown_stops_the_owned_session() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1567,7 +1567,7 @@ mod tests {
     /// each delay and stops the loop in place of sleeping it out.
     #[test]
     fn the_loop_parks_the_bounded_backoff_its_failures_call_for() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1626,7 +1626,7 @@ mod tests {
     /// the settled cycle still lands exactly its own snapshot.
     #[test]
     fn a_settled_cycle_resets_the_loops_backoff_accounting() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1695,7 +1695,7 @@ mod tests {
     /// thread, so no wait is needed on either side of the stop.
     #[test]
     fn stopping_observation_clears_the_live_diagnostics() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1738,7 +1738,7 @@ mod tests {
     /// the one transition observed while the observer thread runs.
     #[test]
     fn the_live_steady_state_reports_connected_with_its_snapshot_clock() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1768,7 +1768,7 @@ mod tests {
 
     #[test]
     fn observer_backs_off_failed_connections_without_appending_rows() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         // No fixture: every connect fails on the missing socket.
         let socket_root = dir.path().join("sessions");
         let database = migrated_database(&dir);
@@ -1805,7 +1805,7 @@ mod tests {
 
     #[test]
     fn unresponsive_server_timeout_updates_diagnostics_and_reconnects() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1865,7 +1865,7 @@ mod tests {
 
     #[test]
     fn observer_appends_no_rows_when_subscription_never_succeeds() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -1912,7 +1912,7 @@ mod tests {
     /// defaults.
     #[test]
     fn diagnostics_report_the_binding_before_any_connection() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let database = migrated_database(&dir);
         let observer = HerdrObserver::with_observation(
             database,
@@ -1949,7 +1949,7 @@ mod tests {
     /// spawned observer.
     #[test]
     fn connect_refusals_report_the_missing_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         // No fixture: the session socket is simply not there.
         let database = migrated_database(&dir);
         let observer = HerdrObserver::with_observation(
@@ -1987,7 +1987,7 @@ mod tests {
     /// refusal word, synchronously through one driven cycle.
     #[test]
     fn refused_subscriptions_report_the_remote_refusal() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -2029,7 +2029,7 @@ mod tests {
     /// serves, not a stale connected claim.
     #[test]
     fn streams_dropped_inside_the_settle_window_report_disconnected() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -2069,7 +2069,7 @@ mod tests {
     /// armed.
     #[test]
     fn silent_handshakes_report_the_bounded_window() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -2113,7 +2113,7 @@ mod tests {
     /// synchronous cycle. Connected alone would hide the refusal.
     #[test]
     fn a_mismatched_snapshot_reports_error_diagnostics() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind_with_workspace(
             &socket_root,
@@ -2163,7 +2163,7 @@ mod tests {
     /// later drop is reported as a disconnection.
     #[test]
     fn a_settled_subscription_keeps_its_clock_and_reports_the_drop() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -2212,7 +2212,7 @@ mod tests {
     /// asserted: no connection claimed, and the drop reported.
     #[test]
     fn the_reconnect_cycle_lands_its_snapshot_and_advances_the_clock() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -2272,7 +2272,7 @@ mod tests {
 
     #[test]
     fn observer_reconnect_snapshot_lands_only_after_a_live_subscription() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -2307,7 +2307,7 @@ mod tests {
 
     #[test]
     fn flapping_subscriptions_neither_reset_backoff_nor_append() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -2347,7 +2347,7 @@ mod tests {
 
     #[test]
     fn observer_threads_stop_on_core_shutdown() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = dir.path().join("wave");
         std::fs::create_dir_all(repository.join(".git")).expect("the scratch repository exists");
@@ -2390,7 +2390,7 @@ mod tests {
 
     #[test]
     fn observer_stops_when_the_project_archives() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = dir.path().join("wave");
         std::fs::create_dir_all(repository.join(".git")).expect("the scratch repository exists");
@@ -2503,7 +2503,7 @@ mod tests {
 
     #[test]
     fn shutdown_during_the_snapshot_handshake_is_bounded() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -2527,7 +2527,7 @@ mod tests {
 
     #[test]
     fn archiving_through_dispatch_cannot_deadlock() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = dir.path().join("wave");
         std::fs::create_dir_all(repository.join(".git")).expect("the scratch repository exists");
@@ -2590,7 +2590,7 @@ mod tests {
     /// worker, in commit order, over the settled session connection.
     #[test]
     fn recovery_resume_hint_cannot_execute_without_a_durable_intent() {
-        let dir = TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -2633,7 +2633,7 @@ mod tests {
 
     #[test]
     fn coordinator_wakes_deliver_through_the_worker_in_commit_order() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -2682,7 +2682,7 @@ mod tests {
     /// the Dispatch Request behind it is durable either way.
     #[test]
     fn a_full_wake_inbox_refuses_new_wakes_without_blocking() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let database = migrated_database(&dir);
         let observer = HerdrObserver::with_observation(
             database,
@@ -2798,7 +2798,7 @@ mod tests {
     /// delivered by the observation worker, off the command gate.
     #[test]
     fn dispatch_wakes_the_coordinator_over_the_session_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = dir.path().join("wave");
         std::fs::create_dir_all(repository.join(".git")).expect("the scratch repository exists");
@@ -2875,7 +2875,7 @@ mod tests {
     /// the observation worker alone carries the blocked wake.
     #[test]
     fn an_unresponsive_coordinator_wake_cannot_stall_unrelated_commands() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = dir.path().join("wave");
         std::fs::create_dir_all(repository.join(".git")).expect("the scratch repository exists");
@@ -2959,7 +2959,7 @@ mod tests {
     /// finds as telemetry.
     #[test]
     fn reconciliation_appends_difference_events_on_its_interval() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -3016,7 +3016,7 @@ mod tests {
     /// KAN-T41-AC1: a comparison that finds nothing appends nothing.
     #[test]
     fn reconciliation_appends_nothing_while_state_is_unchanged() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -3052,7 +3052,7 @@ mod tests {
     /// session before the five-minute reconciliation interval.
     #[test]
     fn polling_fallback_stays_off_for_default_settings() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -3082,7 +3082,7 @@ mod tests {
     /// cadence starts without a reconnect.
     #[test]
     fn polling_fallback_opts_in_live_without_a_reconnect() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -3131,7 +3131,7 @@ mod tests {
     /// settings call for.
     #[test]
     fn a_stalled_role_emits_its_attention_signal_from_observation() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -3179,7 +3179,7 @@ mod tests {
     /// the missing-result deadline, not the stall deadline.
     #[test]
     fn a_settled_role_missing_its_result_emits_the_missing_result_signal() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -3229,7 +3229,7 @@ mod tests {
     /// nothing.
     #[test]
     fn a_role_whose_result_was_observed_emits_no_deadline_signal() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let fixture = ScriptedSession::bind(
             &socket_root,
@@ -3290,7 +3290,7 @@ mod tests {
     /// cadence does.
     #[test]
     fn deadline_settings_tighten_live_without_a_reconnect() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -3343,7 +3343,7 @@ mod tests {
     /// lists keeps its genuine breach.
     #[test]
     fn roles_that_disappear_across_a_reconnect_retire_their_deadlines() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -3403,7 +3403,7 @@ mod tests {
     /// still breaching.
     #[test]
     fn retired_phantom_breaches_cannot_evict_genuine_signals() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let _fixture = ScriptedSession::bind(
             &socket_root,
@@ -3474,7 +3474,7 @@ mod tests {
     /// emits the attention signal a breached deadline raises.
     #[test]
     fn the_serving_core_emits_attention_signals_on_deadline_breaches() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = dir.path().join("wave");
         std::fs::create_dir_all(repository.join(".git")).expect("the scratch repository exists");

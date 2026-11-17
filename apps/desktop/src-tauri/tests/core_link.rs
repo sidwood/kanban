@@ -16,9 +16,9 @@ use kanban_app::{
 };
 use kanban_desktop_lib::core_link::{CoreLink, REQUEST_TIMEOUT, forward_events};
 use kanban_dto::{ApiError, ErrorCode, EventEnvelope, MutationContext};
+use kanban_scratch::TempDir;
 use kanban_transport::{ResponseFrame, SocketServer};
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 /// The same one-aggregate fixture the app and transport tests use,
 /// so the link is proven against a command that streams events, plus
@@ -134,7 +134,7 @@ impl IdleClient {
 
 #[test]
 fn queries_and_commands_round_trip_through_the_link() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let handle = served(&dir);
     let link = CoreLink::connect(handle.socket_path()).expect("the link connects");
 
@@ -160,7 +160,7 @@ fn queries_and_commands_round_trip_through_the_link() {
 
 #[test]
 fn an_unknown_operation_surfaces_as_an_api_error() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let handle = served(&dir);
     let link = CoreLink::connect(handle.socket_path()).expect("the link connects");
 
@@ -178,7 +178,7 @@ fn an_unknown_operation_surfaces_as_an_api_error() {
 
 #[test]
 fn events_arrive_in_order_through_the_forwarder() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let handle = served(&dir);
 
     let seen: Arc<Mutex<Vec<EventEnvelope>>> = Arc::default();
@@ -246,7 +246,7 @@ fn events_arrive_in_order_through_the_forwarder() {
 
 #[test]
 fn a_closed_socket_ends_the_forwarder_cleanly() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let handle = served(&dir);
 
     let socket_path = handle.socket_path().to_owned();
@@ -381,7 +381,7 @@ fn frame(payload: Value) -> String {
 /// badly and whose second answers well, and prove the second request
 /// reconnected and read only its own answer.
 fn reconnects_after(first: Reply) {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let stub = StubCore::serve(&dir, vec![first, Reply::Prompt(json!({ "value": 2 }))]);
     let link = CoreLink::connect(stub.socket_path()).expect("the link connects");
 
@@ -404,7 +404,7 @@ fn reconnects_after(first: Reply) {
 
 #[test]
 fn core_link_timeout_reconnect_never_delivers_a_late_answer() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let stub = StubCore::serve(
         &dir,
         vec![

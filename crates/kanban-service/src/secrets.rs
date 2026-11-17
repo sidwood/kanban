@@ -401,12 +401,12 @@ mod tests {
 
     #[test]
     fn file_store_custom_data_directory_uses_an_isolated_account() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         assert_ne!(store.account, "installation");
         let repeated = NativeKeychain::for_data_dir(&dir.path().canonicalize().unwrap()).unwrap();
         assert_eq!(store.account, repeated.account);
-        let other = tempfile::TempDir::new().unwrap();
+        let other = kanban_scratch::tempdir().unwrap();
         assert_ne!(
             store.account,
             NativeKeychain::for_data_dir(other.path()).unwrap().account
@@ -423,7 +423,7 @@ mod tests {
 
     #[test]
     fn file_store_refuses_looser_permissions() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -437,7 +437,7 @@ mod tests {
 
     #[test]
     fn file_store_provisions_mode_0700_directory_and_mode_0600_file() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -451,7 +451,7 @@ mod tests {
 
     #[test]
     fn file_store_refuses_symlinked_credential_file() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -465,7 +465,7 @@ mod tests {
 
     #[test]
     fn file_store_refuses_hard_linked_credential_file() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -477,7 +477,7 @@ mod tests {
 
     #[test]
     fn file_store_refuses_oversized_credential_file() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -490,7 +490,7 @@ mod tests {
     fn file_store_refuses_fifo_at_credential_path() {
         use std::sync::mpsc;
         use std::time::{Duration, Instant};
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -526,7 +526,7 @@ mod tests {
 
     #[test]
     fn file_store_provisions_when_renameat2_is_unavailable() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         let first = file_installation_secret::load_or_create_with_rename(
             dir.path(),
@@ -540,7 +540,7 @@ mod tests {
 
     #[test]
     fn file_store_tolerates_existing_credential_directory() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         let store_dir = dir.path().join("installation-credential");
         std::fs::create_dir(&store_dir).unwrap();
@@ -552,7 +552,7 @@ mod tests {
 
     #[test]
     fn file_store_recovers_from_stale_partial_hard_link() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -568,7 +568,7 @@ mod tests {
 
     #[test]
     fn file_store_leaves_unrelated_partial_files_alone() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -590,7 +590,7 @@ mod tests {
 
         const THREADS: usize = 16;
         for _ in 0..50 {
-            let dir = tempfile::TempDir::new().unwrap();
+            let dir = kanban_scratch::tempdir().unwrap();
             let store_dir = dir.path().join("installation-credential");
             let barrier = Arc::new(Barrier::new(THREADS));
             let handles: Vec<_> = (0..THREADS)
@@ -614,7 +614,7 @@ mod tests {
 
     #[test]
     fn file_store_refuses_symlinked_store_directory() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let store_dir = dir.path().join("installation-credential");
@@ -626,7 +626,7 @@ mod tests {
 
     #[test]
     fn file_store_repeated_load_or_create_preserves_first_key() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         let first = store.load_or_create().expect("first provision");
         let second = store.load_or_create().expect("second read");
@@ -676,7 +676,7 @@ mod tests {
         if std::env::var_os("KANBAN_FILE_STORE_UMASK_TEST").is_none() {
             return;
         }
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         let previous = unsafe { libc::umask(0) };
         let result = store.load_or_create();
@@ -695,7 +695,7 @@ mod tests {
 
     #[test]
     fn file_store_rejects_truncated_credential_file() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -706,7 +706,7 @@ mod tests {
 
     #[test]
     fn file_store_reports_credential_storage_failed() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         store.load_or_create().unwrap();
         let path = file_installation_secret::credential_path(&store.data_dir, &store.account);
@@ -725,12 +725,12 @@ mod tests {
 
     #[test]
     fn lifecycle_keychain_custom_data_directory_uses_an_isolated_native_account() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain::for_data_dir(dir.path()).unwrap();
         assert_ne!(store.account, "installation");
         let repeated = NativeKeychain::for_data_dir(&dir.path().canonicalize().unwrap()).unwrap();
         assert_eq!(store.account, repeated.account);
-        let other = tempfile::TempDir::new().unwrap();
+        let other = kanban_scratch::tempdir().unwrap();
         assert_ne!(
             store.account,
             NativeKeychain::for_data_dir(other.path()).unwrap().account
@@ -764,7 +764,7 @@ mod tests {
                 .unwrap()
                 .as_nanos()
         ));
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let store = NativeKeychain {
             account: fixture.0.clone(),
         };

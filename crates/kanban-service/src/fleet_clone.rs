@@ -362,7 +362,7 @@ fn cap_report(report: &str) -> String {
 #[cfg(test)]
 mod reports {
     use kanban_dto::ErrorCode;
-    use tempfile::TempDir;
+    use kanban_scratch::TempDir;
 
     use super::LocalFleetCloneTool;
     use crate::redaction::{REDACTED, serialized_forms};
@@ -376,7 +376,7 @@ mod reports {
 
     /// A tool bound to a scratch data directory holding `config`.
     fn tool_with_config(config: Option<serde_json::Value>) -> (TempDir, LocalFleetCloneTool) {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         if let Some(config) = config {
             std::fs::write(
                 dir.path().join("config.json"),
@@ -467,7 +467,7 @@ mod reports {
             ("a malformed configuration", "configuration_malformed"),
             ("an unreadable configuration", "configuration_unreadable"),
         ] {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             let config_path = dir.path().join("config.json");
             match reason {
                 "configuration_malformed" => {
@@ -584,7 +584,7 @@ mod reports {
     /// invocation was refused, without learning what it said.
     #[test]
     fn a_withheld_refusal_classifies_without_content() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(dir.path().join("config.json"), "{ not json")
             .expect("the malformed configuration is written");
         let tool = LocalFleetCloneTool::new(dir.path().to_path_buf());
@@ -612,7 +612,6 @@ mod tests {
 
     use kanban_dto::{ApiError, ErrorCode};
     use serde_json::json;
-    use tempfile::TempDir;
 
     use super::{LocalFleetCloneTool, run_to_deadline};
 
@@ -733,7 +732,7 @@ mod tests {
     /// the runner answers with a refusal instead of hanging.
     #[test]
     fn an_overdue_skill_is_terminated_and_its_tree_reaped() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let stalled = stalled_skill(dir.path());
         let mut command = Command::new(&stalled);
         command.args([
@@ -819,7 +818,7 @@ mod tests {
     /// succeeds over the same socket.
     #[test]
     fn an_overdue_attempt_records_a_safe_failure_and_the_core_stays_writable() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let stalled = stalled_skill(dir.path());
         let tool = Arc::new(LocalFleetCloneTool::with_program_and_deadline(
             stalled,

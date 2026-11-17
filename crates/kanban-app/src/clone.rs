@@ -2596,8 +2596,8 @@ mod clone_filesystem_identity {
     use std::fs;
     use std::os::unix::fs::symlink;
 
+    use kanban_scratch::TempDir;
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use kanban_dto::ErrorCode;
 
@@ -2695,7 +2695,7 @@ mod clone_filesystem_identity {
     /// refused before anything is invoked.
     #[test]
     fn creating_refuses_a_symlink_alias_of_the_seed_path() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let seed = existing_directory(&dir, "kanban.seed");
         let alias = alias_symlink(&dir, &seed, "seed-link");
         let harness = clone_harness();
@@ -2726,7 +2726,7 @@ mod clone_filesystem_identity {
     /// spelling of the declared Seed Workspace is the same directory.
     #[test]
     fn creating_refuses_a_case_alias_of_the_seed_path() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let seed = existing_directory(&dir, "kanban.seed");
         let alias = uppercased_leaf(&seed);
         let harness = clone_harness();
@@ -2756,7 +2756,7 @@ mod clone_filesystem_identity {
     /// refused and names the holder.
     #[test]
     fn creating_refuses_a_symlink_alias_of_a_registered_workspace() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let workspace = existing_directory(&dir, "kanban.fleet-t31");
         let alias = alias_symlink(&dir, &workspace, "fleet-link");
         let harness = clone_harness();
@@ -2787,7 +2787,7 @@ mod clone_filesystem_identity {
     /// spelling of a registered Workspace is the same directory.
     #[test]
     fn creating_refuses_a_case_alias_of_a_registered_workspace() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let workspace = existing_directory(&dir, "kanban.fleet-t31");
         let alias = uppercased_leaf(&workspace);
         let harness = clone_harness();
@@ -2820,7 +2820,7 @@ mod clone_filesystem_identity {
     /// registered identity, which nothing may clone onto.
     #[test]
     fn creating_refuses_a_missing_destination_resolved_through_its_parent() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let workspaces = existing_directory(&dir, "workspaces");
         let link = alias_symlink(&dir, &workspaces, "workspaces-link");
         let registered = missing_child(&workspaces, "kanban.gone");
@@ -2858,7 +2858,7 @@ mod clone_filesystem_identity {
     /// not tighten the guard.
     #[test]
     fn a_free_missing_destination_through_a_resolved_parent_proceeds() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let workspaces = existing_directory(&dir, "workspaces");
         let link = alias_symlink(&dir, &workspaces, "workspaces-link");
         let harness = clone_harness();
@@ -2884,7 +2884,7 @@ mod clone_filesystem_identity {
     /// case-insensitive volume to hold.
     #[test]
     fn creating_refuses_a_case_alias_of_a_missing_registered_workspace() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let workspaces = existing_directory(&dir, "workspaces");
         let registered = missing_child(&workspaces, "kanban.gone");
         let harness = clone_harness();
@@ -2921,7 +2921,7 @@ mod clone_filesystem_identity {
     /// refused before anything is invoked.
     #[test]
     fn creating_refuses_a_dangling_symlink_alias_of_a_registered_workspace() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let workspaces = existing_directory(&dir, "workspaces");
         let registered = missing_child(&workspaces, "kanban.gone");
         let alias = alias_symlink(&dir, &registered, "dangling-link");
@@ -2958,7 +2958,7 @@ mod clone_filesystem_identity {
     /// resolution must join it against the link's own parent.
     #[test]
     fn creating_refuses_a_dangling_relative_symlink_alias_of_the_seed_path() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let workspaces = existing_directory(&dir, "workspaces");
         let seed = missing_child(&workspaces, "kanban.seed");
         let alias = alias_symlink(&dir, "workspaces/kanban.seed", "seed-dangling-link");
@@ -2991,7 +2991,7 @@ mod clone_filesystem_identity {
     /// registered holds still proceeds.
     #[test]
     fn a_symlink_cycle_resolves_to_a_bound_identity_and_proceeds() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         symlink("cycle-b", dir.path().join("cycle-a")).expect("the first cycle link is created");
         symlink("cycle-a", dir.path().join("cycle-b")).expect("the second cycle link is created");
         let request = dir

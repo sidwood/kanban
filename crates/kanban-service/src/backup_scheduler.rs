@@ -263,10 +263,10 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant, SystemTime};
 
+    use kanban_scratch::TempDir;
     use kanban_storage::backup::SnapshotStepGate;
     use kanban_storage::migrations::{AllowAllMigrations, LATEST_SCHEMA_VERSION};
     use kanban_storage::{BackupRetentionPolicy, BackupStore, Database};
-    use tempfile::TempDir;
 
     use super::{
         BackupScheduler, FAILED_BACKUP_RETRY_BACKOFF, is_backup_due, load_scheduler_state,
@@ -308,14 +308,14 @@ mod tests {
 
     #[test]
     fn production_serve_wires_daily_backup_scheduler() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let core = boot(&dir);
         core.shutdown();
     }
 
     #[test]
     fn configurable_retention_flows_through_restarted_production_path() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         std::fs::write(
             dir.path().join("config.json"),
             br#"{"theme":"dark","backup_retention":2}"#,
@@ -344,7 +344,7 @@ mod tests {
 
     #[test]
     fn run_due_backup_uses_product_default_retention() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let database = open_migrated_database(&dir);
 
         run_due_backup(dir.path(), &database).expect("backup runs");
@@ -364,7 +364,7 @@ mod tests {
 
     #[test]
     fn scheduler_runs_promptly_at_startup_when_overdue() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let database = open_migrated_database(&dir);
         let interval = Duration::from_secs(60);
         let overdue = SystemTime::now() - interval * 2;
@@ -382,7 +382,7 @@ mod tests {
 
     #[test]
     fn scheduler_skips_startup_when_inside_interval() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let database = Arc::new(open_migrated_database(&dir));
         let interval = Duration::from_secs(60);
         save_scheduler_state(dir.path(), SystemTime::now()).expect("scheduler state writes");
@@ -404,7 +404,7 @@ mod tests {
 
     #[test]
     fn run_scheduled_backup_if_due_runs_when_overdue() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let database = open_migrated_database(&dir);
         let interval = Duration::from_secs(60);
         let overdue = SystemTime::now() - interval * 2;
@@ -418,7 +418,7 @@ mod tests {
 
     #[test]
     fn run_scheduled_backup_if_due_skips_inside_interval() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let database = open_migrated_database(&dir);
         let interval = Duration::from_secs(60);
         save_scheduler_state(dir.path(), SystemTime::now()).expect("scheduler state writes");
@@ -434,7 +434,7 @@ mod tests {
 
     #[test]
     fn scheduler_updates_state_only_after_success() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let interval = Duration::from_secs(60);
         let database = open_migrated_database(&dir);
         std::fs::write(dir.path().join("backups"), b"blocked").expect("backups path blocks writes");
@@ -449,7 +449,7 @@ mod tests {
 
     #[test]
     fn scheduler_survives_restart_inside_interval_without_duplicate_backup() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         {
             let database = open_migrated_database(&dir);
             run_due_backup(dir.path(), &database).expect("initial backup runs");
@@ -476,7 +476,7 @@ mod tests {
 
     #[test]
     fn scheduler_survives_restart_beyond_interval_with_prompt_backup() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let database = open_migrated_database(&dir);
         let interval = Duration::from_secs(60);
         run_due_backup(dir.path(), &database).expect("initial backup runs");
@@ -527,7 +527,7 @@ mod tests {
 
     #[test]
     fn scheduler_loop_bounds_failed_overdue_retries_and_recovers() {
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let database = open_migrated_database(&dir);
         let interval = Duration::from_secs(60);
         let overdue = SystemTime::now() - interval * 2;
@@ -733,7 +733,7 @@ mod tests {
             return;
         }
 
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let status = reap_owned_child(
             spawn_lib_child(DROP_TEST, DROP_CHILD, dir.path()),
             dir.path(),
@@ -772,7 +772,7 @@ mod tests {
             return;
         }
 
-        let dir = TempDir::new().expect("scratch directory");
+        let dir = kanban_scratch::tempdir().expect("scratch directory");
         let status = reap_owned_child(
             spawn_lib_child(UNWIND_TEST, UNWIND_CHILD, dir.path()),
             dir.path(),

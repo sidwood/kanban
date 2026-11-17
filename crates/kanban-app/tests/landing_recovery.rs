@@ -15,6 +15,7 @@ use kanban_app::herdr::NoopHerdrProjectObserver;
 use kanban_app::project::ProjectStore;
 use kanban_domain::ProjectRegistration;
 use kanban_dto::{ErrorCode, TimelineEntityKind, TimelineEntityRef, TimelineEventKind};
+use kanban_scratch::TempDir;
 use kanban_service::LocalRepositories;
 use kanban_service::git_observer::LocalWorkspaceGitObserver;
 use kanban_storage::{
@@ -23,7 +24,6 @@ use kanban_storage::{
     SqliteProjectStore, SqliteSpecStore, SqliteTicketStore, SqliteWorkspaceStore,
 };
 use serde_json::json;
-use tempfile::TempDir;
 
 fn git(dir: &Path, args: &[&str]) {
     common::git_test::git(dir, args);
@@ -183,7 +183,7 @@ struct Wired {
 }
 
 fn wired() -> Wired {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let seed = init_repo(&dir.path().join("kanban.seed"));
     git(&seed, &["checkout", "-b", "kan-s1"]);
     git(&seed, &["commit", "--allow-empty", "-m", "integration"]);

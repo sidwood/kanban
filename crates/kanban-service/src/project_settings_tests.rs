@@ -5,8 +5,8 @@
 //! identity and the anchored paths never move, and everything that
 //! landed is read back from a restarted core.
 
+use kanban_scratch::TempDir;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 use crate::test_client::{Client, boot};
 
@@ -51,7 +51,7 @@ fn listed(client: &mut Client, id: u64) -> Value {
 
 #[test]
 fn project_settings_land_over_the_socket_and_survive_a_restart() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     let anchor = register_project(&mut client, &dir);
@@ -158,7 +158,7 @@ fn project_settings_land_over_the_socket_and_survive_a_restart() {
 
 #[test]
 fn an_archived_project_refuses_a_settings_change_over_the_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     register_project(&mut client, &dir);
@@ -198,7 +198,7 @@ fn an_archived_project_refuses_a_settings_change_over_the_socket() {
 
 #[test]
 fn clearing_the_session_and_the_initiative_persists_their_absence() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     register_project(&mut client, &dir);

@@ -1496,7 +1496,7 @@ mod tests {
     }
     #[test]
     fn an_existing_project_starts_with_sub_issues_left_open() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 64).unwrap();
@@ -1725,8 +1725,8 @@ mod tests {
     /// history row for an issue that only revisited its current state
     /// collapsed away, and the Severity and Mode groups were created
     /// multi-select.
-    fn earlier_build_database() -> (tempfile::TempDir, Database) {
-        let dir = tempfile::TempDir::new().unwrap();
+    fn earlier_build_database() -> (kanban_scratch::TempDir, Database) {
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -1913,7 +1913,7 @@ mod tests {
 
     #[test]
     fn migration_0053_reapply_is_idempotent() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let conn = rusqlite::Connection::open(&path).unwrap();
         migrations::apply_through(&conn, 52).unwrap();
@@ -1923,7 +1923,7 @@ mod tests {
 
     #[test]
     fn migration_0054_reapply_is_idempotent() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let conn = rusqlite::Connection::open(&path).unwrap();
         migrations::apply_through(&conn, 53).unwrap();
@@ -1941,7 +1941,7 @@ mod tests {
 
     #[test]
     fn migration_52_to_54_preserves_spec_description_comments_and_relations() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2064,7 +2064,7 @@ mod tests {
     /// replies, edits, and resolution.
     #[test]
     fn migrated_comments_without_an_author_read_as_unknown_and_stay_writable() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2182,7 +2182,7 @@ mod tests {
 
     #[test]
     fn migration_converts_legacy_datetime_due_dates_to_calendar_dates() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2208,7 +2208,7 @@ mod tests {
 
     #[test]
     fn migration_backfills_terminal_timestamps_from_state_history() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2288,7 +2288,7 @@ mod tests {
 
     #[test]
     fn migration_keeps_a_history_row_for_the_current_state() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2337,7 +2337,7 @@ mod tests {
 
     #[test]
     fn migration_makes_severity_and_mode_groups_single_select() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2610,7 +2610,7 @@ mod tests {
 
     #[test]
     fn migrated_due_date_round_trips_through_issue_save() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2674,7 +2674,7 @@ mod tests {
     /// unparseable keeps its bytes.
     #[test]
     fn migration_0061_pads_stored_issue_dates_and_retires_the_marker() {
-        let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).expect("the scratch database opens");
         migrations::apply_through(&database.connection(), 60).expect("schema 60 lands");
@@ -2775,7 +2775,7 @@ mod tests {
         };
         let source = std::path::PathBuf::from(source);
         assert!(source.is_file(), "the copied fixture is readable");
-        let fresh = tempfile::TempDir::new().unwrap();
+        let fresh = kanban_scratch::tempdir().unwrap();
         let fresh_path = fresh.path().join("kanban.sqlite");
         std::fs::copy(&source, &fresh_path).unwrap();
         let fresh_path = fresh.path().join("kanban.sqlite");
@@ -2865,7 +2865,7 @@ mod tests {
 
     #[test]
     fn a_satisfied_criterion_lands_as_a_checked_item() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let path = dir.path().join("kanban.sqlite");
         let mut database = Database::open(&path).unwrap();
         migrations::apply_through(&database.connection(), 52).unwrap();
@@ -2973,7 +2973,7 @@ mod tests {
     }
     #[test]
     fn stray_block_edges_join_the_dependency_graph_and_related_links_stay() {
-        let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let mut database = Database::open(&dir.path().join("kanban.sqlite")).unwrap();
         migrations::apply_through(&database.connection(), 62).expect("the prior schema applies");
         seed_project(&database);

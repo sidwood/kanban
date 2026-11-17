@@ -33,6 +33,7 @@ focaccia = "2.6.0"
 kanban-dto = { path = "crates/kanban-dto" }
 kanban-domain = { path = "crates/kanban-domain" }
 kanban-app = { path = "crates/kanban-app" }
+kanban-scratch = { path = "crates/kanban-scratch" }
 kanban-storage = { path = "crates/kanban-storage" }
 kanban-transport = { path = "crates/kanban-transport" }
 kanban-herdr = { path = "crates/kanban-herdr" }

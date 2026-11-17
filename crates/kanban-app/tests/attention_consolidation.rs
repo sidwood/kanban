@@ -29,12 +29,12 @@ struct Harness {
     projector: kanban_app::attention::AttentionProjector,
     conn: rusqlite::Connection,
     _database: Database,
-    _dir: tempfile::TempDir,
+    _dir: kanban_scratch::TempDir,
     ticket: u64,
     permissions: Arc<PermissionFixture>,
 }
 fn harness() -> Harness {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let path = dir.path().join("attention.sqlite");
     let mut database = Database::open(&path).unwrap();
     database.migrate(&AllowAllMigrations).unwrap();

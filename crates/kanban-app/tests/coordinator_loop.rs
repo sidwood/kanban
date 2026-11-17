@@ -21,6 +21,7 @@ use kanban_domain::{HerdrSession, ProjectId, WorkspaceCheckout, WorkspaceId};
 use kanban_dto::{ApiError, CloneRecoveryRecord};
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{HerdrRequest, PromptRequest, SessionClient, SessionMapping};
+use kanban_scratch::TempDir;
 use kanban_service::LocalCloneTargetProbe;
 use kanban_storage::{
     AllowAllMigrations, Database, RetentionPolicy, SqliteCapacityStore, SqliteCloneGuardStore,
@@ -29,7 +30,6 @@ use kanban_storage::{
     SqliteTicketStore, SqliteWorkspaceStore,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 mod common;
 
@@ -188,7 +188,7 @@ fn coordinator_harness_with_clone_tool(
     herdr: Arc<dyn CoordinatorHerdr>,
     clone_tool: Arc<dyn FleetCloneTool>,
 ) -> CoordinatorHarness {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let database_path = dir.path().join("kanban.sqlite");
     let mut database = Database::open(&database_path).expect("a scratch database opens");
     database
@@ -664,7 +664,7 @@ fn coordinator_loop_skips_the_seed_workspace_when_selecting_reuse_capacity() {
 
 #[test]
 fn coordinator_loop_launches_through_the_herdr_session_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

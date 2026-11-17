@@ -266,7 +266,7 @@ mod tests {
     use crate::migrations::AllowAllMigrations;
     use crate::test_support::scratch_database;
 
-    fn store() -> (tempfile::TempDir, Database, SqliteRulingStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteRulingStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

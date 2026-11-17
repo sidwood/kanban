@@ -72,7 +72,7 @@ mod tests {
 
     #[test]
     fn attention_consolidation_reaches_the_serving_core_without_a_manual_refresh() {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let repository = dir.path().join("repository");
         std::fs::create_dir_all(repository.join(".git")).unwrap();
         let repository = repository.canonicalize().unwrap();

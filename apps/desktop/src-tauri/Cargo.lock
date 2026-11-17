@@ -1968,13 +1968,13 @@ dependencies = [
  "kanban-app",
  "kanban-domain",
  "kanban-dto",
+ "kanban-scratch",
  "kanban-transport",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-single-instance",
- "tempfile",
 ]
 
 [[package]]
@@ -1994,6 +1994,13 @@ dependencies = [
  "schemars 0.8.22",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "kanban-scratch"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
 ]
 
 [[package]]

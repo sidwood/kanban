@@ -201,7 +201,7 @@ mod tests {
     use kanban_domain::ProjectRegistration;
 
     fn database() -> Database {
-        let dir = tempfile::tempdir().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let mut database = Database::open(&dir.path().join("kanban.sqlite"))
             .expect("opening a fresh database succeeds");
         database

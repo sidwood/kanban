@@ -278,7 +278,7 @@ mod review_config_rows {
         )
     }
 
-    fn seeded() -> (tempfile::TempDir, crate::Database) {
+    fn seeded() -> (kanban_scratch::TempDir, crate::Database) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

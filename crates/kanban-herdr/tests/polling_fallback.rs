@@ -14,7 +14,6 @@ use kanban_herdr::{
     SessionClient, SessionMapping, StateDifference,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 fn at(secs: u64) -> SystemTime {
     UNIX_EPOCH + Duration::from_secs(secs)
@@ -100,7 +99,7 @@ fn polling_fallback_stays_off_until_a_capture_is_due() {
 
 #[test]
 fn polling_fallback_captures_the_whole_session_on_its_cadence() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

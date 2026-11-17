@@ -156,7 +156,7 @@ mod stored_shell_preferences {
 
     /// A real, fully migrated scratch database: the production schema
     /// these preferences land in.
-    fn migrated() -> (tempfile::TempDir, crate::db::Database) {
+    fn migrated() -> (kanban_scratch::TempDir, crate::db::Database) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

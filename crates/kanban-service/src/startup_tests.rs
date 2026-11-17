@@ -11,7 +11,7 @@ fn runtime(data: &Path) -> ServiceRuntime {
 
 #[test]
 fn lifecycle_startup_factory_runs_under_ownership_and_preserves_its_failure() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let result = run_with_runtime_factory(dir.path(), |canonical| {
         assert_eq!(canonical, dir.path().canonicalize().unwrap());
         let contender =
@@ -31,7 +31,7 @@ fn lifecycle_startup_factory_runs_under_ownership_and_preserves_its_failure() {
 
 #[test]
 fn lifecycle_startup_healthy_reuse_never_calls_the_credential_factory() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     let instance = client.query("health.get")["service"]["started_at"].clone();
@@ -48,7 +48,7 @@ fn lifecycle_startup_healthy_reuse_never_calls_the_credential_factory() {
 
 #[test]
 fn lifecycle_startup_public_serve_paths_wait_without_touching_the_database() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let owner = StartupOwner::acquire(dir.path()).unwrap();
     let (sent, results) = std::sync::mpsc::channel();
     let workers: Vec<_> = (0..2)
@@ -87,7 +87,7 @@ fn lifecycle_startup_public_serve_paths_wait_without_touching_the_database() {
 
 #[test]
 fn lifecycle_startup_storage_errors_are_not_reported_as_reuse() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     std::fs::write(dir.path().join("kanban.sqlite"), b"not a database").unwrap();
     assert!(matches!(
         run_with_runtime(dir.path(), runtime(dir.path())),
@@ -99,7 +99,7 @@ fn lifecycle_startup_storage_errors_are_not_reported_as_reuse() {
 
 #[test]
 fn lifecycle_startup_released_owner_lock_is_reusable_but_live_owner_times_out() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let owner = StartupOwner::acquire(dir.path()).unwrap();
     let started = Instant::now();
     assert!(matches!(
@@ -114,7 +114,7 @@ fn lifecycle_startup_released_owner_lock_is_reusable_but_live_owner_times_out() 
 
 #[test]
 fn lifecycle_startup_keeps_a_short_socket_alias_for_a_long_canonical_installation() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let target = dir.path().join("installation-".repeat(12));
     std::fs::create_dir(&target).unwrap();
     let alias = dir.path().join("short");
@@ -129,7 +129,7 @@ fn lifecycle_startup_keeps_a_short_socket_alias_for_a_long_canonical_installatio
 
 #[test]
 fn lifecycle_startup_lock_rejects_symlinks_without_modifying_their_target() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let target = dir.path().join("unrelated");
     std::fs::write(&target, b"untouched").unwrap();
     std::os::unix::fs::symlink(&target, dir.path().join("core.lock")).unwrap();

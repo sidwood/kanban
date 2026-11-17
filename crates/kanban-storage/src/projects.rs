@@ -286,7 +286,7 @@ mod project_repository {
     use crate::test_support::scratch_database;
     use crate::timeline::TimelineFilter;
 
-    fn store() -> (tempfile::TempDir, Database, SqliteProjectStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteProjectStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

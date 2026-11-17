@@ -12,10 +12,10 @@ use kanban_app::{
 };
 use kanban_desktop_lib::Shell;
 use kanban_desktop_lib::commands::install_link;
+use kanban_scratch::TempDir;
 use kanban_transport::SocketServer;
 use serde_json::{Value, json};
 use tauri::Manager;
-use tempfile::TempDir;
 
 /// What crossed the core's command guard, in order.
 #[derive(Default)]
@@ -182,7 +182,7 @@ fn invoke(
 
 #[test]
 fn clone_commands_forward_requests_through_the_guarded_core_path() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let recorder = Arc::new(Recorder::default());
     let (handle, _app, webview) = clone_shell_with_core(&dir, recorder.clone());
 
@@ -208,7 +208,7 @@ fn clone_commands_forward_requests_through_the_guarded_core_path() {
 
 #[test]
 fn clone_commands_refuse_unknown_request_fields() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let recorder = Arc::new(Recorder::default());
     let (handle, _app, webview) = clone_shell_with_core(&dir, recorder.clone());
 
@@ -235,7 +235,7 @@ fn clone_commands_refuse_unknown_request_fields() {
 
 #[test]
 fn uncatalogued_clone_commands_are_not_reachable() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let recorder = Arc::new(Recorder::default());
     let (handle, _app, webview) = clone_shell_with_core(&dir, recorder.clone());
 

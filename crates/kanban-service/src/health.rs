@@ -166,8 +166,8 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
+    use kanban_scratch::TempDir;
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 
@@ -178,7 +178,7 @@ mod tests {
 
     #[test]
     fn health_reports_embedded_source_identity_without_a_checkout() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
         let health = client.query("health.get");
@@ -188,7 +188,7 @@ mod tests {
 
     #[test]
     fn installed_health_explains_the_unavailable_herdr_prerequisite() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
         let health = client.query("health.get");
@@ -217,7 +217,7 @@ mod tests {
     /// the last-change times the components already record.
     #[test]
     fn health_get_reports_every_component_state_in_one_query() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = scratch_repository(&dir, "kanban");
         let _fixture = ScriptedSession::bind(
@@ -358,7 +358,7 @@ mod tests {
     /// times absent, empty censuses empty — never with invented state.
     #[test]
     fn health_get_reports_a_fresh_core_without_inventing_state() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
 
@@ -405,7 +405,7 @@ mod tests {
     /// session's connection follows the socket it dials.
     #[test]
     fn health_get_follows_a_herdr_session_disconnect() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = scratch_repository(&dir, "kanban");
         let fixture = ScriptedSession::bind(

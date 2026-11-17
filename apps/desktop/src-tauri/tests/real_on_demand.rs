@@ -84,7 +84,7 @@ fn lifecycle_real_on_demand_survives_shell_process_exit_stops_and_restarts() {
         .as_str()
         .unwrap()
         .to_owned();
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let data = dir.path().join("chosen data");
     let socket = data.join("core.sock");
     struct Cleanup(PathBuf);

@@ -13,7 +13,7 @@ use kanban_desktop_lib::issue_link;
 
 #[test]
 fn the_shell_makes_itself_the_kanban_scheme_handler() {
-    let home = tempfile::TempDir::new().expect("a scratch home");
+    let home = kanban_scratch::tempdir().expect("a scratch home");
     let data = home.path().join("data");
     let config = home.path().join("config");
     // SAFETY: this binary holds this one test, which sets the variables

@@ -146,7 +146,7 @@ fn main() {
         return;
     }
 
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     for trial in 0..3 {
         let data = dir.path().join(format!("trial-{trial}"));
         std::fs::create_dir(&data).unwrap();

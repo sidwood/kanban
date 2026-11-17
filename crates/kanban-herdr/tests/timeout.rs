@@ -20,7 +20,7 @@ const TEST_IO_TIMEOUT: Duration = Duration::from_millis(100);
 
 #[test]
 fn snapshot_handshake_timeout_on_an_unresponsive_server() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -48,7 +48,7 @@ fn snapshot_handshake_timeout_on_an_unresponsive_server() {
 
 #[test]
 fn request_round_trip_restores_socket_deadlines_after_a_timeout() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -67,7 +67,7 @@ fn request_round_trip_restores_socket_deadlines_after_a_timeout() {
 
     // A working server on a fresh connection proves deadlines were
     // cleared: an uncleared read timeout would poison later reads.
-    let working = tempfile::TempDir::new().expect("a scratch directory is available");
+    let working = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _healthy = ScriptedSession::bind(
         working.path(),
         "kanban-main",
@@ -84,7 +84,7 @@ fn request_round_trip_restores_socket_deadlines_after_a_timeout() {
 
 #[test]
 fn read_event_within_preserves_a_partial_line_across_a_timeout() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -133,7 +133,7 @@ const PIECES: usize = 16;
 /// it — open.
 #[test]
 fn a_request_deadline_covers_the_event_frames_that_arrive_before_its_answer() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -171,7 +171,7 @@ fn a_request_deadline_covers_the_event_frames_that_arrive_before_its_answer() {
 /// they build is not.
 #[test]
 fn a_request_deadline_covers_a_response_that_arrives_in_fragments() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -209,7 +209,7 @@ fn a_request_deadline_covers_a_response_that_arrives_in_fragments() {
 /// prompt would record a delivery nobody accepted.
 #[test]
 fn a_late_answer_cannot_satisfy_the_request_that_follows_a_timeout() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -246,7 +246,7 @@ fn a_late_answer_cannot_satisfy_the_request_that_follows_a_timeout() {
 
 #[test]
 fn an_incompatible_frame_abandons_a_subscribed_request_connection() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -297,7 +297,7 @@ fn an_incompatible_frame_abandons_a_subscribed_request_connection() {
 
 #[test]
 fn an_unexpected_response_kind_abandons_the_request_connection() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -330,7 +330,7 @@ fn an_unexpected_response_kind_abandons_the_request_connection() {
 
 #[test]
 fn a_buffered_response_that_decodes_past_the_deadline_times_out_and_abandons() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -371,7 +371,7 @@ fn a_buffered_response_that_decodes_past_the_deadline_times_out_and_abandons() {
 fn an_oversized_response_frame_is_rejected_and_abandons() {
     const MAX_RESPONSE_FRAME_BYTES: usize = 4 * 1024 * 1024;
 
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -413,7 +413,7 @@ fn an_oversized_response_frame_is_rejected_and_abandons() {
 fn a_paced_prompt_uses_the_requested_non_empty_fragment_count() {
     const FRAGMENTS: usize = 40;
 
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -448,7 +448,7 @@ fn a_paced_prompt_uses_the_requested_non_empty_fragment_count() {
 /// observed rather than torn down.
 #[test]
 fn a_subscription_waits_past_the_request_deadline_for_its_next_event() {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

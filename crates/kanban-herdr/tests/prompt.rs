@@ -1,11 +1,10 @@
 use kanban_domain::HerdrSession;
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{PromptRequest, SessionClient, SessionMapping};
-use tempfile::TempDir;
 
 #[test]
 fn prompt_delivers_to_one_role_tab() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

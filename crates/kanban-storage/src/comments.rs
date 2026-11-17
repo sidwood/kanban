@@ -515,7 +515,7 @@ mod revision_store {
     use crate::migrations::AllowAllMigrations;
     use crate::test_support::scratch_database;
 
-    fn store() -> (tempfile::TempDir, Database, SqliteCommentStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteCommentStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

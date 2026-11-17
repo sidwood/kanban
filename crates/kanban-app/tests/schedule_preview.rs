@@ -5,8 +5,8 @@ use serde_json::json;
 use std::num::NonZeroU32;
 use std::sync::Arc;
 
-fn preview_core() -> (Core, tempfile::TempDir) {
-    let dir = tempfile::TempDir::new().unwrap();
+fn preview_core() -> (Core, kanban_scratch::TempDir) {
+    let dir = kanban_scratch::tempdir().unwrap();
     let mut database = Database::open(&dir.path().join("preview.sqlite")).unwrap();
     database.migrate(&AllowAllMigrations).unwrap();
     let mut core = Core::new(

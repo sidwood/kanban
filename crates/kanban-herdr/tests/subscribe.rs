@@ -9,11 +9,10 @@ use kanban_domain::HerdrSession;
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{HerdrError, SessionClient, SessionMapping, WaitRequest};
 use serde_json::json;
-use tempfile::TempDir;
 
 #[test]
 fn subscribe_receives_scripted_push_events() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -45,7 +44,7 @@ fn subscribe_receives_scripted_push_events() {
 
 #[test]
 fn wait_returns_the_scripted_result() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -73,7 +72,7 @@ fn wait_returns_the_scripted_result() {
 
 #[test]
 fn shutting_a_duplicate_socket_wakes_a_blocked_read() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -111,7 +110,7 @@ fn shutting_a_duplicate_socket_wakes_a_blocked_read() {
 
 #[test]
 fn a_refused_subscription_reports_the_remote_error() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -140,7 +139,7 @@ fn a_refused_subscription_reports_the_remote_error() {
 
 #[test]
 fn closing_after_events_ends_the_first_connection_only() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -175,7 +174,7 @@ fn closing_after_events_ends_the_first_connection_only() {
 
 #[test]
 fn a_hold_before_close_ends_every_connection() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -212,7 +211,7 @@ fn a_hold_before_close_ends_every_connection() {
 /// (KAN-T130-AC1).
 #[test]
 fn connection_scripts_serve_each_connection_in_order() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -272,7 +271,7 @@ fn connection_scripts_serve_each_connection_in_order() {
 /// for the disconnection the caller needs to see.
 #[test]
 fn a_windowed_read_reports_the_streams_disconnection() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -296,7 +295,7 @@ fn a_windowed_read_reports_the_streams_disconnection() {
 
 #[test]
 fn a_subscription_the_peer_drops_at_once_reports_disconnected() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

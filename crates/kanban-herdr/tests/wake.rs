@@ -6,7 +6,6 @@
 use kanban_domain::HerdrSession;
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{COORDINATOR_ROLE, HerdrRequest, SessionClient, SessionMapping, WakeRequest};
-use tempfile::TempDir;
 
 fn mapping() -> SessionMapping {
     SessionMapping::new(
@@ -18,7 +17,7 @@ fn mapping() -> SessionMapping {
 
 #[test]
 fn wake_delivers_to_the_project_coordinator_over_the_session_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -51,7 +50,7 @@ fn wake_delivers_to_the_project_coordinator_over_the_session_socket() {
 
 #[test]
 fn wake_never_launches_an_implementation_agent() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

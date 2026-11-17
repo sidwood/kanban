@@ -14,6 +14,7 @@ use kanban_app::project::ProjectStore;
 use kanban_app::workspace::WorkspaceStore;
 use kanban_domain::{ProjectRegistration, WorkspaceCheckout, WorkspaceHealth, WorkspaceId};
 use kanban_dto::{TimelineEntityKind, TimelineEntityRef, TimelineEventKind};
+use kanban_scratch::TempDir;
 use kanban_service::LocalRepositories;
 use kanban_service::git_observer::LocalWorkspaceGitObserver;
 use kanban_storage::{
@@ -21,7 +22,6 @@ use kanban_storage::{
     SqliteIdempotencyStore, SqliteInitiativeStore, SqliteProjectStore, SqliteWorkspaceStore,
 };
 use serde_json::json;
-use tempfile::TempDir;
 
 fn git(dir: &Path, args: &[&str]) {
     common::git_test::git(dir, args);
@@ -158,7 +158,7 @@ fn create_project(projects: &SqliteProjectStore, repository: &str, seed_workspac
 
 #[test]
 fn shipped_observer_fixture_pins_main_under_a_hostile_default_branch() {
-    let git_dir = TempDir::new().expect("a scratch directory is available");
+    let git_dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _repository = init_repo(git_dir.path());
 
     let branch =
@@ -178,14 +178,14 @@ fn shipped_observer_fixture_pins_main_under_a_hostile_default_branch() {
 
 #[test]
 fn workspace_observe_reads_git_state_through_the_shipped_observer() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,
         workspaces,
     } = wired(scratch.path());
 
-    let git_dir = TempDir::new().expect("a scratch directory is available");
+    let git_dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let repository = init_repo(git_dir.path());
     git(
         Path::new(&repository),
@@ -281,10 +281,10 @@ fn workspace_observe_reads_git_state_through_the_shipped_observer() {
 
 #[test]
 fn workspace_observe_refuses_an_unrelated_same_origin_clone() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired { core, projects, .. } = wired(scratch.path());
 
-    let git_dir = TempDir::new().expect("a scratch directory is available");
+    let git_dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let origin = init_repo_at(git_dir.path(), "origin");
     let repository = git_dir.path().join("repository");
     let unrelated = git_dir.path().join("unrelated");
@@ -332,7 +332,7 @@ struct Fixture {
 }
 
 fn fixture() -> (TempDir, Fixture) {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,
@@ -479,9 +479,9 @@ fn branch_clone(dir: &TempDir) -> (String, std::path::PathBuf) {
 
 #[test]
 fn workspace_observe_detached_head_persists_the_closed_state() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let harness = wired(scratch.path());
-    let git_dir = TempDir::new().expect("a scratch directory is available");
+    let git_dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let (repository, workspace) = branch_clone(&git_dir);
     create_project(&harness.projects, &repository, workspace.to_str().unwrap());
 
@@ -556,9 +556,9 @@ fn workspace_observe_detached_head_persists_the_closed_state() {
 
 #[test]
 fn workspace_observe_reports_the_live_branch_without_coercing_main() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let harness = wired(scratch.path());
-    let git_dir = TempDir::new().expect("a scratch directory is available");
+    let git_dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let (repository, workspace) = branch_clone(&git_dir);
     create_project(&harness.projects, &repository, workspace.to_str().unwrap());
     // The Project declares `main`; the Workspace moves to real work on a

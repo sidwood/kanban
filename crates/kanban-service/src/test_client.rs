@@ -6,8 +6,8 @@ use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::Duration;
 
+use kanban_scratch::TempDir;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 use crate::{CoreProcess, serve_with_herdr_sessions};
 

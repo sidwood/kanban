@@ -1309,7 +1309,7 @@ fn list_states_keep_all_names_and_types_across_teams() {
 
 #[test]
 fn list_states_validate_without_any_registered_teams() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let mut database = Database::open(&dir.path().join("kanban.sqlite")).unwrap();
     database
         .migrate(&kanban_storage::AllowAllMigrations)

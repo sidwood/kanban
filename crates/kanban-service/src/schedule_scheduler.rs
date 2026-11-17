@@ -160,8 +160,8 @@ mod scheduler_restart {
     use std::thread;
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+    use kanban_scratch::TempDir;
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use super::now_stored;
     use crate::test_client::{Client, boot};
@@ -296,7 +296,7 @@ mod scheduler_restart {
 
     #[test]
     fn scheduler_recurring_advances_history_in_the_running_service() {
-        let dir = TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let repository = scratch_repository(&dir, "recurring");
         let core = boot(&dir);
         let (mut client, ticket) = project_and_task(core.socket_path(), &repository);
@@ -330,7 +330,7 @@ mod scheduler_restart {
 
     #[test]
     fn an_overdue_one_time_schedule_activates_after_restart() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let (mut client, ticket) = project_and_task(core.socket_path(), &repository);
@@ -359,7 +359,7 @@ mod scheduler_restart {
 
     #[test]
     fn a_future_one_time_schedule_survives_a_restart_without_firing() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let (mut client, ticket) = project_and_task(core.socket_path(), &repository);
@@ -382,7 +382,7 @@ mod scheduler_restart {
 
     #[test]
     fn a_fired_schedule_does_not_fire_twice_across_restarts() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let (mut client, ticket) = project_and_task(core.socket_path(), &repository);
@@ -409,7 +409,7 @@ mod scheduler_restart {
 
     #[test]
     fn a_schedule_fires_on_the_live_tick_once_its_moment_arrives() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let (mut client, ticket) = project_and_task(core.socket_path(), &repository);

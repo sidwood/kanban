@@ -23,7 +23,6 @@ use kanban_storage::{
     SqliteSpecStore, SqliteTicketStore,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 fn git(dir: &Path, args: &[&str]) {
     common::git_test::git(dir, args);
@@ -276,7 +275,7 @@ fn files_under(root: &Path) -> Vec<PathBuf> {
 
 #[test]
 fn exports_render_writes_atomic_markdown_into_the_seed() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let seed = seed_repository(scratch.path());
     let Wired { core, projects } = wired(scratch.path());
     create_project(&projects, seed.to_str().expect("the path is UTF-8"));
@@ -355,7 +354,7 @@ fn exports_render_writes_atomic_markdown_into_the_seed() {
 
 #[test]
 fn exports_never_commit_push_or_stage_anything() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let seed = seed_repository(scratch.path());
     let Wired { core, projects } = wired(scratch.path());
     create_project(&projects, seed.to_str().expect("the path is UTF-8"));

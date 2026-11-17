@@ -24,4 +24,4 @@ rmcp = { version = "3.2.0", default-features = false, features = ["server", "tra
 # cspell:ignore httparse
 httparse = "1.10.1"
 kanban-app = { workspace = true, features = ["test-support"] }
-tempfile = "3.27.0"
+kanban-scratch = { workspace = true }

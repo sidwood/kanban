@@ -6,8 +6,8 @@
 //! required — while the review configuration that follows it still
 //! applies and survives a restart.
 
+use kanban_scratch::TempDir;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 use crate::test_client::{Client, boot};
 
@@ -49,7 +49,7 @@ fn define_profile(client: &mut Client, name: &str, harness: &str, model: &str) {
 
 #[test]
 fn an_implementer_assignment_lands_before_any_review_configuration_exists() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     register_project(&mut client, &dir);

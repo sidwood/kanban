@@ -776,7 +776,7 @@ mod tests {
     /// the cross-Project fixtures use: Ticket 1 of CORE and Ticket 2
     /// of EDGE, both fresh drafts at version 1.
     fn harness() -> (
-        tempfile::TempDir,
+        kanban_scratch::TempDir,
         Database,
         SqliteDependencyStore,
         kanban_domain::Ticket,

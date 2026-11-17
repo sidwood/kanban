@@ -11,12 +11,12 @@ use common::{mutation, seed_project_profile};
 use kanban_app::dispatch::Core;
 use kanban_app::events::EventSink;
 use kanban_dto::{LiveEventName, event_descriptor};
+use kanban_scratch::TempDir;
 use kanban_storage::{
     AllowAllMigrations, Database, SqliteCriterionBindingStore, SqliteEvidenceStore,
     SqlitePlanStore, SqliteProjectStore, SqliteSpecStore, SqliteTicketStore,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 /// The wire name a criterion-binding change is announced under.
 const CHANGED: &str = "criterion.binding.changed";
@@ -70,7 +70,7 @@ struct Harness {
 /// test can read: the same registration path the service wires, so
 /// what the handlers announce is what a subscriber would receive.
 fn wired() -> Harness {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let path = dir.path().join("kanban.sqlite");
     let mut database = Database::open(&path).expect("the database opens");
     database

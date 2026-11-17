@@ -432,7 +432,7 @@ mod tests {
     /// Seed the Project, the Spec, and two draft Tickets attached to
     /// it, returning the scratch world and the Spec identity.
     fn seeded() -> (
-        tempfile::TempDir,
+        kanban_scratch::TempDir,
         Database,
         SqliteGraphProposalStore,
         SqliteTicketStore,

@@ -34,11 +34,11 @@ kanban-storage = { workspace = true, features = ["test-support"] }
 # The herdr fixture reaches this crate only through this dev-dependency
 # edge: production builds of kanban-service never enable it.
 kanban-herdr = { path = "../kanban-herdr", features = ["test-support"] }
+kanban-scratch = { workspace = true }
 # The timeline integration test writes a row the typed envelope
 # cannot express, to prove the read path refuses it.
 rusqlite = { version = "0.40.2", features = ["bundled"] }
 serde_json = { workspace = true }
-tempfile = "3.27.0"
 
 [[test]]
 name = "lifecycle_startup"

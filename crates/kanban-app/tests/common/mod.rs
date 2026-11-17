@@ -15,13 +15,13 @@ use kanban_app::events::NoopEventSink;
 use kanban_app::{CoordinatorWake, CoordinatorWakeRequest, EventSink, ProfileStore, ProjectStore};
 use kanban_domain::{ExecutionProfile, ProfileDefinition, ProfileName, ProjectRegistration};
 use kanban_dto::{TimelineEntityKind, TimelineEntityRef, TimelineEventKind};
+use kanban_scratch::TempDir;
 use kanban_storage::{
     AllowAllMigrations, Database, RetentionPolicy, SqliteCapacityStore, SqliteDependencyStore,
     SqliteDispatchStore, SqliteGraphProposalStore, SqliteIdempotencyStore, SqliteLaneStore,
     SqliteProfileStore, SqliteProjectStore, SqliteRunStore, SqliteTicketStore,
 };
 use serde_json::json;
-use tempfile::TempDir;
 
 use kanban_app::TimelineEnvelope;
 
@@ -49,7 +49,7 @@ pub struct DispatchHarness {
 }
 
 pub fn harness() -> DispatchHarness {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let database_path = dir.path().join("kanban.sqlite");
     let mut database = Database::open(&database_path).expect("a scratch database opens");
     database

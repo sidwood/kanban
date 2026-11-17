@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 #[test]
 fn installed_shell_version_needs_no_checkout_or_service() {
-    let home = tempfile::TempDir::new().expect("isolated home");
+    let home = kanban_scratch::tempdir().expect("isolated home");
     let mut child = Command::new(env!("CARGO_BIN_EXE_kanban-desktop"))
         .arg("--version")
         .env_clear()

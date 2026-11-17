@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use kanban_app::catalog::exposed_operations;
 use kanban_app::{Core, NoopEventSink};
+use kanban_scratch::TempDir;
 use kanban_storage::{
     AllowAllMigrations, Database, RetentionPolicy, SqliteDependencyStore, SqliteIdempotencyStore,
     SqliteProjectStore, SqliteScheduleStore, SqliteTicketStore,
 };
 use serde_json::json;
-use tempfile::TempDir;
 
 mod common;
 use common::{insert_ticket, mutation, seed_project_profile};
@@ -21,7 +21,7 @@ struct Harness {
 }
 
 fn harness() -> Harness {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let mut database = Database::open(&dir.path().join("recurrence.sqlite")).unwrap();
     database.migrate(&AllowAllMigrations).unwrap();
     seed_project_profile(&database);

@@ -3016,7 +3016,7 @@ mod name_case_backstop {
 
     /// A migrated store whose project already holds the label `web` and
     /// the milestone `M1 Foundations`.
-    fn store() -> (tempfile::TempDir, Database, SqliteIssueStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteIssueStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

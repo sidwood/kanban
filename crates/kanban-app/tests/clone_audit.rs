@@ -27,7 +27,6 @@ use kanban_storage::{
     SqliteProjectStore, SqliteWorkspaceStore,
 };
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 /// The fleet skill stand-in: it records every invocation and answers
 /// from a script of at most one planted failure, so the guard's audit
@@ -263,7 +262,7 @@ fn recorded_rows(database_path: &Path) -> Vec<(String, Value)> {
 
 #[test]
 fn clone_create_registration_returns_one_workspace_and_replays_it() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let wired = wired(scratch.path(), false);
     create_project(&wired.projects);
     let request = create(
@@ -344,7 +343,7 @@ fn clone_create_registration_returns_one_workspace_and_replays_it() {
 /// explains — never a lone refusal that hides that the skill ran.
 #[test]
 fn a_failed_invocation_lands_the_invocation_and_failure_in_order() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,
@@ -408,7 +407,7 @@ fn a_failed_invocation_lands_the_invocation_and_failure_in_order() {
 /// durable timeline as the evidence that the skill ran.
 #[test]
 fn a_storage_failure_after_a_successful_skill_keeps_the_invocation() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,
@@ -458,7 +457,7 @@ fn a_storage_failure_after_a_successful_skill_keeps_the_invocation() {
 /// row beside the caller's error, while the skill never runs.
 #[test]
 fn an_archived_project_refusal_lands_durably_and_invokes_nothing() {
-    let scratch = TempDir::new().expect("a scratch directory is available");
+    let scratch = kanban_scratch::tempdir().expect("a scratch directory is available");
     let Wired {
         core,
         projects,
@@ -510,7 +509,7 @@ fn an_archived_project_refusal_lands_durably_and_invokes_nothing() {
 
 #[test]
 fn clone_adoption_failure_keeps_repair_evidence_without_workspace_or_success() {
-    let scratch = TempDir::new().unwrap();
+    let scratch = kanban_scratch::tempdir().unwrap();
     let wired = wired(scratch.path(), false);
     create_project(&wired.projects);
     let conn = rusqlite::Connection::open(&wired.database_path).unwrap();
@@ -596,7 +595,7 @@ fn clone_crash_worker() {
 
 #[test]
 fn clone_creation_intent_survives_process_death_before_adoption() {
-    let scratch = TempDir::new().unwrap();
+    let scratch = kanban_scratch::tempdir().unwrap();
     let child = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "clone_crash_worker", "--nocapture"])
         .env("KANBAN_TEST_CRASH_ROOT", scratch.path())

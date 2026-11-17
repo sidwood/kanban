@@ -14,7 +14,6 @@ use std::process::Command;
 
 use kanban_app::WorkspaceGitObserver;
 use kanban_service::git_observer::LocalWorkspaceGitObserver;
-use tempfile::TempDir;
 
 fn git(dir: &Path, args: &[&str]) {
     let status = Command::new("git")
@@ -41,7 +40,7 @@ fn init_repo(dir: &Path) -> String {
 }
 
 fn main() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     // The repository and the fake binary live in sibling directories:
     // the wrapper is never an untracked file inside the observed tree,
     // so a clean verdict from the real git stays possible.

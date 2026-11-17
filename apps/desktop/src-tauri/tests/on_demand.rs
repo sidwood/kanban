@@ -9,7 +9,6 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use kanban_desktop_lib::ensure_core_running;
-use tempfile::TempDir;
 
 use common::cargo_target_dir;
 
@@ -77,7 +76,7 @@ fn a_missing_core_is_started_on_demand_and_serves() {
     let _guard = ENV_LOCK
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let socket_path = dir.path().join("core.sock");
     // Safety: the lock above serialises every env-writing test in
     // this binary.
@@ -108,7 +107,7 @@ fn a_serving_core_is_reused_without_a_spawn() {
     let _guard = ENV_LOCK
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let socket_path = dir.path().join("core.sock");
     // A core that could not possibly start: had the shell tried to
     // spawn it, the start would fail loudly.
@@ -140,7 +139,7 @@ fn a_core_that_never_serves_fails_the_start_loudly() {
     let _guard = ENV_LOCK
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let socket_path = dir.path().join("core.sock");
     // Safety: the lock above serialises every env-writing test in
     // this binary.

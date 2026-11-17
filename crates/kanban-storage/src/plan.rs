@@ -479,7 +479,7 @@ mod tests {
         DependencyEdge::new(spec(from), spec(to))
     }
 
-    fn store() -> (tempfile::TempDir, Database, SqlitePlanStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqlitePlanStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

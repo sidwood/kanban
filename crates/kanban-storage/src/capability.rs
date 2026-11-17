@@ -213,8 +213,8 @@ mod tests {
     use crate::{Database, SqliteDispatchStore};
     use kanban_app::TimelineEnvelope;
 
-    fn database() -> (tempfile::TempDir, Database) {
-        let dir = tempfile::tempdir().expect("a scratch directory is available");
+    fn database() -> (kanban_scratch::TempDir, Database) {
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let mut database = Database::open(&dir.path().join("kanban.sqlite"))
             .expect("opening a fresh database succeeds");
         database

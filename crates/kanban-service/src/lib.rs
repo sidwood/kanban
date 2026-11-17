@@ -926,8 +926,8 @@ mod tests {
     use std::os::unix::fs::PermissionsExt;
     use std::path::Path;
 
+    use kanban_scratch::TempDir;
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use std::sync::Arc;
 
@@ -970,7 +970,7 @@ mod tests {
     /// and never default to the Operator's live session directory.
     #[test]
     fn test_boot_never_selects_the_production_herdr_socket_root() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
         let root = core.herdr_socket_root();
         assert!(
@@ -989,7 +989,7 @@ mod tests {
     /// the installed Herdr session directory.
     #[test]
     fn production_serve_selects_the_production_herdr_socket_root() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = serve(dir.path()).expect("the production core boots");
         assert_eq!(
             core.herdr_socket_root(),
@@ -1001,7 +1001,7 @@ mod tests {
 
     #[test]
     fn registered_catalogue_matches_the_exposed_catalogue() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let database = prepare_database(dir.path()).expect("the production database prepares");
         let (_, core, _, _, _) = assemble_core(
             dir.path(),
@@ -1018,7 +1018,7 @@ mod tests {
 
     #[test]
     fn boot_answers_health_over_the_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
 
         let mut client = Client::connect(core.socket_path());
@@ -1045,7 +1045,7 @@ mod tests {
 
     #[test]
     fn boot_owns_the_documented_files_in_the_data_directory() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
 
         let socket_path = core.socket_path();
@@ -1062,7 +1062,7 @@ mod tests {
 
     #[test]
     fn reboot_against_an_existing_database_is_idempotent() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         boot(&dir).shutdown();
 
         let core = boot(&dir);
@@ -1078,7 +1078,7 @@ mod tests {
 
     #[test]
     fn a_second_core_refuses_to_take_the_live_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
 
         let refusal = serve_with_herdr_sessions(dir.path(), dir.path().join("herdr-sessions"));
@@ -1092,7 +1092,7 @@ mod tests {
 
     #[test]
     fn restart_replay_returns_the_recorded_response_without_reapplying() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let request = json!({
             "mutation": { "optimistic_version": 0, "idempotency_key": "restart-1" },
             "name": "Reliability",
@@ -1146,7 +1146,7 @@ mod tests {
     fn a_legacy_outcome_fails_closed_across_a_durable_restart() {
         use rusqlite::params;
 
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let modern_request = json!({
             "mutation": { "optimistic_version": 0, "idempotency_key": "modern-restart-1" },
             "name": "Modern",
@@ -1252,7 +1252,7 @@ mod tests {
     fn restart_replay_survives_a_burst_above_the_count_bound() {
         use rusqlite::params;
 
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let request = json!({
             "mutation": { "optimistic_version": 0, "idempotency_key": "burst-replay-1" },
             "name": "Reliability",
@@ -1337,7 +1337,7 @@ mod tests {
 
     #[test]
     fn live_commands_answer_inside_the_request_deadline_while_a_backup_copies() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         grow_the_database_past_the_request_deadline(&dir);
 
         let core = boot(&dir);
@@ -1468,7 +1468,7 @@ mod tests {
 
     #[test]
     fn a_refused_command_leaves_the_core_writable() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
 
@@ -1500,7 +1500,7 @@ mod tests {
 
     #[test]
     fn the_initiative_lifecycle_serves_over_the_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
 
@@ -1566,7 +1566,7 @@ mod tests {
 
     #[test]
     fn the_project_registration_lifecycle_serves_over_the_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
@@ -1724,7 +1724,7 @@ mod tests {
 
     #[test]
     fn registering_a_project_starts_herdr_observation_without_a_restart() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = scratch_repository(&dir, "wave");
         let _fixture = ScriptedSession::bind(
@@ -1784,7 +1784,7 @@ mod tests {
 
     #[test]
     fn local_repositories_observes_the_git_entry() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let observation = LocalRepositories;
 
         let clone = dir.path().join("clone");
@@ -1820,7 +1820,7 @@ mod tests {
     /// lands.
     #[test]
     fn local_clone_target_probe_reports_only_what_exists() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let probe = LocalCloneTargetProbe;
 
         let occupied = dir.path().join("kanban.fleet-t34");
@@ -1851,7 +1851,7 @@ mod tests {
     /// with no migration repairing it into the vocabulary.
     #[test]
     fn project_history_is_queryable_on_the_projects_own_timeline() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
@@ -1967,7 +1967,7 @@ mod tests {
     /// read and does not append timeline rows.
     #[test]
     fn evidence_commands_keep_the_project_timeline_readable() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
@@ -2039,7 +2039,7 @@ mod tests {
     /// the numeric Project identity through the store.
     #[test]
     fn project_timeline_holds_every_project_scoped_row_under_one_scope() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let socket_root = dir.path().join("sessions");
         let repository = scratch_repository(&dir, "kanban");
         let _fixture = ScriptedSession::bind(
@@ -2179,7 +2179,7 @@ mod tests {
     /// a restart.
     #[test]
     fn the_plan_lifecycle_serves_over_the_socket() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = scratch_repository(&dir, "kanban");
         let core = boot(&dir);
         let mut client = Client::connect(core.socket_path());
@@ -2387,8 +2387,8 @@ mod tests {
         use std::path::PathBuf;
         use std::sync::Mutex;
 
+        use kanban_scratch::TempDir;
         use serde_json::json;
-        use tempfile::TempDir;
 
         use crate::test_client::{Client, boot};
 
@@ -2409,7 +2409,7 @@ mod tests {
         #[test]
         fn repository_anchor_is_canonicalised_before_validation() {
             let _guard = CWD_LOCK.lock().expect("the cwd lock is sound");
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             let absolute = scratch_repository(&dir, "kanban");
             let nested = dir.path().join("nested");
             std::fs::create_dir_all(&nested).expect("the nested directory is created");
@@ -2447,7 +2447,7 @@ mod tests {
         #[test]
         fn repository_anchor_persists_across_cwd_changes() {
             let _guard = CWD_LOCK.lock().expect("the cwd lock is sound");
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             let absolute = scratch_repository(&dir, "kanban");
             let nested = dir.path().join("nested");
             std::fs::create_dir_all(&nested).expect("the nested directory is created");
@@ -2489,7 +2489,7 @@ mod tests {
         #[test]
         fn missing_repository_anchor_is_refused() {
             let _guard = CWD_LOCK.lock().expect("the cwd lock is sound");
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             std::env::set_current_dir(dir.path()).expect("the cwd moves into the scratch tree");
 
             let core = boot(&dir);
@@ -2527,11 +2527,10 @@ mod tests {
             prepare_database, serve,
         };
         use crate::herdr::production_socket_root;
-        use tempfile::TempDir;
 
         #[test]
         fn project_load_preserves_the_structured_application_cause() {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             let database = corrupt_project_fixture(&dir);
 
             let failure = match assemble_core(
@@ -2561,7 +2560,7 @@ mod tests {
 
         #[test]
         fn project_load_surfaces_through_serve() {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             corrupt_project_fixture(&dir);
 
             let failure = match serve(dir.path()) {
@@ -2584,7 +2583,7 @@ mod tests {
 
         #[test]
         fn project_load_lists_the_storage_cause_before_socket_bind() {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             corrupt_project_fixture(&dir);
 
             let failure = match assemble_core(
@@ -2613,11 +2612,10 @@ mod tests {
 
         use super::{ObservationTuning, ServiceError, assemble_core, corrupt_project_fixture};
         use crate::herdr::production_socket_root;
-        use tempfile::TempDir;
 
         #[test]
         fn startup_corrupt_project_row_is_not_a_catalogue_registration_error() {
-            let dir = TempDir::new().expect("a scratch directory is available");
+            let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
             let database = corrupt_project_fixture(&dir);
 
             let failure = match assemble_core(

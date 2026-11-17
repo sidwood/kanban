@@ -142,7 +142,7 @@ fn assert_auth(address: SocketAddr, authorized: bool) {
 }
 
 fn process_start_and_stop(enabled: bool, detached: bool, explicit_data: bool) {
-    let dir = tempfile::TempDir::new_in("/tmp").unwrap();
+    let dir = kanban_scratch::tempdir_in(kanban_scratch::SHORT_ROOT).unwrap();
     let data = dir.path().join("selected data");
     let socket = data.join("core.sock");
     let held = TcpListener::bind("127.0.0.1:0").unwrap();

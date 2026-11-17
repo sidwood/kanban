@@ -198,9 +198,9 @@ mod tests {
     use kanban_app::{IdempotencyStore, InitiativeStore, RecordedOutcome, TimelineEnvelope};
     use kanban_domain::{InitiativeId, InitiativeName};
     use kanban_dto::{TimelineEntityKind, TimelineEntityRef, TimelineEventKind};
+    use kanban_scratch::TempDir;
     use rusqlite::{Connection, params};
     use serde_json::{Value, json};
-    use tempfile::TempDir;
 
     use super::{RetentionPolicy, SqliteIdempotencyStore};
     use crate::db::Database;
@@ -383,7 +383,7 @@ mod tests {
 
     #[test]
     fn a_recorded_outcome_survives_reopening_the_database() {
-        let dir = tempfile::tempdir().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let path = dir.path().join("kanban.sqlite");
         {
             let mut database = Database::open(&path).expect("the first open succeeds");

@@ -2831,7 +2831,7 @@ mod tests {
         let listing_before = directory_listing(source_dir);
         eprintln!("FIXTURE_SOURCE={}", source.display());
 
-        let copy_dir = tempfile::tempdir().expect("a writable copy directory");
+        let copy_dir = kanban_scratch::tempdir().expect("a writable copy directory");
         let copy_path = copy_dir.path().join("kanban.sqlite");
         std::fs::write(&copy_path, &source_bytes).expect("the copy is written");
 

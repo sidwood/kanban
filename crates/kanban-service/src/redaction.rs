@@ -328,8 +328,6 @@ mod tests {
 
     use serde_json::json;
 
-    use tempfile::TempDir;
-
     use super::{REDACTED, RedactionSourceError, Redactor, is_secret_key};
 
     const PLANTED_TOKEN: &str = "kct_t61_planted_install_token";
@@ -517,7 +515,7 @@ mod tests {
 
     #[test]
     fn from_config_collects_nested_secret_values_only() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         std::fs::write(
             dir.path().join("config.json"),
             format!(
@@ -553,7 +551,7 @@ mod tests {
     /// learned.
     #[test]
     fn from_config_reports_a_configuration_that_cannot_feed_redaction() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let config_path = dir.path().join("config.json");
 
         std::fs::write(&config_path, "{ not json").expect("the malformed configuration is written");

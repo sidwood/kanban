@@ -380,7 +380,7 @@ mod evidence_storage {
     use crate::test_support::scratch_database;
     use crate::timeline::{TimelineFilter, TimelineRow};
 
-    fn store() -> (tempfile::TempDir, Database, SqliteEvidenceStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteEvidenceStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)
@@ -745,7 +745,7 @@ mod evidence_storage {
         );
     }
 
-    fn attached_store() -> (tempfile::TempDir, Database, SqliteEvidenceStore) {
+    fn attached_store() -> (kanban_scratch::TempDir, Database, SqliteEvidenceStore) {
         let (dir, database, store) = store();
         let encoded = STANDARD.encode(b"immutable");
         store

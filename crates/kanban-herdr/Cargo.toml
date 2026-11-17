@@ -22,4 +22,4 @@ test-support = []
 # Self dependency so this crate's own integration tests build the
 # fixture; the feature never reaches a production build.
 kanban-herdr = { path = ".", features = ["test-support"] }
-tempfile = "3.27.0"
+kanban-scratch = { workspace = true }

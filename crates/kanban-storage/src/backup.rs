@@ -1972,7 +1972,7 @@ mod backup_restore {
     use crate::paths::{attachments_dir, config_file_name, database_file_name};
     use crate::test_support::scratch_database;
 
-    fn managed_fixture() -> (tempfile::TempDir, Database, BackupStore) {
+    fn managed_fixture() -> (kanban_scratch::TempDir, Database, BackupStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)
@@ -2123,7 +2123,7 @@ mod backup_restore {
         }
     }
 
-    fn distinct_restore_fixture() -> (tempfile::TempDir, BackupStore, PathBuf) {
+    fn distinct_restore_fixture() -> (kanban_scratch::TempDir, BackupStore, PathBuf) {
         let (dir, database, store) = managed_fixture();
         seed_state(dir.path(), &database);
         let bundle = store
@@ -2343,7 +2343,7 @@ mod backup_restore {
             .validate(&bundle, None)
             .expect("the overlapped bundle still validates");
 
-        let fresh = tempfile::tempdir().expect("a fresh directory is available");
+        let fresh = kanban_scratch::tempdir().expect("a fresh directory is available");
         BackupStore::new(fresh.path().to_path_buf())
             .restore(&bundle, None)
             .expect("the overlapped bundle restores");
@@ -2658,7 +2658,7 @@ mod backup_restore {
             return;
         }
 
-        let status_dir = tempfile::tempdir().expect("child status directory");
+        let status_dir = kanban_scratch::tempdir().expect("child status directory");
         let status = reap_owned_child(
             spawn_lib_child(CONTENTION_TEST, CONTENTION_CHILD, status_dir.path()),
             status_dir.path(),
@@ -2821,7 +2821,7 @@ mod backup_restore {
             return;
         }
 
-        let status_dir = tempfile::tempdir().expect("child status directory");
+        let status_dir = kanban_scratch::tempdir().expect("child status directory");
         let status = reap_owned_child(
             spawn_lib_child(STOP_TEST, STOP_CHILD, status_dir.path()),
             status_dir.path(),
@@ -2889,7 +2889,7 @@ mod backup_restore {
             )
             .expect("backup creates");
 
-        let fresh_dir = tempfile::tempdir().expect("fresh directory");
+        let fresh_dir = kanban_scratch::tempdir().expect("fresh directory");
         let fresh_root = fresh_dir.path().to_path_buf();
         let fresh_store = BackupStore::new(fresh_root.clone());
         fresh_store
@@ -2990,7 +2990,7 @@ mod backup_restore {
             .expect("preview succeeds");
         assert!(preview.manifest.encrypted);
 
-        let fresh_dir = tempfile::tempdir().expect("fresh directory");
+        let fresh_dir = kanban_scratch::tempdir().expect("fresh directory");
         let fresh_store = BackupStore::new(fresh_dir.path().to_path_buf());
         fresh_store
             .restore(&bundle, Some(passphrase))
@@ -3680,7 +3680,7 @@ mod backup_restore {
                 let roots = Arc::clone(&roots);
                 let barrier = Arc::clone(&barrier);
                 thread::spawn(move || {
-                    let isolation = tempfile::tempdir().expect("isolation directory");
+                    let isolation = kanban_scratch::tempdir().expect("isolation directory");
                     let validation_root = isolation.path().join(format!("branch-{index}"));
                     std::fs::create_dir_all(&validation_root).expect("validation root creates");
                     roots
@@ -3740,7 +3740,7 @@ mod migration_requires_backup {
     use crate::migrations::LATEST_SCHEMA_VERSION;
     use crate::test_support::scratch_database;
 
-    fn database_at_schema(version: i64) -> (tempfile::TempDir, Database, BackupStore) {
+    fn database_at_schema(version: i64) -> (kanban_scratch::TempDir, Database, BackupStore) {
         let (dir, database) = scratch_database();
         crate::migrations::apply_through(&database.connection(), version)
             .expect("schema fabricates");

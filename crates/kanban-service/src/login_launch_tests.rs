@@ -1,11 +1,10 @@
 use crate::login_launch::NativeLoginLaunch;
 use kanban_app::service_lifecycle::LoginLaunchPort;
-use tempfile::TempDir;
 
 #[test]
 #[cfg(target_os = "macos")]
 fn login_launch_removal_recovers_an_owned_plist_after_external_unload() {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let label = format!("dev.kanban.test.recovery.{}", std::process::id());
     let adapter = NativeLoginLaunch::isolated(
         "/usr/bin/true".into(),
@@ -34,7 +33,7 @@ fn login_launch_removal_recovers_an_owned_plist_after_external_unload() {
 #[cfg(target_os = "macos")]
 fn login_launch_bootstrap_and_readback_failures_never_claim_enabled() {
     use std::os::unix::fs::PermissionsExt;
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let command = dir.path().join("launchctl-fixture");
     std::fs::write(
         &command,
@@ -60,7 +59,7 @@ fn login_launch_bootstrap_and_readback_failures_never_claim_enabled() {
 #[test]
 #[cfg(not(target_os = "macos"))]
 fn login_launch_is_unavailable_off_macos() {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let adapter = NativeLoginLaunch::isolated(
         "/usr/bin/true".into(),
         dir.path().join("data"),
@@ -90,7 +89,7 @@ fn login_launch_commands_record_requests_replay_and_report_native_failure() {
             Err(kanban_dto::ApiError::internal("fixture native failure"))
         }
     }
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let (_, mut core, observer, _, _) = crate::assemble_core(
         dir.path(),
         crate::prepare_database(dir.path()).unwrap(),
@@ -147,7 +146,7 @@ fn login_launch_commands_record_requests_replay_and_report_native_failure() {
 #[test]
 #[cfg(target_os = "macos")]
 fn login_launch_native_registration_is_opt_in_read_back_and_reversible() {
-    let dir = TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let label = format!(
         "dev.kanban.test.{}",
         dir.path()

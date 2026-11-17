@@ -104,7 +104,7 @@ fn main() {
         run_with_runtime(&options.data_dir, runtime).unwrap();
         return;
     }
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let data = dir.path().join("selected data");
     let socket = data.join("core.sock");
     let exe = std::env::current_exe().unwrap();

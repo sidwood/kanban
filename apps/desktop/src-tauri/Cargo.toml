@@ -41,4 +41,4 @@ tauri-plugin-single-instance = "~2.4.5"
 [dev-dependencies]
 kanban-app = { path = "../../../crates/kanban-app", features = ["test-support"] }
 tauri = { version = "2", features = ["test"] }
-tempfile = "3.27.0"
+kanban-scratch = { path = "../../../crates/kanban-scratch" }

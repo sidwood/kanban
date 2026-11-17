@@ -3,7 +3,6 @@ mod support;
 use kanban_domain::HerdrSession;
 use kanban_herdr::fixture::{ScriptedSession, SessionScript};
 use kanban_herdr::{SessionClient, SessionMapping};
-use tempfile::TempDir;
 
 fn named_mapping(session: &str, product_workspace: &str) -> SessionMapping {
     SessionMapping::new(
@@ -15,7 +14,7 @@ fn named_mapping(session: &str, product_workspace: &str) -> SessionMapping {
 
 #[test]
 fn snapshot_connect_verifies_the_workspace_mapping() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -34,7 +33,7 @@ fn snapshot_connect_verifies_the_workspace_mapping() {
 
 #[test]
 fn snapshot_refuses_a_product_workspace_mismatch() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -52,7 +51,7 @@ fn snapshot_refuses_a_product_workspace_mismatch() {
 
 #[test]
 fn snapshot_refuses_a_herdr_workspace_mismatch() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind_with_workspace(
         dir.path(),
         "kanban-main",
@@ -71,7 +70,7 @@ fn snapshot_refuses_a_herdr_workspace_mismatch() {
 
 #[test]
 fn open_leaves_the_snapshot_handshake_to_the_caller() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",
@@ -93,7 +92,7 @@ fn open_leaves_the_snapshot_handshake_to_the_caller() {
 
 #[test]
 fn snapshots_report_the_scripted_capture_time() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let _fixture = ScriptedSession::bind(
         dir.path(),
         "kanban-main",

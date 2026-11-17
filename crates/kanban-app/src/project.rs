@@ -497,11 +497,11 @@ pub(crate) mod testing {
     /// directory stays alive for the process so canonicalisation can
     /// resolve the anchor on disk.
     pub(crate) fn shared_test_repository() -> &'static str {
-        static FIXTURE: std::sync::OnceLock<(tempfile::TempDir, String)> =
+        static FIXTURE: std::sync::OnceLock<(kanban_scratch::TempDir, String)> =
             std::sync::OnceLock::new();
         &FIXTURE
             .get_or_init(|| {
-                let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+                let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
                 let repository = dir.path().join("kanban");
                 std::fs::create_dir_all(repository.join(".git"))
                     .expect("the scratch repository is created");
@@ -1361,13 +1361,12 @@ mod project_registration {
 
 #[cfg(test)]
 mod repository_anchor {
-    use tempfile::TempDir;
 
     use super::canonicalise_repository_anchor_at;
 
     #[test]
     fn canonicalise_resolves_a_relative_path_against_the_cwd() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = dir.path().join("kanban");
         std::fs::create_dir_all(&repository).expect("the repository directory is created");
 
@@ -1386,7 +1385,7 @@ mod repository_anchor {
 
     #[test]
     fn canonicalise_preserves_an_absolute_path() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = dir.path().join("kanban");
         std::fs::create_dir_all(&repository).expect("the repository directory is created");
         let absolute = repository
@@ -1404,7 +1403,7 @@ mod repository_anchor {
 
     #[test]
     fn canonicalise_rejects_a_missing_target() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
 
         let error = canonicalise_repository_anchor_at("./missing", dir.path())
             .expect_err("a missing target is refused");
@@ -1417,7 +1416,7 @@ mod repository_anchor {
 
     #[test]
     fn canonicalise_rejects_a_blank_anchor() {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
 
         let error = canonicalise_repository_anchor_at("  ", dir.path())
             .expect_err("a blank anchor is refused");
@@ -1438,7 +1437,7 @@ mod repository_anchor_deleted_cwd {
     use std::process::Command;
 
     use kanban_dto::ErrorCode;
-    use tempfile::TempDir;
+    use kanban_scratch::TempDir;
 
     use super::canonicalise_repository_anchor;
 
@@ -1450,7 +1449,7 @@ mod repository_anchor_deleted_cwd {
     const ANCHOR: &str = "KAN_T83_ANCHOR";
 
     fn scratch_repository() -> (TempDir, String) {
-        let dir = TempDir::new().expect("a scratch directory is available");
+        let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
         let repository = dir.path().join("kanban");
         std::fs::create_dir_all(&repository).expect("the repository directory is created");
         let absolute = repository
@@ -1467,9 +1466,7 @@ mod repository_anchor_deleted_cwd {
     /// per-user cache tree stalls the kernel's path search for about a
     /// minute per lookup on macOS.
     fn deletable_cwd() -> TempDir {
-        tempfile::Builder::new()
-            .prefix("kan-t83-deleted-cwd-")
-            .tempdir_in("/tmp")
+        kanban_scratch::tempdir_in(kanban_scratch::SHORT_ROOT)
             .expect("a deletable cwd under /tmp is available")
     }
 

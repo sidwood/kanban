@@ -44,7 +44,7 @@ fn database_descriptors(data: &Path) -> usize {
 }
 
 fn main() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let baseline = thread_count();
     for cycle in 0..6 {
         let data = dir.path().join(format!("cycle-{cycle}"));

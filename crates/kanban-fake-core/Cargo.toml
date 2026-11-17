@@ -15,4 +15,4 @@ path = "src/main.rs"
 kanban-service = { workspace = true }
 
 [dev-dependencies]
-tempfile = "3.27.0"
+kanban-scratch = { workspace = true }

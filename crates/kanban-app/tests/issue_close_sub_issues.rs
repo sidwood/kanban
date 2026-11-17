@@ -79,7 +79,7 @@ fn register_stack(core: &mut Core, database: &Database, attachments: &std::path:
 }
 
 struct Harness {
-    _dir: tempfile::TempDir,
+    _dir: kanban_scratch::TempDir,
     core: Arc<Core>,
     session: OperatorSession,
     database_path: std::path::PathBuf,
@@ -698,7 +698,7 @@ fn seed_edge_project(database: &Database) {
 }
 
 fn recording_stack() -> (Harness, Arc<RecordingEvents>) {
-    let dir = tempfile::TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let database_path = dir.path().join("kanban.sqlite");
     let mut database = Database::open(&database_path).expect("a scratch database opens");
     database

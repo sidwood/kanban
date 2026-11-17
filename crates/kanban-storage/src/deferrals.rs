@@ -241,7 +241,7 @@ mod tests {
     use crate::migrations::AllowAllMigrations;
     use crate::test_support::scratch_database;
 
-    fn store() -> (tempfile::TempDir, Database, SqliteDeferralStore) {
+    fn store() -> (kanban_scratch::TempDir, Database, SqliteDeferralStore) {
         let (dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)

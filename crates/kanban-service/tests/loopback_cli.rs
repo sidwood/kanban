@@ -1,7 +1,7 @@
 #[test]
 fn loopback_default_off_production_argv_reuses_desktop_selected_data() {
     for explicit in [false, true] {
-        let dir = tempfile::TempDir::new().unwrap();
+        let dir = kanban_scratch::tempdir().unwrap();
         let data = dir.path().join("selected data");
         let core = kanban_service::serve_with_runtime(
             &data,
@@ -34,7 +34,7 @@ fn loopback_default_off_production_argv_reuses_desktop_selected_data() {
 
 #[test]
 fn loopback_auth_production_argv_accepts_opt_in_with_selected_data() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let core = kanban_service::serve_with_runtime(
         dir.path(),
         kanban_service::ServiceRuntime {
@@ -63,7 +63,7 @@ fn loopback_auth_production_argv_accepts_opt_in_with_selected_data() {
 
 #[test]
 fn loopback_auth_cli_refuses_invalid_enablement_before_managed_start() {
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     for args in [
         vec!["--loopback-http"],
         vec!["--loopback-http", "0.0.0.0:9876"],
@@ -105,7 +105,7 @@ fn loopback_auth_cli_refuses_invalid_enablement_before_managed_start() {
 #[test]
 fn loopback_auth_production_argv_rejects_non_utf8_bind_without_echoing_input() {
     use std::os::unix::ffi::OsStringExt;
-    let dir = tempfile::TempDir::new().unwrap();
+    let dir = kanban_scratch::tempdir().unwrap();
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_kanban-service"))
         .arg("--loopback-http")
         .arg(std::ffi::OsString::from_vec(b"planted-secret\xff".to_vec()))

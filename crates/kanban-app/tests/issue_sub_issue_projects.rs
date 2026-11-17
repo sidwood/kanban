@@ -95,7 +95,7 @@ fn register_edge_project(database: &Database) {
 }
 
 struct TwoProjects {
-    _dir: tempfile::TempDir,
+    _dir: kanban_scratch::TempDir,
     session: OperatorSession,
 }
 

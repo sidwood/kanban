@@ -5,8 +5,8 @@
 //! and the run table unchanged; eligible work admits, and both facts
 //! survive a service restart.
 
+use kanban_scratch::TempDir;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 use crate::test_client::{Client, boot};
 
@@ -221,7 +221,7 @@ fn ticket_state(client: &mut Client, ticket: u64) -> (String, u64) {
 
 #[test]
 fn admission_refuses_unsafe_claims_over_the_socket_and_admits_legal_work_across_restart() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     register_project(&mut client, &dir, "WAVE", "Wave pool");
@@ -320,7 +320,7 @@ fn admission_refuses_unsafe_claims_over_the_socket_and_admits_legal_work_across_
 
 #[test]
 fn admission_scopes_to_the_owning_project_and_admits_a_qualified_bug_over_the_socket() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let core = boot(&dir);
     let mut client = Client::connect(core.socket_path());
     register_project(&mut client, &dir, "WAVE", "Wave pool");

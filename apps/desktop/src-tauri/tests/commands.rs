@@ -48,9 +48,9 @@ use kanban_dto::{
     ViewListQuery, ViewRemoveRequest, ViewRenameRequest, ViewUpdateRequest, WorkspaceListQuery,
     WorkspaceObserveRequest, WorkspaceRegisterRequest, WorkspaceRetireRequest,
 };
+use kanban_scratch::TempDir;
 use kanban_transport::SocketServer;
 use serde_json::{Value, json};
-use tempfile::TempDir;
 
 /// Payloads the recording core saw, keyed by operation name.
 #[derive(Default)]
@@ -767,7 +767,7 @@ fn served(dir: &TempDir, recorder: Arc<Recorder>) -> (kanban_transport::ServerHa
 
 #[test]
 fn commands_forward_catalogued_requests_unchanged() {
-    let dir = TempDir::new().expect("a scratch directory is available");
+    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     let recorder = Arc::new(Recorder::default());
     let (handle, shell) = served(&dir, recorder.clone());
 

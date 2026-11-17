@@ -1,24 +1,45 @@
 #!/usr/bin/env python3
-"""Fail when a comment line names a tracker or requirement id.
+"""Fail when a comment names a tracker or requirement id.
 
 The areas scanned are the Rust crates, the Tauri shell, the scripts,
 the justfile, and the CI workflows. A commit message is judged by the
 commit-msg hook; this judge covers the tree the commit would add.
-Product-data identifiers — a ticket key a test creates, a story id a
-fixture carries, a stored value a migration splits — are enumerated in
-scripts/tracker_citation_allowlist, each with its reason.
+Leading, trailing, and block comments are all judged, with string
+literals masked so an id a program prints or parses is not read as a
+citation. Product-data identifiers — a ticket key a test creates, a
+story id a fixture carries, a stored value a migration splits — are
+enumerated in scripts/tracker_citation_allowlist, each with its reason.
 """
 import re
 import sys
 from pathlib import Path
 
-ID = re.compile(
-    r'kan-[tsp][0-9]+(?:-us[0-9]+|-ac[0-9]+)?|dr-[a-z]+-[0-9]+', re.I
+# A full identifier carries its family prefix; a bare one is a ticket
+# or criterion row cited alone, as a parenthesised "(T38)" or "(AC3)".
+# The lookbehind keeps rendered keys and full ids out of the bare net.
+FULL_ID = re.compile(
+    r'kan-[tsp][0-9]+(?:-us[0-9]+|-ac[0-9]+)?'
+    r'|kan_[tsp][0-9]+(?:_(?:us|ac)[0-9]+)?'
+    r'|dr-[a-z]+-[0-9]+', re.I
 )
+BARE_ID = re.compile(r'(?<![\w-])(?:t[0-9]+|ac[0-9]+)\b', re.I)
 
 HASH_COMMENT = {'.sh', '.py', '.yml', '.yaml', '.toml', '.workflow'}
 SLASH_COMMENT = {'.rs', '.mjs', '.js', '.ts'}
 DASH_COMMENT = {'.sql'}
+BLOCK_COMMENT = SLASH_COMMENT | DASH_COMMENT
+
+# One mask per language family, matching the literals a line can hold.
+# Masking replaces each literal with blanks so a marker or an id inside
+# quotes never looks like a comment. Rust keeps its single-quoted arm
+# to one character so a lifetime apostrophe swallows nothing.
+RUST_STRINGS = re.compile(
+    r'r#*"(?:[^"]|"(?!#*"))*"#*|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)\''
+)
+SCRIPT_STRINGS = re.compile(
+    r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|`(?:[^`\\]|\\.)*`'
+)
+SQL_STRINGS = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"\\]|\\.)*\"")
 
 AREAS = ('crates', 'apps/desktop/src-tauri', 'scripts', '.github')
 SKIP_DIRS = {'node_modules', 'temp', 'target', 'dist', '__pycache__'}
@@ -33,6 +54,55 @@ def comment_marker(suffix: str, name: str) -> str | None:
     if suffix in DASH_COMMENT:
         return '--'
     return None
+
+
+def string_mask(suffix: str) -> re.Pattern[str] | None:
+    if suffix == '.rs':
+        return RUST_STRINGS
+    if suffix in SLASH_COMMENT:
+        return SCRIPT_STRINGS
+    if suffix in DASH_COMMENT:
+        return SQL_STRINGS
+    if suffix in HASH_COMMENT:
+        return SCRIPT_STRINGS
+    return None
+
+
+def comment_segments(
+    line: str, marker: str, in_block: bool, mask: re.Pattern[str] | None
+) -> tuple[list[str], bool]:
+    """Split one line into its comment text, honouring block state.
+
+    String literals are masked first, so a marker or an opener inside
+    quotes is ignored. A line comment runs to the end of the line; a
+    block comment runs to its closer, on this line or a later one.
+    """
+    visible = line if mask is None else mask.sub(
+        lambda match: ' ' * len(match.group(0)), line
+    )
+    segments: list[str] = []
+    index = 0
+    while index < len(visible):
+        if in_block:
+            closer = visible.find('*/', index)
+            if closer == -1:
+                segments.append(visible[index:])
+                return segments, True
+            segments.append(visible[index:closer])
+            index = closer + 2
+            in_block = False
+            continue
+        opener = visible.find('/*', index) if marker != '#' else -1
+        inline = visible.find(marker, index)
+        if inline != -1 and (opener == -1 or inline <= opener):
+            segments.append(visible[inline + len(marker):])
+            return segments, in_block
+        if opener != -1:
+            in_block = True
+            index = opener + 2
+            continue
+        return segments, in_block
+    return segments, in_block
 
 
 def allowed(path: Path, text: str, allowlist: dict[str, set[str]]) -> bool:
@@ -55,6 +125,23 @@ def load_allowlist(path: Path) -> dict[str, set[re.Pattern[str]]]:
         pattern = re.compile(re.escape(identifier), re.I)
         entries.setdefault(target, set()).add(pattern)
     return entries
+
+
+def identifiers(segment: str) -> list[str]:
+    """Return the ids a comment segment cites, most specific first.
+
+    A bare match inside a full one is the same citation, so it is
+    dropped rather than reported twice.
+    """
+    full = [(match.start(), match.end(), match.group(0))
+            for match in FULL_ID.finditer(segment)]
+    found = list(full)
+    for match in BARE_ID.finditer(segment):
+        inside = any(start <= match.start() and match.end() <= end
+                     for start, end, _ in full)
+        if not inside:
+            found.append((match.start(), match.end(), match.group(0)))
+    return [text for _, _, text in sorted(found)]
 
 
 def scan(root: Path, allowlist_path: Path) -> list[str]:
@@ -85,18 +172,21 @@ def scan(root: Path, allowlist_path: Path) -> list[str]:
             continue
         if relative.as_posix() == f'scripts/{ALLOWLIST_NAME}':
             continue
+        mask = string_mask(path.suffix)
+        in_block = False
         text = path.read_text(errors='replace')
         for number, line in enumerate(text.splitlines(), 1):
-            stripped = line.lstrip()
-            if not stripped.startswith(marker):
-                continue
-            for match in ID.finditer(line):
-                if allowed(relative, match.group(0), allowlist):
-                    continue
-                findings.append(
-                    f'{relative}:{number}: {match.group(0)} names a '
-                    'tracker or requirement id in a comment'
-                )
+            segments, in_block = comment_segments(
+                line, marker, in_block, mask
+            )
+            for segment in segments:
+                for identifier in identifiers(segment):
+                    if allowed(relative, identifier, allowlist):
+                        continue
+                    findings.append(
+                        f'{relative}:{number}: {identifier} names a '
+                        'tracker or requirement id in a comment'
+                    )
     return findings
 
 

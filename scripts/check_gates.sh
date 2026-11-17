@@ -181,6 +181,9 @@ prove_contract_verification_rejects_untracked() {
 
 # The citation check must bite on a fresh citation and hold on the
 # tree as it stands, so a planted comment proves both directions.
+# Each form below is planted, refused, and withdrawn in turn, so a
+# comment shape the judge cannot see fails this proof rather than
+# the tree.
 prove_citation_check_bites() {
   local tree="$work/citation-tree"
   mkdir -p "$tree/crates/kanban-domain/src"
@@ -188,6 +191,25 @@ prove_citation_check_bites() {
     >"$tree/crates/kanban-domain/src/citation_probe.rs"
   expect_failure "names a tracker or requirement id" \
     "the citation check with a planted citation" \
+    python3 "$root/scripts/check_tracker_citations.py" "$tree"
+  rm "$tree/crates/kanban-domain/src/citation_probe.rs"
+
+  # A trailing comment after code must be judged like a leading one.
+  printf 'fn probe() {} // drains in order (KAN-T31)\n' \
+    >"$tree/crates/kanban-domain/src/citation_probe.rs"
+  expect_failure "names a tracker or requirement id" \
+    "the citation check with a planted trailing citation" \
+    python3 "$root/scripts/check_tracker_citations.py" "$tree"
+  rm "$tree/crates/kanban-domain/src/citation_probe.rs"
+  python3 "$root/scripts/check_tracker_citations.py" "$tree" \
+    >"$work/citations-trailing.log" 2>&1 \
+    || fail "the citation check refused a clean tree:"$'\n'"$(cat "$work/citations-trailing.log")"
+
+  # A block-comment line must be judged wherever its block sits.
+  printf '/* the queue drains\n * in order (DR-PS-13)\n */\n' \
+    >"$tree/crates/kanban-domain/src/citation_probe.rs"
+  expect_failure "names a tracker or requirement id" \
+    "the citation check with a planted block-comment citation" \
     python3 "$root/scripts/check_tracker_citations.py" "$tree"
   rm "$tree/crates/kanban-domain/src/citation_probe.rs"
   python3 "$root/scripts/check_tracker_citations.py" "$tree" \

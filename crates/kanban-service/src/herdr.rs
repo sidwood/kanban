@@ -1,13 +1,13 @@
 //! Herdr session observation: connect through each Project's
 //! effective session, snapshot on startup and reconnect, and append
-//! telemetry events (KAN-S8-US1, DR-HB-08, DR-HB-19). Push events
+//! telemetry events. Push events
 //! drive normal operation and land through the telemetry
-//! projection (KAN-S8-US2, DR-HB-07), while whole-session
+//! projection, while whole-session
 //! reconciliation compares full state on the Project's cadence and
-//! appends the differences push events may have missed (KAN-S8-US3,
-//! DR-HB-09, DR-HB-10). The same observed events feed the Project's
+//! appends the differences push events may have missed. The same
+//! observed events feed the Project's
 //! stall and missing-result deadlines, evaluated on a bounded
-//! cadence and emitted as attention signals (KAN-S8-US4).
+//! cadence and emitted as attention signals.
 
 use std::collections::{HashMap, VecDeque};
 use std::net::Shutdown;
@@ -70,7 +70,7 @@ struct SessionDiagnostics {
 }
 
 /// How failed attempts space out: the base delay doubles with each
-/// consecutive failure, capped at the maximum (KAN-T78-AC2).
+/// consecutive failure, capped at the maximum.
 #[derive(Debug, Clone, Copy)]
 pub struct BackoffPolicy {
     base: Duration,
@@ -94,8 +94,7 @@ impl BackoffPolicy {
 /// settled: only a subscription that holds for the settle window
 /// resets the backoff and appends its snapshot, so a session that
 /// flaps — subscribing and dropping at once — is another failed
-/// attempt, never a cycle of resets and reconnect snapshots
-/// (KAN-T78-AC2).
+/// attempt, never a cycle of resets and reconnect snapshots.
 #[derive(Debug, Clone, Copy)]
 pub struct ObservationTuning {
     /// The backoff failed attempts follow.
@@ -129,7 +128,7 @@ const SETTINGS_REFRESH_WINDOW: Duration = Duration::from_secs(1);
 
 /// How many attention signals one Project retains: a breach is
 /// re-reported on every evaluation while it holds, so retention —
-/// not deduplication, which belongs to the KAN-S11 consumer —
+/// not deduplication, which belongs to the attention inbox —
 /// bounds what an unconsumed producer keeps.
 const RETAINED_SIGNALS_PER_PROJECT: usize = 256;
 
@@ -346,7 +345,7 @@ impl HerdrObserver {
     /// spawning its thread: a test driving the whole loop through
     /// [`HerdrObserverHandle::run_parking`] stops it from its own park
     /// hook — exactly where production's parked thread would notice a
-    /// stop (KAN-T130-AC1).
+    /// stop.
     #[cfg(test)]
     fn test_driven_loop(&self, project: &Project) -> (HerdrObserverHandle, Arc<AtomicBool>) {
         let stop = Arc::new(AtomicBool::new(false));
@@ -362,7 +361,7 @@ impl HerdrObserver {
     /// Build one Project's handle without spawning its thread: tests
     /// drive the reconnect lifecycle cycle by cycle on their own
     /// thread, so every transition is asserted after the cycle that
-    /// caused it, with no sleeps (KAN-T94-AC2).
+    /// caused it, with no sleeps.
     #[cfg(test)]
     fn test_driven_handle(&self, project: &Project) -> HerdrObserverHandle {
         self.observation_handle(
@@ -379,7 +378,7 @@ impl HerdrObserver {
     }
 
     /// Consecutive failed attempts one Project's observation is
-    /// backing off, for diagnostics (KAN-T78-AC2).
+    /// backing off, for diagnostics.
     pub fn consecutive_failures(&self, project_id: u64) -> u32 {
         self.diagnostics
             .lock()
@@ -390,8 +389,8 @@ impl HerdrObserver {
     }
 
     /// The attention signals observation has emitted for one
-    /// Project, oldest first (KAN-T41-AC3): the producer boundary
-    /// the KAN-S11 attention inbox consumes. A breach holds on every
+    /// Project, oldest first: the producer boundary
+    /// the attention inbox consumes. A breach holds on every
     /// evaluation while it lasts, so one breach appears repeatedly;
     /// collapsing those re-reports into Attention items belongs to
     /// the consumer.
@@ -412,7 +411,7 @@ impl HerdrObserver {
     }
 
     /// Stop observing one Project, release its socket and database
-    /// references, and join its thread (KAN-T78-AC1).
+    /// references, and join its thread.
     pub fn stop_observing(&self, project_id: u64) {
         let Some(observation) = self.sessions.lock().unwrap().remove(&project_id) else {
             return;
@@ -442,7 +441,7 @@ impl HerdrObserver {
     }
 
     /// Stop every owned observer and join every thread: shutdown
-    /// leaves no session observed and no resource held (KAN-T78-AC1).
+    /// leaves no session observed and no resource held.
     pub fn shutdown(&self) {
         let observations: Vec<Observation> = self
             .sessions
@@ -531,7 +530,7 @@ impl HerdrObserverHandle {
     /// parks the thread for the bounded delay, while a driven test
     /// records each cycle's delay — and stops the loop from the hook —
     /// so the loop's own failure accounting and bounded delay are
-    /// proven cycle by cycle without a real sleep (KAN-T130-AC1).
+    /// proven cycle by cycle without a real sleep.
     fn run_parking(self, mut park: impl FnMut(Duration)) {
         let mut failures = 0u32;
         let mut live_once = false;
@@ -567,7 +566,7 @@ impl HerdrObserverHandle {
     }
 
     /// Publish the cycle's failure count, so the settled-live rule is
-    /// observable per Project (KAN-T78-AC2).
+    /// observable per Project.
     fn note_failures(&self, failures: u32) {
         if let Some(entry) = self.diagnostics.lock().unwrap().get_mut(&self.project_id) {
             entry.consecutive_failures = failures;
@@ -624,7 +623,7 @@ impl HerdrObserverHandle {
     /// instead of leaving it to wait out the request deadline. The
     /// stop is re-read after the registration, so a stop on either
     /// side of it is honoured — it is seen here, or it shuts down the
-    /// socket it has just taken (KAN-T78-AC1, KAN-T142-AC2).
+    /// socket it has just taken.
     ///
     /// The mapping is verified through a snapshot before `speak`
     /// runs, so a dead or lying session can neither stall this worker
@@ -663,7 +662,7 @@ impl HerdrObserverHandle {
     /// the delivery authorisation across it: the custody the store
     /// checked is the custody the Coordinator is prompted under, and
     /// this worker has no way to send a resume prompt outside that
-    /// window (KAN-T142-AC2).
+    /// window.
     fn deliver_resumes(&self, live: Option<&mut SessionClient>) {
         let store = kanban_storage::SqliteRunRecoveryStore::new(&self.database);
         let ids = match store.pending_resume_ids(kanban_domain::ProjectId::new(self.project_id)) {
@@ -716,10 +715,9 @@ impl HerdrObserverHandle {
     /// whether the subscription settled and then ended: a failed
     /// connection, subscription, or settle window reports through
     /// diagnostics alone, and the captured snapshot is appended only
-    /// once the subscription has held past the settle window
-    /// (KAN-T78-AC2, KAN-T78-AC3). Every push event read on the way
-    /// feeds `deadlines` and lands through the telemetry projection
-    /// (DR-HB-07).
+    /// once the subscription has held past the settle window.
+    /// Every push event read on the way
+    /// feeds `deadlines` and lands through the telemetry projection.
     fn observe_live(&self, live_once: &mut bool, deadlines: &mut DeadlineMonitor) -> bool {
         // Open carries no request traffic: the socket duplicate — the
         // only handle a stop can shut down — is registered before the
@@ -770,7 +768,7 @@ impl HerdrObserverHandle {
         // Only a subscription that holds for the settle window counts
         // as the live session: one that drops inside the window is
         // another failed attempt, so it neither resets the backoff nor
-        // lands its snapshot (KAN-T78-AC2).
+        // lands its snapshot.
         let mut windowed = Vec::new();
         if self.stopped() || !self.settles(&mut client, &mut windowed) {
             self.mark_connected(false, Some("disconnected".to_owned()));
@@ -780,7 +778,7 @@ impl HerdrObserverHandle {
         *live_once = true;
         // The settled snapshot is also reconciliation's first
         // baseline: the first whole-session comparison waits a full
-        // cadence beyond it (DR-HB-09).
+        // cadence beyond it.
         let now = SystemTime::now();
         let (plan, deadline_config) = self.session_tuning();
         deadlines.retune(deadline_config);
@@ -842,7 +840,7 @@ impl HerdrObserverHandle {
             }
             // The window closed without a frame: the cadence is
             // re-checked above, and the plan is retuned so settings
-            // changes apply without a reconnect (DR-HB-11).
+            // changes apply without a reconnect.
             Err(HerdrError::TimedOut) => {
                 let (plan, deadline_config) = self.session_tuning();
                 reconciler.replan(plan);
@@ -857,7 +855,7 @@ impl HerdrObserverHandle {
     }
 
     /// Capture full session state through the live subscription,
-    /// append the difference it reports, if any (DR-HB-09, DR-HB-10),
+    /// append the difference it reports, if any,
     /// and reconcile the deadlines with the authoritative capture the
     /// same way a settled reconnect does. Returns `None` when the
     /// capture failed and the subscription cycle must end so the
@@ -892,8 +890,8 @@ impl HerdrObserverHandle {
     /// The whole-session cadence and the deadlines the Project's
     /// Herdr settings call for, read together: their reconciliation
     /// interval tightened by the polling fallback while the Project
-    /// has one enabled (DR-HB-09, DR-HB-10), and their stall and
-    /// missing-result deadlines (KAN-S8-US4). A Project without
+    /// has one enabled, and their stall and
+    /// missing-result deadlines. A Project without
     /// settings yet observes on the defaults.
     fn session_tuning(&self) -> (ReconciliationPlan, DeadlineConfig) {
         let Ok(settings) =
@@ -913,8 +911,8 @@ impl HerdrObserverHandle {
     }
 
     /// Evaluate the Project's deadlines now and record every breach
-    /// as an emitted attention signal (KAN-T41-AC3): the producer
-    /// boundary the KAN-S11 attention inbox consumes. Deduplicating
+    /// as an emitted attention signal: the producer
+    /// boundary the attention inbox consumes. Deduplicating
     /// the per-evaluation re-reports into Attention items belongs to
     /// that consumer, so retention — not silence — bounds the
     /// record.
@@ -952,8 +950,8 @@ impl HerdrObserverHandle {
     /// collecting the events pushed inside it: a subscription still
     /// answering — pushing events or sitting quiet — when the window
     /// closes is settled, while one whose connection ends inside it is
-    /// not (KAN-T78-AC2). A failed window drops its events: that
-    /// session never settled, and reconciliation (KAN-T41) is the
+    /// not. A failed window drops its events: that
+    /// session never settled, and reconciliation is the
     /// recovery path for what a dropped subscription lost.
     fn settles(&self, client: &mut SessionClient, windowed: &mut Vec<Value>) -> bool {
         let deadline = Instant::now() + self.settle;
@@ -1002,11 +1000,11 @@ impl HerdrObserverHandle {
 
     /// Feed one observed push event to the Project's deadlines —
     /// every kind of role event is activity, so no unseen Herdr
-    /// event can fake a stall (KAN-S8-US4) — and append it through
-    /// the telemetry projection (DR-HB-07). The projection can only
+    /// event can fake a stall — and append it through
+    /// the telemetry projection. The projection can only
     /// mint timeline rows and attention signals; push events never
-    /// raise a signal, and the signals' consumer is the KAN-S11
-    /// attention inbox.
+    /// raise a signal, and the signals' consumer is the attention
+    /// inbox.
     fn append_push_event(&self, deadlines: &mut DeadlineMonitor, event: &Value) {
         deadlines.observe_event(SystemTime::now(), event);
         match kanban_app::submission::missing_submission_signal(
@@ -1306,7 +1304,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T40-AC1: push events inside the settle window append
+    /// Push events inside the settle window append
     /// after the snapshot they raced, carrying the payload whole.
     #[test]
     fn push_events_inside_the_settle_window_land_after_the_snapshot() {
@@ -1355,14 +1353,14 @@ mod tests {
                 "harness": "claude-code",
                 "model": "opus-5"
             }),
-            "the role tab metadata rides the row (DR-HB-03)"
+            "the role tab metadata rides the row"
         );
         assert_eq!(details[2]["event"], json!("role.output"));
 
         observer.shutdown();
     }
 
-    /// KAN-T40-AC1: events pushed once the subscription has settled
+    /// Events pushed once the subscription has settled
     /// keep landing through the steady read loop.
     #[test]
     fn push_events_after_the_settle_window_still_land() {
@@ -1394,7 +1392,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T100-AC4: a Project without a session is observed through
+    /// A Project without a session is observed through
     /// Herdr's default session socket, with no session selection.
     #[test]
     fn a_sessionless_project_is_observed_through_the_default_session_socket() {
@@ -1459,8 +1457,8 @@ mod tests {
         assert_eq!(backoff_delay(policy, 60), Duration::from_secs(60));
     }
 
-    /// KAN-T130-AC1 (negative test 2): cancelling one Project's
-    /// observation while its loop is parked in the steady read — the
+    /// Cancelling one Project's observation while its loop is parked
+    /// in the steady read — the
     /// settled snapshot row is the cause-based proof it got there —
     /// joins the thread before the stop returns, so no entry, row, or
     /// session request can follow the cancel: the join is the proof,
@@ -1517,7 +1515,7 @@ mod tests {
         );
     }
 
-    /// KAN-T130-AC1: shutdown stops the owned session and joins every
+    /// Shutdown stops the owned session and joins every
     /// observation thread before it returns — the startup row is
     /// waited on by its cause, and the post-shutdown absence of rows
     /// rests on the join, not on a timing sleep.
@@ -1559,7 +1557,7 @@ mod tests {
         );
     }
 
-    /// KAN-T130-AC1: the production loop's own accounting, driven
+    /// The production loop's own accounting, driven
     /// cycle by cycle on the test thread. Every failed cycle parks for
     /// the bounded delay its failure count calls for — one, two, four,
     /// then the policy maximum — with the count published per cycle,
@@ -1618,7 +1616,7 @@ mod tests {
         );
     }
 
-    /// KAN-T130-AC1: the loop's settled-live rule, driven at the same
+    /// The loop's settled-live rule, driven at the same
     /// level. Two flapping cycles climb the count to two; the third
     /// connection settles and then drops, and its park falls back to
     /// the base delay — the ended session is the first failure of a
@@ -1688,7 +1686,7 @@ mod tests {
         );
     }
 
-    /// KAN-T94-AC2: stopping one Project's observation is
+    /// Stopping one Project's observation is
     /// synchronous — it joins the thread — and leaves the diagnostics
     /// back at the unobserved defaults rather than a stale connected
     /// or error state. The registration happens on the caller's
@@ -1730,7 +1728,7 @@ mod tests {
         );
     }
 
-    /// KAN-T94-AC2: while a subscription holds, the diagnostics
+    /// While a subscription holds, the diagnostics
     /// report the connected state with its capture clock and no
     /// error. The wait is on the settled capture's own telemetry row —
     /// the cause of the connected transition — never on a fixed
@@ -1905,7 +1903,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T94-AC2: the diagnostics report the Project's binding
+    /// The diagnostics report the Project's binding
     /// before any cycle runs — its named session and both
     /// workspaces, with no connection claimed and no error invented —
     /// and a Project nothing observes falls back to the same quiet
@@ -1943,7 +1941,7 @@ mod tests {
         assert_eq!(unobserved.last_snapshot_at, None);
     }
 
-    /// KAN-T94-AC2: a connect that cannot reach the session socket
+    /// A connect that cannot reach the session socket
     /// reports the socket's absence. Driven on the test thread, the
     /// cycle returns the moment the refusal is decided: no sleep, no
     /// spawned observer.
@@ -1983,7 +1981,7 @@ mod tests {
         );
     }
 
-    /// KAN-T94-AC2: a refused subscription reports the session's own
+    /// A refused subscription reports the session's own
     /// refusal word, synchronously through one driven cycle.
     #[test]
     fn refused_subscriptions_report_the_remote_refusal() {
@@ -2024,7 +2022,7 @@ mod tests {
         );
     }
 
-    /// KAN-T94-AC2: a stream dropped inside the settle window reports
+    /// A stream dropped inside the settle window reports
     /// the drop itself — the exact wording the operator surface
     /// serves, not a stale connected claim.
     #[test]
@@ -2064,7 +2062,7 @@ mod tests {
         );
     }
 
-    /// KAN-T94-AC2: a session that never answers reports the bounded
+    /// A session that never answers reports the bounded
     /// I/O window, decided by the read deadline the cycle itself
     /// armed.
     #[test]
@@ -2106,8 +2104,8 @@ mod tests {
         );
     }
 
-    /// KAN-T130-AC2 (negative test 1): a session whose snapshot
-    /// reports another workspace identity than the Project's binding
+    /// A session whose snapshot reports another workspace identity
+    /// than the Project's binding
     /// fails its cycle with error diagnostics — the mismatch named,
     /// and no connection or capture claimed — driven through one
     /// synchronous cycle. Connected alone would hide the refusal.
@@ -2158,7 +2156,7 @@ mod tests {
         );
     }
 
-    /// KAN-T94-AC2: a subscription that settles records its capture —
+    /// A subscription that settles records its capture —
     /// the snapshot clock the diagnostics serve — and the stream's
     /// later drop is reported as a disconnection.
     #[test]
@@ -2205,8 +2203,8 @@ mod tests {
         );
     }
 
-    /// KAN-T94-AC1, KAN-T94-AC2, KAN-T130-AC2: after the drop the
-    /// next cycle redials, lands its reconnect snapshot, and the new
+    /// After the drop the next cycle redials, lands its reconnect
+    /// snapshot, and the new
     /// capture replaces the clock — the reconnect arc proven end to
     /// end, one synchronous cycle at a time, with both diagnostics
     /// asserted: no connection claimed, and the drop reported.
@@ -2585,7 +2583,7 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T42 review: Coordinator wakes enqueue from the command
+    /// Review: Coordinator wakes enqueue from the command
     /// gate without socket I/O and deliver through the observation
     /// worker, in commit order, over the settled session connection.
     #[test]
@@ -2676,7 +2674,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T42 review: the wake inbox is bounded — a full inbox
+    /// Review: the wake inbox is bounded — a full inbox
     /// refuses new wakes without ever blocking the caller — and a
     /// Project nothing observes drops its wake the same way, because
     /// the Dispatch Request behind it is durable either way.
@@ -2793,7 +2791,7 @@ mod tests {
             .expect("the Ticket identity fits")
     }
 
-    /// KAN-T42 review: through the serving core, a landed Dispatch
+    /// Review: through the serving core, a landed Dispatch
     /// Request still wakes the Coordinator over the session socket —
     /// delivered by the observation worker, off the command gate.
     #[test]
@@ -2869,7 +2867,7 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T42 review: a Coordinator wake the session never answers
+    /// Review: a Coordinator wake the session never answers
     /// cannot stall the global command gate — the dispatch that
     /// queued it, and every unrelated command after it, return while
     /// the observation worker alone carries the blocked wake.
@@ -2954,7 +2952,7 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T41-AC1: the observer compares full session state on the
+    /// The observer compares full session state on the
     /// Project's reconciliation interval and appends the difference it
     /// finds as telemetry.
     #[test]
@@ -3013,7 +3011,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC1: a comparison that finds nothing appends nothing.
+    /// A comparison that finds nothing appends nothing.
     #[test]
     fn reconciliation_appends_nothing_while_state_is_unchanged() {
         let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
@@ -3047,7 +3045,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC2: with the settings a Project starts with, the
+    /// With the settings a Project starts with, the
     /// whole-session polling fallback stays off: nothing polls the
     /// session before the five-minute reconciliation interval.
     #[test]
@@ -3077,7 +3075,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC2: a Project can opt into the fallback while its
+    /// A Project can opt into the fallback while its
     /// session is under observation, and the faster whole-session
     /// cadence starts without a reconnect.
     #[test]
@@ -3125,7 +3123,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC3: a role whose observed output goes quiet past the
+    /// A role whose observed output goes quiet past the
     /// Project's stall deadline raises an attention signal from the
     /// production observation path, under the deadlines the Project's
     /// settings call for.
@@ -3175,7 +3173,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC3: a role that settled without its result breaches
+    /// A role that settled without its result breaches
     /// the missing-result deadline, not the stall deadline.
     #[test]
     fn a_settled_role_missing_its_result_emits_the_missing_result_signal() {
@@ -3224,7 +3222,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC3: a role whose result was observed faces no
+    /// A role whose result was observed faces no
     /// deadline, so a quiet session with a finished role emits
     /// nothing.
     #[test]
@@ -3285,7 +3283,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC3: tightened deadline settings apply to the live
+    /// Tightened deadline settings apply to the live
     /// observation without a reconnect, like the reconciliation
     /// cadence does.
     #[test]
@@ -3336,8 +3334,8 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC3, reconnect recovery: the settled capture a
-    /// reconnect takes is authoritative, so a role that disappeared
+    /// Reconnect recovery: the settled capture a reconnect takes is
+    /// authoritative, so a role that disappeared
     /// inside the disconnected gap retires its deadline instead of
     /// phantom-breaching forever, while a role the capture still
     /// lists keeps its genuine breach.
@@ -3469,7 +3467,7 @@ mod tests {
         observer.shutdown();
     }
 
-    /// KAN-T41-AC3: the serving core — booted the way production
+    /// The serving core — booted the way production
     /// boots it, registered and retuned through the served commands —
     /// emits the attention signal a breached deadline raises.
     #[test]

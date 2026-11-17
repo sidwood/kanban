@@ -1,6 +1,6 @@
 //! Component health: the one `health.get` answer reporting service,
-//! database, scheduler, MCP, Herdr, and Workspace state (KAN-S13-US5,
-//! DR-RB-12). Every probe reads state the components already hold —
+//! database, scheduler, MCP, Herdr, and Workspace state. Every probe
+//! reads state the components already hold —
 //! no observation path exists only for health.
 
 use std::path::PathBuf;
@@ -213,7 +213,7 @@ mod tests {
             .to_owned()
     }
 
-    /// KAN-T62-AC1: one query reports every component's state, with
+    /// One query reports every component's state, with
     /// the last-change times the components already record.
     #[test]
     fn health_get_reports_every_component_state_in_one_query() {
@@ -354,7 +354,7 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T62-AC1: a fresh core answers with the same shape — absent
+    /// A fresh core answers with the same shape — absent
     /// times absent, empty censuses empty — never with invented state.
     #[test]
     fn health_get_reports_a_fresh_core_without_inventing_state() {
@@ -401,8 +401,8 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T62-AC1: Herdr state is live, not a boot snapshot — the
-    /// session's connection follows the socket it dials.
+    /// Herdr state is live, not a boot snapshot — the session's
+    /// connection follows the socket it dials.
     #[test]
     fn health_get_follows_a_herdr_session_disconnect() {
         let dir = kanban_scratch::tempdir().expect("a scratch directory is available");

@@ -115,7 +115,7 @@ fn dto_entity_kind(kind: &str) -> Result<TimelineEntityKind, TimelineError> {
 mod timeline_socket_sqlite {
     //! Initiative commands and timeline queries over the real socket
     //! against the real database, with no substitutes anywhere in the
-    //! path (KAN-S2-US1).
+    //! path.
 
     use kanban_scratch::TempDir;
     use serde_json::{Value, json};

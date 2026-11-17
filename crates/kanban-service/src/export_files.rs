@@ -2,7 +2,7 @@
 //! a same-directory temporary file and an atomic rename, and reads it
 //! back for drift. The adapter touches nothing but plain files — it
 //! holds no git capability, so an export can never commit, push, or
-//! stage anything (KAN-T35-AC3, DR-LW-13).
+//! stage anything.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};

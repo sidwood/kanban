@@ -7,7 +7,7 @@ use kanban_app::{WorkspaceGitObserver, WorkspaceGitSnapshot};
 use kanban_domain::WorkspaceCheckout;
 
 /// Observe Workspaces through the local `git` binary without mutating
-/// clones (KAN-S6-US1).
+/// clones.
 #[derive(Debug, Default)]
 pub struct LocalWorkspaceGitObserver;
 
@@ -44,7 +44,7 @@ impl WorkspaceGitObserver for LocalWorkspaceGitObserver {
         // A detached checkout makes `--abbrev-ref` print the literal
         // `HEAD`; the domain maps that artifact onto the closed
         // detached state so it never reaches storage or the UI as a
-        // branch name (KAN-T98).
+        // branch name.
         let checkout = git_output(workspace_path, &["rev-parse", "--abbrev-ref", "HEAD"])
             .map(|output| WorkspaceCheckout::from_abbrev_ref(&output));
         let head = git_output(workspace_path, &["rev-parse", "HEAD"]);
@@ -107,7 +107,7 @@ fn canonical_path(path: &str) -> Option<String> {
 /// Membership is proven only by a shared Git common directory (the
 /// Seed and its linked worktrees) or by the explicit, transitive
 /// `bc.source` chain of sanctioned branch clones. Matching origin
-/// URLs never establish membership (KAN-T97).
+/// URLs never establish membership.
 fn belongs_to_repository(workspace_path: &str, repository_path: &str) -> bool {
     match (
         repository_identity(workspace_path),
@@ -136,7 +136,7 @@ fn belongs_to_repository(workspace_path: &str, repository_path: &str) -> bool {
 /// Whether the working tree is clean, when the status read could
 /// complete. A status read that fails or cannot run is `None` — an
 /// observation failure the health contract reports as unobserved,
-/// never as a dirty or clean tree (KAN-T99).
+/// never as a dirty or clean tree.
 fn working_tree_clean(workspace_path: &str) -> Option<bool> {
     let output = Command::new("git")
         .args([
@@ -155,7 +155,7 @@ fn working_tree_clean(workspace_path: &str) -> Option<bool> {
 }
 
 /// Decide whether the Workspace holds commits the repository's HEAD
-/// lacks (DR-LW-06): unique unlanded work that would be lost with the
+/// lacks: unique unlanded work that would be lost with the
 /// clone. Work can sit on any local branch or a detached HEAD, not
 /// only the checked-out branch, so the count walks local branches and
 /// HEAD. Remote-tracking and tool-managed refs (refs/remotes,
@@ -247,7 +247,7 @@ mod tests {
     }
     /// Initialise the fixture repository on `main` under the hostile
     /// `init.defaultBranch` GitHub runners carry, so the suite never
-    /// depends on the host's default branch (KAN-T136-AC1).
+    /// depends on the host's default branch.
     fn git_init(dir: &Path) {
         git(dir, &["init", "-b", "main"]);
     }

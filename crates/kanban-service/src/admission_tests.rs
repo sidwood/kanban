@@ -1,5 +1,5 @@
-//! Execution admission through the serving core (KAN-T138-AC5,
-//! REC-SHIP-022): the real Unix socket transport, the production
+//! Execution admission through the serving core: the real Unix socket
+//! transport, the production
 //! handlers, and a disposable database. An ineligible Ticket is
 //! refused at claim and acknowledgement with the queue, the Ticket,
 //! and the run table unchanged; eligible work admits, and both facts

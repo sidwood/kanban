@@ -1,5 +1,5 @@
-//! Ordinary implementer assignment through the serving core
-//! (KAN-T140-AC5, KAN-S7-US3): the real Unix socket transport, the
+//! Ordinary implementer assignment through the serving core:
+//! the real Unix socket transport, the
 //! production handlers, and a disposable SQLite database. An
 //! assignment names one catalogue entry and lands on its own — no
 //! review configuration exists for the Ticket yet, and none is

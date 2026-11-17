@@ -1,5 +1,5 @@
 //! Structured, size-bounded rotating logs under managed application
-//! data (DR-RB-11).
+//! data.
 //!
 //! Every entry is one JSON line in `logs/core.log`. When the active
 //! file would pass its byte bound, rotation shifts it aside and keeps
@@ -684,8 +684,8 @@ mod tests {
         }
     }
 
-    /// KAN-T112-AC1/AC2/AC4: a configuration that cannot feed
-    /// redaction when the writer opens leaves it knowing no secrets
+    /// A configuration that cannot feed redaction when the writer
+    /// opens leaves it knowing no secrets
     /// at all, so every append withholds its record. Serving survives
     /// — the append still succeeds, and rotation still bounds the
     /// directory — but nothing a caller supplied reaches the file, in
@@ -725,8 +725,8 @@ mod tests {
         }
     }
 
-    /// KAN-T112-AC1/AC3: the core outlives its configuration. A
-    /// configuration that breaks after the writer has already opened,
+    /// The core outlives its configuration. A configuration that
+    /// breaks after the writer has already opened,
     /// written, and rotated must withhold from that moment on, while
     /// the entries written before the break keep the real, redacted
     /// content they were always allowed.
@@ -795,7 +795,7 @@ mod tests {
         }
     }
 
-    /// KAN-T61-AC1 wiring: the production `serve` path owns the logs
+    /// Wiring: the production `serve` path owns the logs
     /// directory and writes real entries — its own startup, and the
     /// backup outcomes the scheduler records.
     #[test]

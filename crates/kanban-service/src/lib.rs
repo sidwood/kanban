@@ -86,7 +86,7 @@ const MINIMUM_REPLAY_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 /// The service's git observation: a target is a Git repository when
 /// its path holds a `.git` entry, a directory for a normal clone or a
 /// file for a linked worktree. Registration refuses everything else,
-/// keeping non-Git Projects out (DR-PH-08).
+/// keeping non-Git Projects out.
 #[derive(Debug, Default)]
 pub struct LocalRepositories;
 
@@ -100,7 +100,7 @@ impl GitObservation for LocalRepositories {
 /// anything at all already exists at its path. An unregistered clone
 /// above all — the shape `git bc-add` treats as success while it
 /// syncs extras into it — must be refused before the skill runs, or
-/// Kanban records a creation it did not perform (KAN-T118).
+/// Kanban records a creation it did not perform.
 #[derive(Debug, Default)]
 pub struct LocalCloneTargetProbe;
 
@@ -816,7 +816,7 @@ pub(crate) fn serve_with_herdr_sessions(
 }
 
 /// Serve a test core whose guarded clone commands run through
-/// `fleet_tool`, over an isolated Herdr socket root (KAN-T120).
+/// `fleet_tool`, over an isolated Herdr socket root.
 #[cfg(test)]
 pub(crate) fn serve_with_fleet_clone_tool(
     data_dir: &Path,
@@ -966,7 +966,7 @@ mod tests {
             & 0o777
     }
 
-    /// KAN-T82-AC1: test boots inject an isolated Herdr socket root
+    /// Test boots inject an isolated Herdr socket root
     /// and never default to the Operator's live session directory.
     #[test]
     fn test_boot_never_selects_the_production_herdr_socket_root() {
@@ -985,7 +985,7 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T82-AC2: only the managed production serve path selects
+    /// Only the managed production serve path selects
     /// the installed Herdr session directory.
     #[test]
     fn production_serve_selects_the_production_herdr_socket_root() {
@@ -1137,7 +1137,7 @@ mod tests {
         rebooted.shutdown();
     }
 
-    /// KAN-T135-AC4: a pre-scheme row seeded in the durable store —
+    /// A pre-scheme row seeded in the durable store —
     /// aggregate and body, no operation — fails closed after a real
     /// core restart, on the real SQLite file, while the modern row
     /// recorded beside it still replays (AC3) and the ambiguous row
@@ -1814,7 +1814,7 @@ mod tests {
         );
     }
 
-    /// KAN-T118: occupancy is existence, whatever occupies the target —
+    /// Occupancy is existence, whatever occupies the target —
     /// a full clone, a plain directory, or a lone file — because any of
     /// them means the creation Kanban would record is not the one that
     /// lands.
@@ -1845,7 +1845,7 @@ mod tests {
         );
     }
 
-    /// KAN-T8-AC4: a Project's registration and archive are its own
+    /// A Project's registration and archive are its own
     /// durable history, queryable on the Project's timeline. Every row
     /// must decode through the typed timeline path as it was written,
     /// with no migration repairing it into the vocabulary.
@@ -1960,11 +1960,11 @@ mod tests {
         rebooted.shutdown();
     }
 
-    /// KAN-T10-AC3: every evidence command leaves the per-Project
-    /// timeline readable. KAN-T79: the evidence now resolves the
-    /// registered Project's numeric identity, so its rows join the
-    /// Project's own history. KAN-T91: evidence listing is a safe
-    /// read and does not append timeline rows.
+    /// Every evidence command leaves the per-Project timeline
+    /// readable. The evidence resolves the registered Project's numeric
+    /// identity, so its rows join the Project's own history, and
+    /// evidence listing is a safe read and does not append timeline
+    /// rows.
     #[test]
     fn evidence_commands_keep_the_project_timeline_readable() {
         let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
@@ -2032,11 +2032,11 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T79-AC2: comments, rulings, deferrals, evidence, Project
+    /// Comments, rulings, deferrals, evidence, Project
     /// transitions, and Herdr telemetry all derive one canonical
     /// timeline scope, so one query answers a Project's complete
-    /// history. KAN-T79-AC1: every command on the way there resolved
-    /// the numeric Project identity through the store.
+    /// history. Every command on the way there resolved the numeric
+    /// Project identity through the store.
     #[test]
     fn project_timeline_holds_every_project_scoped_row_under_one_scope() {
         let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
@@ -2173,8 +2173,8 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T13-AC2, KAN-T13-AC3: a Plan composes, freezes at
-    /// activation, replans with an auditable replacement version, and
+    /// A Plan composes, freezes at activation, replans with an
+    /// auditable replacement version, and
     /// every frozen version stays queryable over the socket and across
     /// a restart.
     #[test]

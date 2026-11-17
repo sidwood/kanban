@@ -1,4 +1,4 @@
-//! The fleet branch-clone skill, wrapped (KAN-S6-US4). The `git
+//! The fleet branch-clone skill, wrapped. The `git
 //! bc-add` family is the only sanctioned clone mechanism; this
 //! adapter invokes it and nothing else, because the guards — the
 //! conflict refusal, the ordering, the timeline rows — all live in
@@ -6,7 +6,7 @@
 //! precondition has held. Every invocation runs under a bounded
 //! deadline: an overdue skill is terminated together with its whole
 //! subprocess tree, so a stalled fetch can never hold the Core
-//! command gate until process death (KAN-T120).
+//! command gate until process death.
 //!
 //! A failed invocation's stderr is diagnostics, not payload: the
 //! skill's own output can carry ANSI colour, a runaway postadd dump,
@@ -33,8 +33,7 @@ use crate::redaction::Redactor;
 /// How long one fleet clone skill may run while the Core command gate
 /// is held: long enough for a hardlinked local clone plus the
 /// Operator's configured post-add command, and short enough that a
-/// stalled fetch can never pin every Core command until process death
-/// (KAN-T120).
+/// stalled fetch can never pin every Core command until process death.
 const SKILL_DEADLINE: Duration = Duration::from_secs(300);
 
 /// How often a running skill is checked for completion. The check is
@@ -72,7 +71,7 @@ const UNREDACTABLE_REPORT: &str =
 const REFUSAL_MARKER: &str = "Error: git-bc-";
 
 /// Run the fleet's `git bc-add` and `git bc-rm` skills locally, every
-/// invocation bounded by a deadline (KAN-T120).
+/// invocation bounded by a deadline.
 #[derive(Debug)]
 pub struct LocalFleetCloneTool {
     /// The managed data directory whose configuration feeds redaction,
@@ -201,8 +200,8 @@ impl FleetCloneTool for LocalFleetCloneTool {
 /// process group of its own. A skill that overruns is killed together
 /// with every subprocess it spawned, and its direct child reaped by
 /// the wait that follows; the overrun is reported as an ordinary
-/// refusal instead of a hang holding the Core command gate
-/// (KAN-T120-AC1). A skill that finishes failing is reported through
+/// refusal instead of a hang holding the Core command gate.
+/// A skill that finishes failing is reported through
 /// `report_failure`, so its stderr meets the one stripping, redaction,
 /// and bounding policy every other failure meets.
 fn run_to_deadline(
@@ -726,7 +725,7 @@ mod tests {
         }
     }
 
-    /// KAN-T120-AC1: an overdue skill is terminated and its owned
+    /// An overdue skill is terminated and its owned
     /// subprocess tree reaped — the direct child by the runner's own
     /// wait, the orphaned grandchild by the operating system — while
     /// the runner answers with a refusal instead of hanging.
@@ -811,7 +810,7 @@ mod tests {
         assert_eq!(tool.deadline, super::SKILL_DEADLINE);
     }
 
-    /// KAN-T120-AC2: the overdue attempt records a safe failure — the
+    /// The overdue attempt records a safe failure — the
     /// command is refused with the overrun named and a refusal row
     /// lands on the Project timeline — and the Core command gate the
     /// skill held is released, so a later unrelated Core command
@@ -880,7 +879,7 @@ mod tests {
         // The application layer's landed vocabulary counts an overrun
         // as a tool failure — the caller refused nothing — while the
         // row itself still lands with the overrun named, beside the
-        // invocation row that says the skill ran at all (KAN-T128).
+        // invocation row that says the skill ran at all.
         assert_eq!(row["detail"]["reason"], json!("fleet_tool_failed"));
         assert!(
             events

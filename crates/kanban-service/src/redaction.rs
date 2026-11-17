@@ -1,5 +1,5 @@
-//! Scrubbing configured secrets out of logs and diagnostic bundles
-//! (DR-SS-15: secrets never enter logs or diagnostic bundles).
+//! Scrubbing configured secrets out of logs and diagnostic bundles:
+//! secrets never enter logs or diagnostic bundles.
 //!
 //! The redactor learns secret values from the managed configuration:
 //! every field whose key marks it a secret contributes its value, and

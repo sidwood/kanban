@@ -1,5 +1,5 @@
-//! The activation scheduler the core service owns (KAN-S11
-//! implementation decisions; DR-SA-06): one thread that fires every
+//! The activation scheduler the core service owns: one thread that
+//! fires every
 //! due one-time activation through the application pass, running its
 //! first pass at startup so an activation whose moment passed while
 //! the core was down fires promptly after the restart. The scheduler
@@ -59,8 +59,7 @@ impl ActivationScheduler {
 }
 
 /// Run one pass, sleep, and repeat: the first pass runs before the
-/// first sleep, so an overdue activation fires promptly at startup
-/// (DR-SA-06).
+/// first sleep, so an overdue activation fires promptly at startup.
 fn scheduler_loop(
     pass: &ActivationPass,
     recurrence: &RecurrencePass,
@@ -351,7 +350,7 @@ mod scheduler_restart {
         assert_eq!(
             activated_rows(&mut second),
             1,
-            "the restart pass appended exactly one activation row (DR-SA-06)"
+            "the restart pass appended exactly one activation row"
         );
 
         rebooted.shutdown();

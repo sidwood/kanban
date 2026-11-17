@@ -1,12 +1,12 @@
-//! Planning truth through the serving core (KAN-T140-AC1): the real
+//! Planning truth through the serving core: the real
 //! Unix socket transport, the production handlers, and a disposable
 //! SQLite database. The coverage-gap diagnostics measure a member
 //! Spec's scope against the claims of its own attached Tickets, so a
 //! covered member carries no gap and a genuinely uncovered one keeps
-//! blocking (T16); and the human graph gate the planning surface
+//! blocking; and the human graph gate the planning surface
 //! drives records a proposal, refuses an uncovered one, approves a
 //! complete one, and leaves every member pinned across a service
-//! restart (T23).
+//! restart.
 
 use kanban_scratch::TempDir;
 use serde_json::{Value, json};

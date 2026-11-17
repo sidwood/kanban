@@ -1,6 +1,6 @@
 //! The exportable diagnostic bundle: logs, health, and configuration
 //! assembled under managed application data with redaction applied at
-//! assembly (KAN-S13-US4, DR-RB-11, DR-SS-15).
+//! assembly.
 //!
 //! Export copies the structured logs beside a snapshot of the current
 //! health answer and the managed configuration. Nothing carries a
@@ -374,7 +374,7 @@ mod tests {
         (dir, health)
     }
 
-    /// KAN-T61-AC2: the bundle carries the three artifact families.
+    /// The bundle carries the three artifact families.
     #[test]
     fn diagnostic_bundle_exports_logs_health_and_configuration() {
         let (dir, health) = planted_fixture();
@@ -465,7 +465,7 @@ mod tests {
         }
     }
 
-    /// The KAN-T57-style guarantee, planted across both paths: no
+    /// The secret-exclusion guarantee, planted across both paths: no
     /// file anywhere in the exported tree carries a secret.
     #[test]
     fn secret_exclusion_holds_across_every_diagnostic_bundle_artifact() {
@@ -629,8 +629,8 @@ mod tests {
         assert!(shipped.contains(REDACTED), "the scrub leaves its marker");
     }
 
-    /// KAN-T112-AC4/AC5: the required boundary coverage for values
-    /// JSON escapes out of sight. A quoted, a backslash, and a
+    /// The required boundary coverage for values JSON escapes out of
+    /// sight. A quoted, a backslash, and a
     /// non-ASCII secret go through the real writer and the real
     /// export, and appear in neither the live logs nor the bundle —
     /// proven against every serialized form, not the raw bytes alone.
@@ -665,8 +665,8 @@ mod tests {
         );
     }
 
-    /// KAN-T112-AC3/AC4: a configuration broken before the writer
-    /// opened. The entries it withheld ship in the bundle and no
+    /// A configuration broken before the writer opened. The entries
+    /// it withheld ship in the bundle and no
     /// planted value ships with them — proven with a repaired
     /// configuration that names no secret at all, so export-time
     /// redaction cannot rescue a value the log should never have
@@ -692,8 +692,8 @@ mod tests {
         );
     }
 
-    /// KAN-T112-AC3/AC4: a configuration broken after the writer had
-    /// already rotated. The bundle carries both halves of that life —
+    /// A configuration broken after the writer had already rotated.
+    /// The bundle carries both halves of that life —
     /// the earlier entries redacted, the later ones withheld — and no
     /// planted value in either.
     #[test]
@@ -779,7 +779,7 @@ mod tests {
         );
     }
 
-    /// KAN-T61-AC2 wiring: the real boundary is the served socket. The
+    /// Wiring: the real boundary is the served socket. The
     /// production core exports a redacted bundle from its real
     /// configuration, its real logs, and the same health answer
     /// `health.get` serves — reached through the typed query alone.
@@ -869,8 +869,8 @@ mod tests {
         core.shutdown();
     }
 
-    /// KAN-T112-AC1/AC2: the refusal is itself a fallback message, so
-    /// it must not carry the configuration content that caused it.
+    /// The refusal is itself a fallback message, so it must not carry
+    /// the configuration content that caused it.
     /// Only the malformed mode can echo anything — an unreadable file
     /// never gets as far as its bytes — so the planted secret sits
     /// inside the very text the parser choked on.

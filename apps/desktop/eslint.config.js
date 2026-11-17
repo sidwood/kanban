@@ -19,4 +19,20 @@ export default tseslint.config(
       parserOptions: { parser: tseslint.parser },
     },
   },
+  {
+    files: ['**/*.ts', '**/*.vue'],
+    rules: {
+      // An interface type carries the I prefix followed by an
+      // upper-case letter, so the shape of a name says what it is;
+      // the file keeps the concept's own name.
+      '@typescript-eslint/naming-convention': [
+        'error',
+        {
+          selector: 'interface',
+          format: ['PascalCase'],
+          prefix: ['I'],
+        },
+      ],
+    },
+  },
 )

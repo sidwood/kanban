@@ -1,4 +1,4 @@
-//! App gate for the durable Seed refusal (KAN-T32, DR-LW-07): a
+//! App gate for the durable Seed refusal: a
 //! refused Seed assignment must leave its timeline row committed
 //! through the real `Core::command` dispatch and the SQLite Lane
 //! store, even though the failed command's own writes roll back with
@@ -154,7 +154,7 @@ fn a_refused_seed_assignment_keeps_its_record_and_discards_its_mutation() {
         .expect("the timeline is readable");
     assert_eq!(
         refusal_rows, 1,
-        "the recorded refusal must survive the failed command's rollback (DR-LW-07)"
+        "the recorded refusal must survive the failed command's rollback"
     );
     let refusal: (String, String) = conn
         .query_row(

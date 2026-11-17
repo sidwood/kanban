@@ -1,6 +1,5 @@
-//! The Herdr telemetry projection (KAN-S8): push events become
-//! timeline rows and attention signals, never workflow verdicts
-//! (DR-HB-03, DR-HB-04, DR-HB-07).
+//! The Herdr telemetry projection: push events become
+//! timeline rows and attention signals, never workflow verdicts.
 
 use kanban_dto::TimelineEventKind;
 use serde_json::{Map, Value};
@@ -10,14 +9,13 @@ use crate::timeline::TimelineEnvelope;
 /// What one piece of Herdr telemetry becomes. The vocabulary is
 /// closed here — a timeline row or an attention signal — and no
 /// variant can carry a verdict or a workflow transition, so the
-/// never-a-verdict rule holds by construction (DR-HB-04).
+/// never-a-verdict rule holds by construction.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TelemetryProjection {
     /// An append-only telemetry row on one Project's timeline.
     Timeline(TimelineEnvelope),
-    /// An operator-facing signal. Deadline breaches land here in
-    /// KAN-T41 and missing submissions in KAN-T45; push events
-    /// themselves never raise one.
+    /// An operator-facing signal. Deadline breaches and missed
+    /// submissions raise one; push events themselves never do.
     Attention(AttentionSignal),
 }
 
@@ -39,7 +37,7 @@ pub(crate) fn observed_run_id(value: &Value) -> Option<u64> {
         .or_else(|| value.as_str()?.parse::<u64>().ok())
 }
 
-/// The metadata a role tab carries (DR-HB-03): Project, Ticket,
+/// The metadata a role tab carries: Project, Ticket,
 /// Lane, reviewer slot, run, harness, and model.
 const ROLE_TAB_FIELDS: [&str; 7] = [
     "project",
@@ -54,7 +52,7 @@ const ROLE_TAB_FIELDS: [&str; 7] = [
 /// Project one Herdr push event onto one Project's timeline as
 /// telemetry. Every event lands: telemetry records what Herdr
 /// reported without judging it, so agent exits, disconnects, and
-/// stalls are rows, never verdicts (DR-HB-04, DR-HB-07).
+/// stalls are rows, never verdicts.
 pub fn project_herdr_event(project_id: u64, event: &Value) -> Vec<TelemetryProjection> {
     vec![TelemetryProjection::Timeline(TimelineEnvelope::project(
         project_id,
@@ -85,7 +83,7 @@ fn push_event_detail(event: &Value) -> Value {
 }
 
 /// The role tab metadata an event carries, exactly as reported:
-/// only the fields Herdr sent, never invented values (DR-HB-03).
+/// only the fields Herdr sent, never invented values.
 fn role_tab(event: &Value) -> Option<Value> {
     let object = event.as_object()?;
     let tab: Map<String, Value> = ROLE_TAB_FIELDS

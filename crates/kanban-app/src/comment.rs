@@ -1,4 +1,4 @@
-//! Comment commands and the revision history query (KAN-S2-US2).
+//! Comment commands and the revision history query.
 //! Editing appends a revision; the current text resolves to the
 //! latest revision and history stays queryable.
 

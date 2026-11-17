@@ -1,7 +1,7 @@
 //! Spec commands and queries: author the PRD, edit the working
 //! content, approve and supersede immutable versions, join a Plan,
-//! and move execution along its closed state set (KAN-S3-US4,
-//! KAN-S3-US5). Every change appends a timeline row on the Project's
+//! and move execution along its closed state set. Every change
+//! appends a timeline row on the Project's
 //! own timeline inside the same write, no delete exists, and the
 //! execution track never touches a content version.
 
@@ -468,7 +468,7 @@ impl QueryHandler for GetSpec {
 }
 
 /// Serves `spec.version.get` — the lookup a Ticket's pin resolves
-/// through, superseded versions included (DR-PS-11).
+/// through, superseded versions included.
 struct GetVersion {
     specs: Arc<dyn SpecStore>,
 }
@@ -749,7 +749,7 @@ pub(crate) mod testing {
     }
 
     /// A harness whose planning diagnostics read the profile catalogue
-    /// given: the seam the execution profile catalogue (KAN-S7, T38)
+    /// given: the seam the execution profile catalogue
     /// fills.
     pub(crate) fn spec_harness_with_catalogue(
         profiles: Arc<dyn crate::diagnostics::ProfileCatalogue>,
@@ -1200,7 +1200,7 @@ mod spec_commands {
             .expect("the version supersedes");
 
         // A Ticket pinned to version one keeps resolving, superseded
-        // or not (DR-PS-11).
+        // or not.
         let pinned = harness
             .core
             .query("spec.version.get", &json!({ "spec_id": id, "number": 1 }))

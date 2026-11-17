@@ -1,10 +1,10 @@
 //! Lane commands and queries: create durable execution slots, claim
 //! and release Workspaces and Tickets under the assignment
-//! constraints, and read Lanes back per Project (KAN-S6-US2). A Lane
-//! holds at most one active Ticket (DR-LW-02); a non-seed Workspace
-//! belongs to at most one active Lane (DR-LW-03); the Seed Workspace
+//! constraints, and read Lanes back per Project. A Lane
+//! holds at most one active Ticket; a non-seed Workspace
+//! belongs to at most one active Lane; the Seed Workspace
 //! is never an execution Lane, and every attempt to make it one is
-//! refused and recorded on the timeline (DR-LW-07). An applied
+//! refused and recorded on the timeline. An applied
 //! Workspace claim mirrors onto the Workspace record — health and
 //! lane pointer — inside the same write, so observation, reuse, and
 //! the panel always agree with the Lane.
@@ -51,7 +51,7 @@ pub trait LaneStore: Send + Sync {
     fn list_for_project(&self, project_id: ProjectId) -> Result<Vec<Lane>, ApiError>;
 
     /// The Lane of `project_id` currently claiming `workspace_id`, if
-    /// any (DR-LW-03).
+    /// any.
     fn find_by_workspace(
         &self,
         project_id: ProjectId,
@@ -75,7 +75,7 @@ pub trait LaneStore: Send + Sync {
 
     /// Append one timeline row without changing any aggregate: the
     /// durable record that a Seed assignment was attempted and
-    /// refused (DR-LW-07). The write opens its own span, so it must
+    /// refused. The write opens its own span, so it must
     /// be called with no enclosing command span — inside the refused
     /// command's span it would roll back with the rejection it
     /// records.
@@ -301,7 +301,7 @@ impl CommandHandler for AssignLaneWorkspace {
         if let Err(error) = lane.assign_workspace(&workspace) {
             if matches!(error, LaneError::SeedWorkspace { .. }) {
                 // The refusal outlives the failed command: the
-                // timeline row is the durable record (DR-LW-07). It
+                // timeline row is the durable record. It
                 // cannot ride this command's mutation span, which is
                 // about to roll the whole rejection back, so it lands
                 // after the discard instead — alone, in its own write.

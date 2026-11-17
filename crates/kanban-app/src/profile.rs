@@ -1,10 +1,9 @@
 //! The Execution Profile catalogue commands and queries: define,
 //! update, retire, and list the named entries, and assign Tickets to
-//! a profile by name (KAN-S7-US1, DR-EP-01, DR-EP-03). Every
+//! a profile by name. Every
 //! catalogue change appends a timeline row on the global scope in
 //! the same write as the row it changes and never rewrites an
-//! earlier row, so past assignments keep the names they referenced
-//! (DR-EP-05).
+//! earlier row, so past assignments keep the names they referenced.
 
 use std::sync::Arc;
 

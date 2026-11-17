@@ -1,5 +1,5 @@
-//! App gate for criterion event scope (KAN-T138-AC4, KAN-S2-US1,
-//! DR-AE-01): every criterion completion, binding, review,
+//! App gate for criterion event scope: every criterion completion,
+//! binding, review,
 //! satisfaction, and invalidation event lands on the owning Ticket's
 //! Project timeline, in a database holding more than one Project.
 

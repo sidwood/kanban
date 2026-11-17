@@ -1,5 +1,5 @@
 //! Landing recovery after Git succeeds and the durable outcome write
-//! fails (KAN-T146): an explicit audited reconcile completes or
+//! fails: an explicit audited reconcile completes or
 //! releases the reservation so later landings are not permanently
 //! refused.
 

@@ -1,4 +1,4 @@
-//! App gate for deadline detection (KAN-T41, KAN-S8-US4): stall and
+//! App gate for deadline detection: stall and
 //! missing-result deadlines emit attention signals when breached —
 //! observation only, so a signal carries facts, never a verdict or a
 //! workflow transition.

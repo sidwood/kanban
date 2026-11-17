@@ -1,5 +1,5 @@
-//! App gate for the Coordinator execution loop (KAN-T46, KAN-S9-US2,
-//! DR-HB-15): the Coordinator claims a Dispatch Request, selects
+//! App gate for the Coordinator execution loop: the Coordinator claims
+//! a Dispatch Request, selects
 //! capacity, prepares a Workspace under the reuse rules, launches the
 //! implementer through Herdr, and acknowledges the run. Each loop
 //! step is recorded on the timeline with run and role correlation.
@@ -764,7 +764,7 @@ fn coordinator_loop_launches_through_the_herdr_session_socket() {
     );
 }
 
-/// KAN-T138-AC2: the loop answers the shared admission invariant
+/// The loop answers the shared admission invariant
 /// before it seats a Lane, so a refusal leaves the Lane table and
 /// the timeline exactly as they stood and launches nothing.
 #[test]
@@ -819,7 +819,7 @@ fn coordinator_loop_refuses_an_ineligible_ticket_before_seating_a_lane() {
 
 /// Every authoritative record one Coordinator pass may write: the
 /// Lanes, the Dispatch Requests, the Capabilities, and the Runs a
-/// refusal must leave exactly as it found them (KAN-T138-AC2).
+/// refusal must leave exactly as it found them.
 #[derive(Debug, PartialEq, Eq)]
 struct Reserved {
     lanes: Vec<(i64, Option<i64>, Option<i64>, i64)>,
@@ -939,7 +939,7 @@ fn competing_cancel(
 /// two legal outcomes and nothing between them: it was refused and
 /// left every authoritative record as it stood, launching nothing, or
 /// it was admitted and launched once for a Run it went on to
-/// acknowledge (KAN-T138-AC1, KAN-T138-AC2).
+/// acknowledge.
 fn assert_no_orphaned_reservation(
     outcome: &Result<kanban_app::CoordinatorLoopOutcome, ApiError>,
     before: &Reserved,
@@ -983,17 +983,16 @@ fn assert_no_orphaned_reservation(
     }
 }
 
-/// KAN-T138-AC1, KAN-T138-AC2 (reviewer race probe, cancellation
-/// before the claim): a cancellation competing with the Coordinator
-/// between its admission and its claim never leaves a Lane seated for
+/// A reviewer race probe: a cancellation competing with the
+/// Coordinator between its admission and its claim never leaves a
+/// Lane seated for
 /// work that never ran.
 #[test]
 fn coordinator_loop_never_seats_a_lane_for_work_a_competing_cancellation_refuses() {
     assert_cancellation_races_the_loop("seat_lane");
 }
 
-/// KAN-T138-AC1, KAN-T138-AC2 (reviewer race probe, cancellation
-/// after Workspace preparation): a cancellation competing with the
+/// A reviewer race probe: a cancellation competing with the
 /// Coordinator after its Workspace assignment never produces a launch
 /// the loop then refuses to acknowledge.
 #[test]
@@ -1051,8 +1050,8 @@ fn assert_cancellation_races_the_loop(step: &'static str) {
     assert_no_orphaned_reservation(&outcome, &before, &harness.database_path, &launches);
 }
 
-/// KAN-T138-AC1, KAN-T138-AC2: work made ineligible before the
-/// Coordinator wakes is refused with nothing reserved — no Lane, no
+/// Work made ineligible before the Coordinator wakes is refused with
+/// nothing reserved — no Lane, no
 /// claim, no Capability, no capacity, and no launch — whichever fact
 /// made it ineligible.
 #[test]

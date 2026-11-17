@@ -1,6 +1,6 @@
 //! Plan commands and queries: compose the ordered dependency graph,
 //! freeze it into immutable versions at activation, and replan with
-//! an auditable replacement (KAN-S3-US1, KAN-S3-US2, KAN-S3-US3).
+//! an auditable replacement.
 //! Display order and dependency edges are edited through separate
 //! commands, every change appends a timeline row on the Project's own
 //! timeline inside the same write, and no delete exists.
@@ -112,7 +112,7 @@ impl PlanContext {
 
     /// The Spec number a command names, refusing zero and numbers no
     /// authored Spec carries: a Plan is composed only of Specs that
-    /// exist (DR-PS-06).
+    /// exist.
     fn authored_spec(&self, project: &Project, number: u64) -> Result<SpecNumber, ApiError> {
         let spec = SpecNumber::new(number)
             .map_err(|error| ApiError::invalid_request(&error.to_string()))?;
@@ -126,8 +126,7 @@ impl PlanContext {
     }
 
     /// The Spec a Plan wants to hold, refusing one already belonging
-    /// to another Plan: a Spec belongs to one Plan at a time
-    /// (DR-PS-06).
+    /// to another Plan: a Spec belongs to one Plan at a time.
     fn unbound_spec(
         &self,
         project: &Project,
@@ -149,7 +148,7 @@ impl PlanContext {
 
     /// Free the Spec a Plan just gave up: a member holding this Plan's
     /// binding loses it and its execution restarts at unplanned, so
-    /// the Spec may join another Plan later (DR-PS-06). A member whose
+    /// the Spec may join another Plan later. A member whose
     /// execution already ended keeps that terminal state, so finished
     /// work cannot be rescheduled by a removal. A member bound to
     /// another Plan — one that joined elsewhere — keeps its binding,
@@ -1391,7 +1390,7 @@ mod plan_commands {
         }
 
         // Spec 3 is minted by the Project but is not a member of this
-        // Plan: the edge reaches outside the single Plan (DR-DE-01).
+        // Plan: the edge reaches outside the single Plan.
         let error = harness
             .core
             .command(

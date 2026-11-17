@@ -1,5 +1,5 @@
 //! App gate for exports through the shipped local-filesystem adapter
-//! and real SQLite persistence (KAN-T35): atomic writes into a
+//! and real SQLite persistence: atomic writes into a
 //! directory within the Seed, byte stability across renders, and the
 //! proof that an export never commits, pushes, or stages anything.
 

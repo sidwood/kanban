@@ -332,7 +332,7 @@ impl QueryHandler for ListRecovery {
             // invalidation stops the delivery, but until that
             // delivery is authoritatively closed the row is really
             // still queued, and a consumer polling for its outcome
-            // must not be told it vanished (KAN-T142-AC4).
+            // must not be told it vanished.
             pending_resume: context.pending_resume,
             records,
         };

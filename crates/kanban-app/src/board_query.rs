@@ -1,4 +1,4 @@
-//! The global board query (DR-BP-01): one read-only projection of
+//! The global board query: one read-only projection of
 //! every Project's work through the domain's filter and ordering
 //! rules. The query gathers each Ticket beside the facts its Project,
 //! Spec, Lane, and Execution Profile assignment resolve, hands the
@@ -198,7 +198,7 @@ impl GlobalBoard {
                     continue;
                 }
                 // The terminal states reach no group and appear on no
-                // board (DR-LC-02), whatever the filter names.
+                // board, whatever the filter names.
                 let Some(group) = board_group_for(ticket.state()) else {
                     continue;
                 };
@@ -873,7 +873,7 @@ mod tests {
         // Urgent ready Task first, then the high-priority in-review
         // Implementation, then the normal draft Bug, then EDGE's low
         // draft Bug: priority, then readiness, then Project, then
-        // number (DR-LC-11).
+        // number.
         assert_eq!(
             named(&response),
             vec![
@@ -917,7 +917,7 @@ mod tests {
 
         assert!(
             !named(&response).contains(&("CORE".to_owned(), 2)),
-            "cancelled work never appears on the board (DR-LC-02)"
+            "cancelled work never appears on the board"
         );
         // Even a filter naming the terminal state selects nothing:
         // the state reaches no group.

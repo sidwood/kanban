@@ -1,4 +1,4 @@
-//! App gate for the clone command audit evidence (KAN-T128): through
+//! App gate for the clone command audit evidence: through
 //! the real Core dispatch and the SQLite clone-guard timeline, an
 //! invoked skill that fails records the invocation beside the failure,
 //! a storage failure after a successful skill cannot erase the
@@ -338,7 +338,7 @@ fn clone_create_registration_returns_one_workspace_and_replays_it() {
     assert_eq!(still, 1, "the refusal mints no second Workspace");
 }
 
-/// KAN-T128-AC1: a skill failure after invocation lands the truth as
+/// A skill failure after invocation lands the truth as
 /// durable rows in order — the invocation, then the failure it
 /// explains — never a lone refusal that hides that the skill ran.
 #[test]
@@ -400,7 +400,7 @@ fn a_failed_invocation_lands_the_invocation_and_failure_in_order() {
     );
 }
 
-/// KAN-T128-AC1: a storage failure after a successful skill cannot
+/// A storage failure after a successful skill cannot
 /// erase the invocation. The creation row is the append that fails, so
 /// the command fails — and the invocation row, written in its own
 /// write once the failed mutation has rolled back, remains in the
@@ -453,7 +453,7 @@ fn a_storage_failure_after_a_successful_skill_keeps_the_invocation() {
     );
 }
 
-/// KAN-T128-AC2: an archived-Project refusal lands a durable refusal
+/// An archived-Project refusal lands a durable refusal
 /// row beside the caller's error, while the skill never runs.
 #[test]
 fn an_archived_project_refusal_lands_durably_and_invokes_nothing() {

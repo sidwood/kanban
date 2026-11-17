@@ -1,5 +1,5 @@
 //! Run-scoped capability minting and enforcement at the application
-//! layer (KAN-S9-US4, DR-HB-17, DR-SS-14). A won Dispatch Request
+//! layer. A won Dispatch Request
 //! claim mints the capability its run's agent will present: bound to
 //! the Ticket, the Lane the run executes in, the implementer role,
 //! and the permitted MCP operations — a set drawn from the closed
@@ -22,7 +22,7 @@ use crate::catalog::exposed_operations;
 use crate::timeline::TimelineEnvelope;
 
 /// Every MCP operation a run-scoped capability may ever name: the
-/// closed agent surface (DR-SS-14). Anything outside it —
+/// closed agent surface. Anything outside it —
 /// dispatching, capacity, settings, lifecycle drags — is operator
 /// authority, and no mint may grant it. The implementing agent reads
 /// its Ticket and pinned Spec, contributes comments and evidence,
@@ -190,7 +190,7 @@ impl CapabilityCheckError {
 }
 
 /// Check one operation against one minted capability: the check every
-/// transport enforces per operation, MCP included (DR-SS-14). A live
+/// transport enforces per operation, MCP included. A live
 /// capability permits exactly the operations inside its minted set;
 /// a settled capability permits nothing.
 pub fn enforce_capability(

@@ -1,18 +1,18 @@
 //! The planning diagnostics query: the blocking surface of one Plan's
-//! graph (KAN-S3-US7, DR-PS-18). `plan.diagnostics` reads the graph on
+//! graph. `plan.diagnostics` reads the graph on
 //! display — the working shape, or one frozen version — and reports
 //! the dependency cycles, the story coverage gaps, and the invalid
 //! profile references that keep the Plan's Ticket graph from becoming
 //! executable. The invalid-profile list arrives through the
 //! [`ProfileCatalogue`] seam; the service fills it with the stored
-//! execution profile catalogue ([`StoredProfileCatalogue`], KAN-S7,
+//! execution profile catalogue ([`StoredProfileCatalogue`],
 //! T38), while [`AbsentCatalogue`] keeps it empty for the cores no
 //! Ticket store backs. The story claims a member Spec's coverage is
 //! measured against arrive through the [`CoverageClaims`] seam for
 //! the same reason: a story is covered by what the Spec's own
 //! Tickets claim against the content version on display, so a Spec
 //! whose stories are all claimed carries no gap and only a genuinely
-//! uncovered one keeps blocking (T16).
+//! uncovered one keeps blocking.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -37,9 +37,9 @@ use crate::spec::SpecStore;
 use crate::ticket::TicketStore;
 
 /// The execution profile catalogue behind the invalid-profile
-/// diagnostics (DR-PS-18): it reads the profile references a Plan's
+/// diagnostics: it reads the profile references a Plan's
 /// graph carries and reports every one that resolves to no catalogue
-/// entry. The catalogue itself lands with KAN-S7 (T38); this seam is
+/// entry. The catalogue itself is storage's; this seam is
 /// the interface its entries feed, so the aggregate already counts
 /// them as blocking.
 pub trait ProfileCatalogue: Send + Sync {
@@ -71,15 +71,14 @@ impl ProfileCatalogue for AbsentCatalogue {
 }
 
 /// The stored execution profile catalogue behind the invalid-profile
-/// diagnostics (KAN-S7, T38): the profile references the Tickets
+/// diagnostics: the profile references the Tickets
 /// attached to the diagnosed member Specs carry, resolved against the
 /// stored profile rows. Assignments keep the names they referenced
-/// through every catalogue change (DR-EP-05), so the references read
+/// through every catalogue change, so the references read
 /// live while the membership follows the order the diagnostics
 /// resolved — and a reference resolves only against an entry still
 /// offered for assignment: a name no entry carries, or one a retired
-/// entry keeps out of the assignable catalogue, is invalid
-/// (DR-EP-03).
+/// entry keeps out of the assignable catalogue, is invalid.
 pub struct StoredProfileCatalogue {
     profiles: Arc<dyn ProfileStore>,
     tickets: Arc<dyn TicketStore>,
@@ -149,8 +148,8 @@ impl ProfileCatalogue for StoredProfileCatalogue {
     }
 }
 
-/// The story claims behind the coverage-gap diagnostics (DR-PS-18,
-/// DR-PS-14): every story-linked criterion the Tickets attached to
+/// The story claims behind the coverage-gap diagnostics: every
+/// story-linked criterion the Tickets attached to
 /// one member Spec claim against the content version the diagnostics
 /// read. A Spec whose scope is fully claimed has no gap; the stories
 /// nothing claims are what blocks.
@@ -279,7 +278,7 @@ impl DiagnosePlan {
     /// ever cover. The scope and the claims both read the
     /// still-approved version when one is operative and the working
     /// content otherwise, so the diagnostics measure one version
-    /// against itself (T16).
+    /// against itself.
     fn coverage_gaps(
         &self,
         project: &Project,
@@ -875,7 +874,7 @@ mod planning_diagnostics {
                 "uncovered": ["CORE-S1-US1"],
                 "claims_no_stories": false,
             }]),
-            "a Bug claims through its qualification alone (DR-TK-09), so \
+            "a Bug claims through its qualification alone, so \
              an unqualified one leaves the story a gap"
         );
 

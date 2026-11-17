@@ -206,7 +206,7 @@ pub fn seed_project_profile(database: &Database) {
 /// Seat a fixture Task Ticket as quick capture leaves it: draft, so
 /// the lifecycle fixtures can move it themselves. Every fixture Task
 /// is agent-mode: human-mode work is Sid's own and acquires no
-/// implementer authority (KAN-T138).
+/// implementer authority.
 pub fn insert_ticket(database_path: &std::path::Path, number: u64, priority: &str) -> u64 {
     insert_ticket_with_profile(database_path, number, priority, "standard")
 }
@@ -225,7 +225,7 @@ pub fn insert_ticket_with_profile(
 
 /// Seat a fixture Task Ticket already ready: the executable state
 /// ordinary admission requires before a claim or an acknowledgement
-/// admits a run (KAN-T138).
+/// admits a run.
 pub fn insert_ready_ticket(database_path: &std::path::Path, number: u64, priority: &str) -> u64 {
     insert_ready_ticket_with_profile(database_path, number, priority, "standard")
 }

@@ -1,4 +1,4 @@
-//! App gate for execution admission (KAN-T138, KAN-S9-US2, DR-EP-08):
+//! App gate for execution admission:
 //! every ordinary claim and acknowledgement rechecks the Ticket's
 //! current executable eligibility and fails closed, leaving the
 //! Ticket, the Dispatch Request, the Run, the Lane, and capacity
@@ -802,7 +802,7 @@ fn dispatch_admission_infers_no_override_and_yields_only_to_an_explicit_one() {
         "a repeated claim infers no override from its own refusal"
     );
 
-    // Recovery's one audited way past the rule (DR-LC-10) is a named
+    // Recovery's one audited way past the rule is a named
     // operator's own command, never something admission reads into a
     // refused claim.
     let current = h
@@ -1003,7 +1003,7 @@ fn propose_graph(h: &DispatchHarness, spec: u64, from: u64, to: u64, key: &str) 
 const GRAPH_AWAITING_REFUSAL: &str = "the Ticket is named by a Ticket graph still awaiting approval; \
      a human approves the graph before execution";
 
-/// KAN-T138-AC1, KAN-T138-AC3: graph participation, not Ticket kind,
+/// Graph participation, not Ticket kind,
 /// decides whether the human approval gate still stands in the way. A
 /// Bug or a Task named by a proposed graph executes no sooner than the
 /// Implementation beside it.
@@ -1032,7 +1032,7 @@ fn dispatch_admission_refuses_a_bug_or_task_named_by_an_unapproved_graph() {
     }
 }
 
-/// KAN-T138-AC1: approval is not the whole gate. Once the human
+/// Approval is not the whole gate. Once the human
 /// approves the graph, the edge it installs holds the member back
 /// until its prerequisite is done.
 #[test]
@@ -1095,7 +1095,7 @@ fn dispatch_admission_holds_an_approved_graph_member_until_its_prerequisite_land
     );
 }
 
-/// KAN-T138-AC1: a Bug or Task that no graph names executes on its
+/// A Bug or Task that no graph names executes on its
 /// own, Spec attachment and all. The approval gate answers
 /// participation, never mere attachment.
 #[test]

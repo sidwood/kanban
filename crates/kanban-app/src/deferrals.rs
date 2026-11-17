@@ -1,4 +1,4 @@
-//! Deferral commands and the list query (KAN-S2-US3, DR-AE-03).
+//! Deferral commands and the list query.
 //! Deferrals are immutable once recorded; supersession appends a new
 //! record referencing the original.
 

@@ -1,8 +1,8 @@
 //! Capacity settings commands and queries: the global defaults that
 //! constrain active runs by harness, model family, and usage pool
-//! across every Project (DR-EP-06), and the stricter caps and
-//! maximum active Lane count one Project may impose on top
-//! (DR-EP-07, KAN-S7-US3). The pure evaluation in `kanban-domain`
+//! across every Project, and the stricter caps and
+//! maximum active Lane count one Project may impose on top.
+//! The pure evaluation in `kanban-domain`
 //! answers whether a run fits; these operations only edit the
 //! limits it reads. A Project cap is refused when it would relax the
 //! global default on the same dimension, and a cap a request omits

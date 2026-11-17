@@ -1,6 +1,5 @@
 //! Project commands and the query behind the register surface:
-//! register, update, archive, and list (KAN-S1-US4, KAN-S1-US5,
-//! KAN-S1-US6).
+//! register, update, archive, and list.
 //! Registration anchors a Project to exactly one Git repository, one
 //! Seed Workspace, one default branch, and one required target Herdr
 //! workspace with an optional Herdr session whose absence selects
@@ -73,7 +72,7 @@ fn canonicalise_repository_anchor(raw: &str) -> Result<String, ApiError> {
 /// The git observation port: how registration confirms a target is a
 /// Git repository. The service wires the real filesystem observation;
 /// every implementation refusing everything else keeps non-Git
-/// Projects out (DR-PH-08).
+/// Projects out.
 pub trait GitObservation: Send + Sync {
     /// Whether `repository` names a Git repository a Project may
     /// anchor to.
@@ -426,7 +425,7 @@ impl QueryHandler for ListProjects {
 /// the Project store before any durable write, or the stable
 /// not-found refusal. Every project-scoped command derives its
 /// timeline scope from the identity this returns, so one Project owns
-/// exactly one scope (KAN-T79-AC1, KAN-T79-AC2).
+/// exactly one scope.
 pub fn resolve_project(store: &dyn ProjectStore, id: u64) -> Result<Project, ApiError> {
     store
         .find(ProjectId::new(id))?
@@ -1428,8 +1427,8 @@ mod repository_anchor {
 #[cfg(test)]
 mod repository_anchor_deleted_cwd {
     //! Registration must not read the process working directory for an
-    //! anchor that is already absolute, so a deleted cwd cannot fail it
-    //! (KAN-T83). A deleted cwd is process-global state no shared test
+    //! anchor that is already absolute, so a deleted cwd cannot fail it.
+    //! A deleted cwd is process-global state no shared test
     //! may mutate, so each scenario runs in an isolated child process
     //! that deletes its own cwd and reports through its exit status.
 

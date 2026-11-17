@@ -1,4 +1,4 @@
-//! App gate for the existing-target refusal (KAN-T118, DR-LW-10): a
+//! App gate for the existing-target refusal: a
 //! clone sitting unregistered at the target — the shape `git bc-add`
 //! treats as success while it syncs extras into it — must be refused
 //! before the skill runs, leaving no creation row and no live event,

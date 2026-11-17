@@ -1,29 +1,29 @@
-//! Guarded branch-clone commands (KAN-S6-US4). Creating and removing
+//! Guarded branch-clone commands. Creating and removing
 //! branch clones goes through the fleet's `git bc-add` family — the
 //! only sanctioned clone mechanism — so these commands wrap the fleet
-//! skill, never reimplement it (DR-LW-09). Every precondition is
+//! skill, never reimplement it. Every precondition is
 //! validated first: conflicting paths — a declared Seed, a registered
 //! Workspace, or a target that already exists on the filesystem —
 //! branches, and Lane assignments are refused before anything is
-//! invoked, with the conflict named (DR-LW-10). Paths are judged by
+//! invoked, with the conflict named. Paths are judged by
 //! the filesystem identity they resolve to, so a case or symlink
 //! alias of the Seed Workspace or a registered Workspace is refused
 //! as itself, a destination that does not exist yet is resolved
 //! through its parent with the leaf's case folded, and a symlink
-//! whose target is gone is followed to that target (KAN-T122). Every
+//! whose target is gone is followed to that target. Every
 //! invocation and every refusal appends a timeline row, so the audit
 //! trail outlives both outcomes: a refused precondition records one
 //! refusal row and invokes nothing, while a skill that runs records
 //! its invocation in its own write before its outcome is known, so
 //! the invocation survives both a failing skill and a persistence
 //! failure that loses the outcome row — an invocation that failed is
-//! never recorded as a refusal that was never invoked (KAN-T128).
+//! never recorded as a refusal that was never invoked.
 //! Removal never deletes the Workspace
-//! record (DR-LW-11); a successful removal records the checkout gone
+//! record; a successful removal records the checkout gone
 //! itself — health missing, stale git facts cleared, optimistic
 //! version bumped — inside the command's span, so no guard mistakes
 //! a deleted directory for a live checkout before the next
-//! observation runs (KAN-T133).
+//! observation runs.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -80,7 +80,7 @@ pub trait CloneGuardStore: Send + Sync {
 /// domain guard stays pure, so existence arrives here as a fact — and
 /// an occupied target is refused before the fleet skill runs, because
 /// `git bc-add` treats an existing clone as success and Kanban must
-/// never record a creation it did not perform (DR-LW-10).
+/// never record a creation it did not perform.
 pub trait CloneTargetProbe: Send + Sync {
     /// Whether `path` already exists on the filesystem.
     fn exists(&self, path: &str) -> bool;
@@ -154,7 +154,7 @@ fn workspace_entity(workspace_id: WorkspaceId) -> TimelineEntityRef {
 /// back — inside that span it would be discarded with the rejection it
 /// records — so the row outlives the command that was refused or
 /// invoked. A row that cannot land even then is reported on stderr and
-/// lost; the refusal itself still reaches its caller (KAN-T128).
+/// lost; the refusal itself still reaches its caller.
 fn record_after_discard(
     timeline: &Arc<dyn CloneGuardStore>,
     events: &dyn CommandEffects,
@@ -184,8 +184,8 @@ fn encode(record: &impl serde::Serialize) -> Result<Value, ApiError> {
 /// more than any alias chain and fewer than a cycle needs to spin.
 const ALIAS_SYMLINK_LIMIT: usize = 8;
 
-/// Resolve one clone-guard path to the filesystem identity it names
-/// (KAN-T122): the directory a symlink or a case-insensitive spelling
+/// Resolve one clone-guard path to the filesystem identity it names:
+/// the directory a symlink or a case-insensitive spelling
 /// reaches and, for a destination that does not exist yet, the
 /// identity its parent resolves to with the leaf appended. Every side
 /// of the conflict check is resolved this way, so a differently
@@ -520,7 +520,7 @@ impl CommandHandler for CreateClone {
         if project.is_archived() {
             // The refusal is evidence too: it records what was asked
             // and why nothing will run, and if the row cannot land the
-            // refusal itself still reaches the caller (KAN-T128-AC2).
+            // refusal itself still reaches the caller.
             record_after_discard(
                 &self.0.timeline,
                 events,
@@ -555,7 +555,7 @@ impl CommandHandler for CreateClone {
         }
         let source = project.registration().repository().to_owned();
         // The invocation is a fact from the moment the skill runs, and
-        // it must outlive whatever follows (KAN-T128). The row is
+        // it must outlive whatever follows. The row is
         // deferred until the command's span resolves: it lands in its
         // own write only when the command fails, after the mutation
         // has rolled back — a creation that records itself atomically
@@ -642,10 +642,10 @@ impl CommandHandler for CreateClone {
 
 /// Serves `clone.remove`: validate every precondition, then — and only
 /// then — let the fleet skill remove the clone. The Workspace record
-/// is preserved, never deleted or retired (DR-LW-11). The removal
+/// is preserved, never deleted or retired. The removal
 /// itself is the observation that the checkout is gone: health moves
 /// to missing, the stale git facts clear, and the optimistic version
-/// bumps, all in this command's span (KAN-T133).
+/// bumps, all in this command's span.
 struct RemoveClone(CloneContext);
 
 impl CommandHandler for RemoveClone {
@@ -671,8 +671,7 @@ impl CommandHandler for RemoveClone {
         if project.is_archived() {
             // The create side's rule, on the Workspace it protects:
             // record the refusal, invoke nothing, and let the
-            // refusal reach its caller even if the row cannot land
-            // (KAN-T128-AC2).
+            // refusal reach its caller even if the row cannot land.
             record_after_discard(
                 &self.0.timeline,
                 events,
@@ -707,7 +706,7 @@ impl CommandHandler for RemoveClone {
         }
         // The invocation row, deferred exactly as the create side
         // defers it: it lands only when the command fails, after the
-        // mutation has rolled back, in its own write (KAN-T128).
+        // mutation has rolled back, in its own write.
         record_after_discard(
             &self.0.timeline,
             events,
@@ -744,7 +743,7 @@ impl CommandHandler for RemoveClone {
         // stale git facts cleared — and persist it through the
         // Workspace store, whose span nests inside this command's, so
         // the update, the invocation row, and the command's outcome
-        // land together or not at all (KAN-T133).
+        // land together or not at all.
         let branch = workspace.observation().branch().map(str::to_owned);
         let health_change = workspace.observe(false, None, None, None, None, None);
         let record = CloneRemovedRecord {
@@ -1421,11 +1420,7 @@ mod guarded_clone {
             .expect("the guarded remove applies");
 
         let (stored, _) = harness.workspaces.snapshot();
-        assert_eq!(
-            stored.len(),
-            1,
-            "the Workspace record is never deleted (DR-LW-11)"
-        );
+        assert_eq!(stored.len(), 1, "the Workspace record is never deleted");
         assert_eq!(stored[0].id().value(), 1);
         assert!(!stored[0].is_retired(), "removal retires nothing");
     }
@@ -1558,7 +1553,7 @@ mod guarded_clone {
         );
     }
 
-    /// KAN-T121-AC3: an internal tool failure is a tool failure — it
+    /// An internal tool failure is a tool failure — it
     /// must not pose as an invalid request, and the durable row must
     /// agree with the caller's error about what happened.
     #[test]
@@ -1609,7 +1604,7 @@ mod guarded_clone {
         );
     }
 
-    /// KAN-T121-AC3: the fleet skill's own refusal is the caller's
+    /// The fleet skill's own refusal is the caller's
     /// refusal, and both surfaces — the caller's error and the durable
     /// row — classify it the same way.
     #[test]
@@ -1648,7 +1643,7 @@ mod guarded_clone {
         );
     }
 
-    /// KAN-T128-AC1: a skill failure after invocation is the truth the
+    /// A skill failure after invocation is the truth the
     /// timeline must tell as a pair — the invocation, then the failure
     /// it explains — never as a refusal, which reads as though nothing
     /// was ever invoked.
@@ -1697,7 +1692,7 @@ mod guarded_clone {
         assert_eq!(rows[1].detail()["reason"], json!("fleet_tool_failed"));
     }
 
-    /// KAN-T128-AC1: the invoked-then-failed pair is the remove
+    /// The invoked-then-failed pair is the remove
     /// command's truth too, and each row keeps the Workspace it was
     /// about.
     #[test]
@@ -1740,7 +1735,7 @@ mod guarded_clone {
         assert_eq!(stored.len(), 1, "nothing was removed");
     }
 
-    /// KAN-T128-AC1: a storage failure after a successful skill must
+    /// A storage failure after a successful skill must
     /// not erase the invocation. The creation row cannot land, so the
     /// command fails — but the invocation row, written in its own span
     /// once the failed mutation has rolled back, remains as the
@@ -1791,7 +1786,7 @@ mod guarded_clone {
         assert_eq!(rows[0].detail()["branch"], json!("fleet/kan-t34"));
     }
 
-    /// KAN-T128-AC1: the remove side owes the same survival — the
+    /// The remove side owes the same survival — the
     /// removal's own persistence fails, and the invocation row remains
     /// as the evidence that the skill ran.
     #[test]
@@ -1831,7 +1826,7 @@ mod guarded_clone {
         assert_eq!(rows[0].detail()["workspace_id"], json!(1));
     }
 
-    /// KAN-T128-AC1: the outcome row is the last write a landed
+    /// The outcome row is the last write a landed
     /// command owes, and it can fail too. A create whose skill ran and
     /// whose creation row appended in its span still owes its
     /// invocation evidence when the outcome cannot be recorded: the
@@ -1947,7 +1942,7 @@ mod guarded_clone {
             harness.tool.calls().is_empty(),
             "an archived Project invokes nothing"
         );
-        // KAN-T128-AC2: the refusal is durable evidence, not only an
+        // The refusal is durable evidence, not only an
         // error that vanishes with its caller.
         let rows = harness.timeline.rows();
         assert_eq!(rows.len(), 1, "the archived refusal records");
@@ -1992,7 +1987,7 @@ mod guarded_clone {
             harness.tool.calls().is_empty(),
             "an archived Project invokes nothing"
         );
-        // KAN-T128-AC2: the refusal records on the Workspace it
+        // The refusal records on the Workspace it
         // protected, and invokes nothing.
         let rows = harness.timeline.rows();
         assert_eq!(rows.len(), 1, "the archived refusal records");
@@ -2006,7 +2001,7 @@ mod guarded_clone {
         );
     }
 
-    /// KAN-T128-AC2: an archived refusal whose row cannot land stays
+    /// An archived refusal whose row cannot land stays
     /// observable anyway — the refusal still reaches its caller, the
     /// skill still never runs, and the failed write is reported rather
     /// than swallowed silently.
@@ -2588,7 +2583,7 @@ mod clone_conflicts {
 }
 
 /// The clone guard judges paths by the identity the filesystem gives
-/// them, never by their spelling (KAN-T122). These tests run against
+/// them, never by their spelling. These tests run against
 /// a real scratch tree, because a symlink and a case-insensitive
 /// spelling are filesystem facts: no in-memory port can prove them.
 #[cfg(test)]
@@ -2691,7 +2686,7 @@ mod clone_filesystem_identity {
             .expect("the workspace registers");
     }
 
-    /// KAN-T122-AC1: a symlink alias of the declared Seed Workspace is
+    /// A symlink alias of the declared Seed Workspace is
     /// refused before anything is invoked.
     #[test]
     fn creating_refuses_a_symlink_alias_of_the_seed_path() {
@@ -2722,7 +2717,7 @@ mod clone_filesystem_identity {
         assert_eq!(rows[0].detail()["reason"], json!("seed_path"));
     }
 
-    /// KAN-T122-AC1: on a case-insensitive filesystem an uppercased
+    /// On a case-insensitive filesystem an uppercased
     /// spelling of the declared Seed Workspace is the same directory.
     #[test]
     fn creating_refuses_a_case_alias_of_the_seed_path() {
@@ -2752,7 +2747,7 @@ mod clone_filesystem_identity {
         assert_eq!(rows[0].detail()["reason"], json!("seed_path"));
     }
 
-    /// KAN-T122-AC1: a symlink alias of a registered Workspace is
+    /// A symlink alias of a registered Workspace is
     /// refused and names the holder.
     #[test]
     fn creating_refuses_a_symlink_alias_of_a_registered_workspace() {
@@ -2783,7 +2778,7 @@ mod clone_filesystem_identity {
         assert_eq!(rows[0].detail()["workspace_id"], json!(1));
     }
 
-    /// KAN-T122-AC1: on a case-insensitive filesystem an uppercased
+    /// On a case-insensitive filesystem an uppercased
     /// spelling of a registered Workspace is the same directory.
     #[test]
     fn creating_refuses_a_case_alias_of_a_registered_workspace() {
@@ -2813,7 +2808,7 @@ mod clone_filesystem_identity {
         assert_eq!(rows[0].detail()["reason"], json!("path_taken"));
     }
 
-    /// KAN-T122-AC2: a destination that does not exist yet is judged
+    /// A destination that does not exist yet is judged
     /// through its resolved parent. The registered Workspace's clone
     /// is gone from disk, so both spellings name a missing directory —
     /// and the one through the symlinked parent is still the
@@ -2877,7 +2872,7 @@ mod clone_filesystem_identity {
         assert_eq!(harness.tool.calls().len(), 1);
     }
 
-    /// KAN-T122-AC1: a leaf that does not exist yet keeps no case of
+    /// A leaf that does not exist yet keeps no case of
     /// its own, so a differently cased alias of a registered Workspace
     /// whose clone is gone from disk is refused. Both spellings resolve
     /// through the parent the same way, so the refusal needs no
@@ -2916,7 +2911,7 @@ mod clone_filesystem_identity {
         );
     }
 
-    /// KAN-T122-AC1: a symlink whose target is gone still names its
+    /// A symlink whose target is gone still names its
     /// target, so a dangling alias of a registered Workspace is
     /// refused before anything is invoked.
     #[test]
@@ -2953,7 +2948,7 @@ mod clone_filesystem_identity {
         );
     }
 
-    /// KAN-T122-AC1: a dangling alias of the declared Seed Workspace
+    /// A dangling alias of the declared Seed Workspace
     /// is refused too. The link carries a relative target, so the
     /// resolution must join it against the link's own parent.
     #[test]

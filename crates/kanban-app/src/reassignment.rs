@@ -1,12 +1,12 @@
-//! The reassignment command (DR-DE-07, KAN-S4-US7): `ticket.reassign`
+//! The reassignment command: `ticket.reassign`
 //! replaces a Ticket by creating a replacement Ticket under its kind's
 //! schema — validated exactly as a creation is — and superseding the
 //! original. The replacement states its changed plan whole and
 //! references its predecessor; the superseded original leaves the
 //! active board keeping every recorded fact, its timeline history
 //! stands untouched, and its minted number is never reused, because
-//! the replacement consumes the Project's next number (KAN-T8's
-//! counters, read the way KAN-T17 reads them). The supersession, the
+//! the replacement consumes the Project's next number from its own
+//! counters. The supersession, the
 //! replacement's creation, the counter move, and both timeline rows
 //! land in one storage write, so a reassignment never splits across a
 //! crash boundary.
@@ -103,7 +103,7 @@ impl CommandHandler for ReassignTicket {
         let (mut project, mut original) = self.0.open(request.ticket_id)?;
         // The replacement answers the same per-kind validation a
         // creation answers, so the changed plan is stated whole under
-        // its kind's own schema (DR-DE-07).
+        // its kind's own schema.
         let shape = TicketCreateRequest {
             mutation: request.mutation.clone(),
             project_id: original.project().value(),
@@ -324,7 +324,7 @@ mod reassignment_commands {
         assert_eq!(
             replaced["predecessor_id"],
             json!(original),
-            "the replacement references its predecessor (DR-DE-07)"
+            "the replacement references its predecessor"
         );
         assert_eq!(replaced["title"], json!("Replan the register archive"));
         assert_eq!(replaced["version"], json!(1));

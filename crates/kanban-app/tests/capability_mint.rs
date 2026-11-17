@@ -1,5 +1,5 @@
-//! App gate for minting run-scoped capabilities (KAN-S9-US4,
-//! DR-HB-17, DR-SS-14): each won Dispatch Request claim mints a
+//! App gate for minting run-scoped capabilities: each won Dispatch
+//! Request claim mints a
 //! capability bound to the Ticket, its Lane, the implementer role,
 //! and a permitted MCP operation set narrower than operator
 //! authority. The mint rides the claim's transaction; a claim that

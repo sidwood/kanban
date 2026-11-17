@@ -1,4 +1,4 @@
-//! Workspace commands: register, observe, and list (KAN-S6-US1).
+//! Workspace commands: register, observe, and list.
 //! Observation reads git state through the git observer port and never
 //! mutates the repository; health transitions append timeline rows.
 
@@ -27,7 +27,7 @@ use crate::timeline::TimelineEnvelope;
 /// clone. `checkout` carries the closed state; a detached HEAD never
 /// appears as a branch name. `working_tree_clean` is `None` when the
 /// status read itself failed — an observation failure the health
-/// contract keeps distinct from a dirty tree (KAN-T99).
+/// contract keeps distinct from a dirty tree.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct WorkspaceGitSnapshot {
     pub present: bool,
@@ -36,7 +36,7 @@ pub struct WorkspaceGitSnapshot {
     pub head: Option<String>,
     pub working_tree_clean: Option<bool>,
     /// Whether the Workspace holds unique unlanded commits; `None`
-    /// when the observer could not decide (DR-LW-06).
+    /// when the observer could not decide.
     pub unique_unlanded_commits: Option<bool>,
     /// The tree hash of HEAD, when the observer could read it.
     pub tree: Option<String>,
@@ -347,7 +347,7 @@ impl CommandHandler for ObserveWorkspace {
 }
 
 /// Retirement is the explicit operator action that ends reuse. No
-/// command or automated path deletes a Workspace (DR-LW-11); the
+/// command or automated path deletes a Workspace; the
 /// record and every observed fact survive retirement.
 struct RetireWorkspace {
     store: Arc<dyn WorkspaceStore>,

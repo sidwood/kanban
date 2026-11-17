@@ -1,10 +1,10 @@
-//! Shell preference operations (KAN-S5-US1, KAN-S5-US3): how the
+//! Shell preference operations: how the
 //! operator keeps the surface arranged — the navigation rail's
 //! collapse, and which board columns are collapsed to their rail in
 //! each scope. The arrangement is per-operator data in the
 //! authoritative store, never browser state, so it survives a reload
 //! and a new window. A Saved View owns hidden columns and expanded
-//! groups (DR-BP-05); these are the decisions no view owns, and one
+//! groups; these are the decisions no view owns, and one
 //! update replaces the whole record so writing one never drops the
 //! other. Nothing here touches workflow: the preferences are
 //! presentation, and no Ticket, run, or review reads them.

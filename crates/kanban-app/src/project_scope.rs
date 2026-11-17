@@ -1,4 +1,4 @@
-//! The unified Project timeline identity (KAN-T79-AC1, KAN-T79-AC2):
+//! The unified Project timeline identity:
 //! every project-scoped command resolves one numeric Project identity
 //! through the Project store before any durable write, and every
 //! writer derives the same canonical timeline scope from that

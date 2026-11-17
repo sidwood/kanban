@@ -1,12 +1,12 @@
 //! Dispatch Request commands and queries: create a durable request,
-//! claim it atomically, and list the queue in deterministic order
-//! (KAN-S9-US1, DR-EP-08, DR-HB-14, DR-HB-16). Capacity evaluation
-//! is KAN-T37's; the claim writes the decision inside one storage
+//! claim it atomically, and list the queue in deterministic order.
+//! Capacity evaluation
+//! has its own module; the claim writes the decision inside one storage
 //! transaction so concurrent claimants see exactly one winner.
 //! Creating a request wakes the Project Coordinator after the write
 //! commits and never launches an implementation agent. Every claim
 //! answers the execution admission invariant on the Ticket's current
-//! state before capacity is read (KAN-T138).
+//! state before capacity is read.
 
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};

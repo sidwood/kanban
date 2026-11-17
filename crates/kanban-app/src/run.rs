@@ -1,11 +1,11 @@
 //! Run commands and queries: acknowledge the run of a claimed Dispatch
 //! Request with its requested and effective profile snapshots, and
-//! list a Project's runs (KAN-S9-US3, DR-EP-04). The snapshots freeze
+//! list a Project's runs. The snapshots freeze
 //! at the mint — the effective resolution applies the fallback policy
 //! over the catalogue as it stands — and a later catalogue change
-//! never rewrites them (DR-EP-05). Every acknowledgement answers the
+//! never rewrites them. Every acknowledgement answers the
 //! execution admission invariant on the Ticket's current state before
-//! a run is minted (KAN-T138).
+//! a run is minted.
 
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -104,10 +104,10 @@ impl Core {
     }
 }
 
-/// Serves `run.acknowledge` (DR-HB-15): the Coordinator acknowledges
+/// Serves `run.acknowledge`: the Coordinator acknowledges
 /// the run of a claim it holds, and the core freezes the requested and
 /// effective profile snapshots with the fallback transitions between
-/// them (DR-EP-04).
+/// them.
 struct AcknowledgeRun {
     runs: Arc<dyn RunStore>,
     requests: Arc<dyn DispatchStore>,
@@ -155,7 +155,7 @@ impl CommandHandler for AcknowledgeRun {
         }
         // The snapshots freeze the catalogue as it stands at the mint:
         // the requested entry under the assignment's own name, and the
-        // entry the fallback policy resolves to (DR-EP-04, DR-EP-05).
+        // entry the fallback policy resolves to.
         let (requested, effective_snapshot, fallback_path) = if let Some(reviewer) = reviewer {
             let restore = |p: &ProfileSnapshotRecord| {
                 ProfileSnapshot::restore(

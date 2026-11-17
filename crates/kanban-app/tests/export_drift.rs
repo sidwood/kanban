@@ -1,5 +1,5 @@
 //! App gate for export drift reporting through the shipped
-//! local-filesystem adapter and real SQLite persistence (KAN-T35):
+//! local-filesystem adapter and real SQLite persistence:
 //! drift between the exported Markdown on disk and the current
 //! planning state is reported on demand.
 

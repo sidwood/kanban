@@ -1,6 +1,6 @@
 //! Criterion evidence binding at a reviewed code tip. Every event
 //! lands on the owning Ticket's Project timeline, resolved from the
-//! Ticket itself (KAN-T138-AC4, KAN-S2-US1).
+//! Ticket itself.
 
 use std::sync::Arc;
 
@@ -247,7 +247,7 @@ fn encode(ticket_id: u64, binding: &CriterionBinding) -> Result<Value, ApiError>
 /// announcement until the mutation commits, so a refused or
 /// rolled-back write says nothing; what lands carries the Ticket and
 /// the criterion, which is what a surface counting progress from these
-/// bindings needs to read them again (KAN-T137-AC7).
+/// bindings needs to read them again.
 fn announce(effects: &dyn CommandEffects, ticket_id: u64, binding: &CriterionBinding) {
     emit_catalogued(
         effects,

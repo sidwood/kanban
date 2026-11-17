@@ -1,8 +1,8 @@
 //! Export commands and queries: render Plans, Specs, and Tickets as
 //! deterministic Markdown — stable ids, ordering, and formatting —
 //! for a configured directory within the Seed, and report drift
-//! between those exports and the current planning state on demand
-//! (KAN-S6-US5). Exports never commit, push, or stage anything:
+//! between those exports and the current planning state on demand.
+//! Exports never commit, push, or stage anything:
 //! rendering is pure, and the only effect a render performs is the
 //! atomic file replacement its port performs.
 
@@ -323,8 +323,7 @@ fn kind_name(kind: TicketKind) -> &'static str {
 /// service wires the local-filesystem adapter; tests steer an
 /// in-memory one. `replace` is the only mutating call the export
 /// surface ever performs, and the port holds no git capability at
-/// all, so an export can never commit, push, or stage anything
-/// (KAN-T35-AC3, DR-LW-13).
+/// all, so an export can never commit, push, or stage anything.
 pub trait ExportFiles: Send + Sync {
     /// Replace the file at `path` with `contents` atomically: a
     /// reader sees either the previous bytes or the complete new
@@ -368,8 +367,7 @@ impl ExportContext {
 
 /// The configured export directory within the Seed: a relative path
 /// without parent traversal, joined onto the Project's Seed
-/// Workspace, so an export can never write outside the Seed
-/// (DR-LW-12).
+/// Workspace, so an export can never write outside the Seed.
 fn export_root(project: &Project, directory: &str) -> Result<PathBuf, ApiError> {
     let trimmed = directory.trim();
     let refused = || {

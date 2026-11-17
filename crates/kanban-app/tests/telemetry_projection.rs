@@ -1,4 +1,4 @@
-//! App gate for the Herdr telemetry projection (KAN-T40): push
+//! App gate for the Herdr telemetry projection: push
 //! events append to the timeline as telemetry while workflow state
 //! stays untouched, whatever the events claim.
 

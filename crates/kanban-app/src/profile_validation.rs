@@ -1,7 +1,6 @@
-//! The invalid-profile loop of the planning diagnostics (KAN-T38,
-//! KAN-S7-US4, DR-PS-18): the stored execution profile catalogue
-//! feeds the diagnostics seam KAN-T16 left open, and the graph
-//! approval gate KAN-T23 owns refuses a graph whose Tickets carry
+//! The invalid-profile loop of the planning diagnostics: the stored
+//! execution profile catalogue feeds the open diagnostics seam, and
+//! the graph approval gate refuses a graph whose Tickets carry
 //! assignments nothing can execute. These tests drive the application
 //! core the way the service wires it — Plans, Specs, Tickets,
 //! proposals, and catalogue rows over in-memory stores — with
@@ -324,7 +323,7 @@ mod invalid_profile_diagnostics {
         let ticket = implementation(&harness.core, spec, "CORE-S1-US1", "key-ticket");
         define(&harness.core, "standard", "key-profile");
         assign(&harness.core, ticket, "standard", 1, "key-assign");
-        // Retirement never rewrites the assignment (DR-EP-05); the
+        // Retirement never rewrites the assignment; the
         // reference now names an entry out of the assignable catalogue.
         retire(&harness.core, "standard", 1, "key-retire");
         let (plan, _) = plan_over(&harness.core, &[number], "key-plan");
@@ -338,7 +337,7 @@ mod invalid_profile_diagnostics {
                 "blocking": true,
             }),
             "the catalogue changed under the assignment, and the Plan's \
-             diagnostics say so (DR-EP-03, DR-PS-18)"
+             diagnostics say so"
         );
     }
 

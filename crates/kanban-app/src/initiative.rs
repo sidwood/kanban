@@ -1,6 +1,6 @@
 //! Initiative commands and the query behind the management
-//! surface: create, rename, archive, and list (KAN-S1-US3,
-//! KAN-S1-US6). Every change appends a timeline event in the same
+//! surface: create, rename, archive, and list. Every change appends a
+//! timeline event in the same
 //! write, archived is terminal, and no delete exists.
 
 use std::sync::Arc;

@@ -1,6 +1,6 @@
 //! Every committed criterion-binding change announces itself, so a
-//! mounted surface showing completion progress can read it again
-//! (KAN-T137-AC7, KAN-S2-US1, KAN-S5-US7). A refused change announces
+//! mounted surface showing completion progress can read it again.
+//! A refused change announces
 //! nothing: the mutation is discarded and there is nothing to say.
 
 mod common;

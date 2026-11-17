@@ -1,5 +1,5 @@
 //! Ticket review and criterion sequence required before ordinary
-//! landing (KAN-T52 G5/G6, KAN-S10-US7).
+//! landing review and criterion sequence.
 
 use std::path::Path;
 use std::sync::Arc;

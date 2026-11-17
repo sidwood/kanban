@@ -1,5 +1,5 @@
 //! Evidence commands and queries: attach managed files or repository
-//! references, and list items as a safe read (KAN-S2-US4).
+//! references, and list items as a safe read.
 
 use std::sync::Arc;
 

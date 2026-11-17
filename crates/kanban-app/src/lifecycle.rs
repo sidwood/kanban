@@ -2,15 +2,16 @@
 //! commands — park, unpark, schedule, cancel, review decisions,
 //! prioritise, and edit — every one guarded by the domain's
 //! transition, ownership, and readiness rules, and the one audited
-//! emergency override recovery uses to move past them (KAN-S4-US6,
-//! DR-LC-06 to DR-LC-10). A drag arriving through this layer is a
+//! emergency override recovery uses to move past them. A drag
+//! arriving through this layer is a
 //! human's, so it serves Task Tickets and refuses Implementation and
 //! Bug Tickets with the explanation that their transitions are
 //! agent-owned; the named commands serve every kind because they are
 //! commands, not drags. Every change appends its timeline row inside
 //! the same write as the row change, and the override's row records
 //! who ran it, what moved, and why. Readiness stays the computed
-//! projection KAN-T20 owns; these commands read it and never widen it.
+//! dependency projection owns; these commands read it and never widen
+//! it.
 
 use std::sync::Arc;
 
@@ -157,9 +158,9 @@ impl LifecycleContext {
         Ok((project, ticket))
     }
 
-    /// The readiness these commands answer: the projection KAN-T20
-    /// computes from the Ticket's dependencies and external blockers,
-    /// read fresh, never widened.
+    /// The readiness these commands answer: the projection computed
+    /// from the Ticket's dependencies and external blockers, read
+    /// fresh, never widened.
     fn readiness_of(&self, ticket: &Ticket) -> Result<Readiness, ApiError> {
         let mut states = Vec::new();
         for edge in TicketDependencyGraph::restore(self.dependencies.list_dependencies()?)
@@ -245,8 +246,8 @@ impl LifecycleContext {
     /// operator set, landing everything it owes together: the domain
     /// move, the Ticket row and the Schedule row under the Ticket's
     /// version guard, the timeline row naming the Schedule's facts,
-    /// and the live announcement of the record the command returns
-    /// (DR-SA-01, DR-SA-03). A refused movement writes nothing.
+    /// and the live announcement of the record the command returns.
+    /// A refused movement writes nothing.
     fn land_scheduled(
         &self,
         project: &Project,
@@ -343,8 +344,7 @@ impl Core {
 
 /// Serves `ticket.transition`: the drag surface. The operator's
 /// transport is a human's, so the drag serves Task Tickets and refuses
-/// Implementation and Bug Tickets with the ownership explanation
-/// (DR-LC-07, DR-LC-08).
+/// Implementation and Bug Tickets with the ownership explanation.
 struct TransitionTicket(LifecycleContext);
 
 impl CommandHandler for TransitionTicket {
@@ -380,7 +380,7 @@ impl CommandHandler for TransitionTicket {
     }
 }
 
-/// Serves `ticket.park` (DR-LC-09).
+/// Serves `ticket.park`.
 struct ParkTicket(LifecycleContext);
 
 impl CommandHandler for ParkTicket {
@@ -415,7 +415,7 @@ impl CommandHandler for ParkTicket {
     }
 }
 
-/// Serves `ticket.unpark` (DR-LC-09).
+/// Serves `ticket.unpark`.
 struct UnparkTicket(LifecycleContext);
 
 impl CommandHandler for UnparkTicket {
@@ -450,10 +450,10 @@ impl CommandHandler for UnparkTicket {
     }
 }
 
-/// Serves `ticket.schedule` (DR-LC-09): hold qualified work until its
+/// Serves `ticket.schedule`: hold qualified work until its
 /// activation, optionally carrying the one-time Schedule — activation
 /// instant, timezone, eligible profile — that makes the Ticket ready
-/// when its moment arrives (DR-SA-01, DR-SA-03).
+/// when its moment arrives.
 struct ScheduleTicket(LifecycleContext);
 
 impl CommandHandler for ScheduleTicket {
@@ -525,8 +525,8 @@ impl CommandHandler for ScheduleTicket {
     }
 }
 
-/// Serves `ticket.cancel` (DR-LC-09). Cancelled is terminal and absent
-/// from the active board (DR-LC-02).
+/// Serves `ticket.cancel`. Cancelled is terminal and absent
+/// from the active board.
 struct CancelTicket(LifecycleContext);
 
 impl CommandHandler for CancelTicket {
@@ -561,8 +561,8 @@ impl CommandHandler for CancelTicket {
     }
 }
 
-/// Serves `ticket.review`: one explicit human review decision
-/// (DR-LC-09). The review flows that stage findings are KAN-S10's.
+/// Serves `ticket.review`: one explicit human review decision.
+/// The review flows that stage findings have their own surface.
 struct ReviewTicket(LifecycleContext);
 
 impl CommandHandler for ReviewTicket {
@@ -616,7 +616,7 @@ impl CommandHandler for ReviewTicket {
     }
 }
 
-/// Serves `ticket.prioritise` (DR-LC-09, DR-LC-12).
+/// Serves `ticket.prioritise`.
 struct PrioritiseTicket(LifecycleContext);
 
 impl CommandHandler for PrioritiseTicket {
@@ -654,7 +654,7 @@ impl CommandHandler for PrioritiseTicket {
 }
 
 /// Serves `ticket.edit`: the title a Bug or Task carries or the slice
-/// description an Implementation carries (DR-LC-09). Each kind sends
+/// description an Implementation carries. Each kind sends
 /// exactly the field it owns.
 struct EditTicket(LifecycleContext);
 
@@ -713,7 +713,7 @@ impl CommandHandler for EditTicket {
 }
 
 /// Serves `ticket.emergency.override`: recovery's one audited way past
-/// the rules (DR-LC-10). The timeline row records who ran it, what
+/// the rules. The timeline row records who ran it, what
 /// moved, and why; no unrestricted drag exists beside it.
 struct EmergencyOverride(LifecycleContext);
 
@@ -1484,7 +1484,7 @@ mod lifecycle_commands {
         assert_eq!(moved["state"], json!("ready"));
 
         // An external blocker holds work back from starting just the
-        // same (DR-DE-04).
+        // same.
         let chore = task(&harness, "key-chore");
         harness.rows.seed_blocker(chore, "The vendor SDK 4 upgrade");
         harness
@@ -1572,7 +1572,7 @@ mod lifecycle_commands {
         assert_eq!(
             schedules[0].next_activation(),
             "2026-09-10T09:00:00.000Z",
-            "an offset activation instant stores as UTC (DR-SA-01)"
+            "an offset activation instant stores as UTC"
         );
         assert_eq!(schedules[0].timezone().as_str(), "Europe/Amsterdam");
         assert_eq!(schedules[0].profile().as_str(), "standard");

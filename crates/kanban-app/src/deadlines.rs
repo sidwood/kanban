@@ -1,9 +1,9 @@
-//! Stall and missing-result deadlines (KAN-S8-US4, DR-HB-11): a
+//! Stall and missing-result deadlines: a
 //! Project's configured deadlines turn observed role activity into
 //! attention signals when breached. Evaluation is a projection —
 //! signals carry facts about observation, never a verdict or a
-//! workflow transition (DR-HB-04) — and the consumer that persists
-//! them as Attention items lands in KAN-S11.
+//! workflow transition — and the consumer that persists
+//! them as Attention items lands elsewhere.
 
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, SystemTime};
@@ -13,14 +13,14 @@ use serde_json::{Value, json};
 
 use crate::telemetry::AttentionSignal;
 
-/// The reason a stall deadline carries (KAN-T41-AC3).
+/// The reason a stall deadline carries.
 pub const STALL_DEADLINE_REASON: &str = "stall_deadline_breached";
 
-/// The reason a missing-result deadline carries (KAN-T41-AC3).
+/// The reason a missing-result deadline carries.
 pub const MISSING_RESULT_DEADLINE_REASON: &str = "missing_result_deadline_breached";
 
 /// The deadlines one Project faces: per-Project settings with global
-/// defaults (KAN-S8 implementation decisions).
+/// defaults (the implementation decisions the observation rows carry).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DeadlineConfig {
     stall: Duration,
@@ -67,7 +67,7 @@ impl From<&HerdrGlobalDefaults> for DeadlineConfig {
 }
 
 impl Default for DeadlineConfig {
-    /// The global defaults (KAN-S8-US4): an hour of quiet before a
+    /// The global defaults: an hour of quiet before a
     /// working role is stalled, two hours without a result before a
     /// settled one is result-missing.
     fn default() -> Self {
@@ -86,7 +86,7 @@ struct RoleDeadlines {
 }
 
 /// Watches one Project's observed session and emits attention
-/// signals as its deadlines breach (KAN-T41-AC3).
+/// signals as its deadlines breach.
 ///
 /// Events arrive as observed push telemetry with the observation
 /// time as a value; kinds Kanban does not recognise still count as
@@ -95,7 +95,7 @@ struct RoleDeadlines {
 /// deadline, a role whose result arrived faces neither, and a role
 /// whose tab exited faces nothing. Evaluation is pure: a breach is
 /// reported on every `evaluate` while it holds, and deduplication
-/// into Attention items belongs to the KAN-S11 consumer.
+/// into Attention items belongs to the attention projection.
 pub struct DeadlineMonitor {
     config: DeadlineConfig,
     roles: HashMap<String, RoleDeadlines>,

@@ -1,10 +1,10 @@
-//! The story coverage query: the executable gate's evaluation surface
-//! (KAN-S3-US6). `spec.coverage.check` reads the story scope one
+//! The story coverage query: the executable gate's evaluation surface.
+//! `spec.coverage.check` reads the story scope one
 //! pinned Spec version claims and checks proposed story-linked
 //! criteria against it — the same rules graph approval enforces
-//! (DR-PS-13 to DR-PS-15, T23) — reporting the coverage gaps and rule
-//! refusals the planning surfaces render (T16) before any graph
-//! becomes executable (DR-PS-14).
+//! gate — reporting the coverage gaps and rule
+//! refusals the planning surfaces render before any graph
+//! becomes executable.
 
 use std::sync::Arc;
 
@@ -127,7 +127,7 @@ impl Core {
     }
 
     /// Register the coverage matrix query — the story-to-criterion-
-    /// to-Ticket view of one Spec version (DR-PS-18) — resolving the
+    /// to-Ticket view of one Spec version — resolving the
     /// Spec and its Project through the Spec stores and the claims
     /// through the Ticket store.
     pub fn register_coverage_matrix(
@@ -229,8 +229,7 @@ impl QueryHandler for CoverageMatrix {
 
 /// Every story-linked criterion one Ticket claims: an Implementation
 /// claims through its criteria, a qualified Bug through its
-/// qualification's criteria (DR-TK-09), and a Task claims nothing
-/// (DR-TK-07).
+/// qualification's criteria, and a Task claims nothing.
 pub(crate) fn claimed_criteria(ticket: &kanban_domain::Ticket) -> Vec<&AcceptanceCriterion> {
     match ticket.bug() {
         Some(bug) => bug
@@ -327,7 +326,7 @@ mod executable_gate {
                 "refused": [],
                 "executable": false,
             }),
-            "the gaps are listed in scope order and the gate refuses (DR-PS-14)"
+            "the gaps are listed in scope order and the gate refuses"
         );
     }
 
@@ -336,7 +335,7 @@ mod executable_gate {
         let harness = spec_harness();
         let spec = spec_with_stories(&harness.core, STORIES, "key-author");
         // Approving freezes version one; the check pins it like a
-        // Ticket graph would (DR-PS-11).
+        // Ticket graph would.
         let approved = harness
             .core
             .command(
@@ -375,7 +374,7 @@ mod executable_gate {
                 "refused": [],
                 "executable": true,
             }),
-            "claims accumulate across criteria (DR-PS-14)"
+            "claims accumulate across criteria"
         );
     }
 
@@ -411,7 +410,7 @@ mod executable_gate {
                     "reason": "unlinked",
                 }
             ]),
-            "an unlinked criterion never exists (DR-PS-13)"
+            "an unlinked criterion never exists"
         );
         assert_eq!(response["executable"], json!(false));
     }
@@ -447,7 +446,7 @@ mod executable_gate {
                     "reason": "technical_command",
                 }
             ]),
-            "commands are Verification Steps, never criteria (DR-PS-15)"
+            "commands are Verification Steps, never criteria"
         );
         assert_eq!(response["executable"], json!(false));
     }
@@ -685,7 +684,7 @@ mod coverage_matrix {
                     },
                 ],
             }),
-            "the matrix renders story, criterion, and Ticket together (DR-PS-18)"
+            "the matrix renders story, criterion, and Ticket together"
         );
     }
 
@@ -831,7 +830,7 @@ mod coverage_matrix {
 
     /// Supersede version one and approve a second version whose
     /// content reuses the same story ids — the shape a replan of
-    /// unchanged stories mints (DR-PS-11).
+    /// unchanged stories mints.
     fn reused_id_version_two(core: &crate::dispatch::Core, spec: u64) {
         core.command(
             "spec.version.supersede",
@@ -945,7 +944,7 @@ mod coverage_matrix {
                 (third, "Claims stay on their version.".to_owned()),
             ],
             "Tickets pinned to version one never satisfy version two's \
-             executable coverage (KAN-T117-AC1)"
+             executable coverage"
         );
         assert!(
             !claims
@@ -1020,7 +1019,7 @@ mod coverage_matrix {
                 },
             ]),
             "version one keeps its own pinned claims; the reused story ids \
-             never borrow another version's Tickets (KAN-T117-AC2)"
+             never borrow another version's Tickets"
         );
         let current = harness
             .core
@@ -1054,7 +1053,7 @@ mod coverage_matrix {
         assert!(
             !claims.iter().any(|(ticket, _)| *ticket == first),
             "a cancelled Ticket never satisfies current executable coverage \
-             (KAN-T117-AC3)"
+            "
         );
         assert!(
             claims.iter().any(|(ticket, _)| *ticket == second),
@@ -1088,7 +1087,7 @@ mod coverage_matrix {
                 (second, "The gate runs before execution.".to_owned()),
             ],
             "the cancelled member stays visible in its version's history \
-             (KAN-T117-AC3)"
+            "
         );
     }
 

@@ -1,4 +1,4 @@
-//! Herdr observation settings and connection diagnostics (KAN-S8).
+//! Herdr observation settings and connection diagnostics.
 
 use std::sync::Arc;
 
@@ -59,7 +59,7 @@ pub trait HerdrDiagnostics: Send + Sync {
     /// The current diagnostics for one Project's Herdr binding: the
     /// session the Project selected, if any, the product workspace,
     /// and the target Herdr workspace, resolved together so identity
-    /// never escapes the effective session (DR-HB-19).
+    /// never escapes the effective session.
     fn for_project(
         &self,
         project_id: u64,

@@ -1,4 +1,4 @@
-//! App gate for standalone Bug landing (KAN-T52): a Bug with no
+//! App gate for standalone Bug landing: a Bug with no
 //! active Spec may land through the Seed; an attached Spec is refused.
 
 mod common;

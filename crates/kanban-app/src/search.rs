@@ -1,4 +1,4 @@
-//! The global search query (DR-BP-17): one read-only projection of
+//! The global search query: one read-only projection of
 //! every Initiative, Project, Plan, Spec, and Ticket through the
 //! domain's matching and ordering rules. The query gathers each
 //! entity beside the facts its identifier and text resolve, hands

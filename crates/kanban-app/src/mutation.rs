@@ -1,6 +1,6 @@
 //! The mutation guard's inputs: payload validation, the required
 //! mutation context, and the durable record of spent idempotency
-//! keys (DR-SS-03).
+//! keys.
 
 #[cfg(any(test, feature = "test-support"))]
 use std::collections::HashMap;
@@ -147,8 +147,7 @@ impl RecordedOutcome {
     /// whose operation-aware fingerprint is `fingerprint`. An outcome
     /// recorded before operation awareness names no operation, so it
     /// can never prove which request spent the key: it replays
-    /// nothing, not even the request that may have spent it
-    /// (KAN-T135).
+    /// nothing, not even the request that may have spent it.
     pub fn replays(&self, fingerprint: &str) -> bool {
         self.fingerprint == fingerprint
     }
@@ -248,7 +247,7 @@ impl MutationSpan for MemoryMutationSpan<'_> {
 pub type PostCommitEffect = Box<dyn FnOnce() + Send>;
 
 /// One write a refused command still owes after its mutation is
-/// discarded: the durable record of the refusal (DR-LW-07).
+/// discarded: the durable record of the refusal.
 pub type PostDiscardWrite = Box<dyn FnOnce() + Send>;
 
 /// What `apply` reports alongside its response: the events the

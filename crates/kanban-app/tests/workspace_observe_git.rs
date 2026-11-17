@@ -1,5 +1,5 @@
 //! App gate for workspace observation through the shipped git observer
-//! and real SQLite persistence (KAN-T31).
+//! and real SQLite persistence.
 
 mod common;
 
@@ -29,7 +29,7 @@ fn git(dir: &Path, args: &[&str]) {
 
 /// Initialise the fixture repository on `main` under the hostile
 /// `init.defaultBranch` GitHub runners carry, so the suite never
-/// depends on the host's default branch (KAN-T136-AC1).
+/// depends on the host's default branch.
 fn git_init(dir: &Path) {
     common::git_test::git(dir, &["init", "-b", "main"]);
 }

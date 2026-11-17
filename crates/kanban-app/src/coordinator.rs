@@ -1,15 +1,15 @@
-//! The Coordinator execution loop (KAN-S9-US2, DR-HB-15): claim a
+//! The Coordinator execution loop: claim a
 //! Dispatch Request, select capacity, prepare a Workspace under the
 //! reuse rules, launch the implementer through Herdr, and acknowledge
 //! the run. Kanban wakes the Coordinator; only the Coordinator loop
-//! prompts an implementation agent (DR-HB-16). The whole pass is one
+//! prompts an implementation agent. The whole pass is one
 //! reservation: the loop holds the core's mutation gate from the
 //! execution admission invariant through the launch that invariant
 //! authorises, so a competing command — an operator's cancellation,
 //! an archive, a new blocker — commits wholly before that admission
 //! or wholly after the run is acknowledged. A refused pass therefore
 //! reserves nothing: no Lane, no claim, no Capability, no capacity,
-//! and no launch (KAN-T138).
+//! and no launch.
 
 use std::sync::Arc;
 
@@ -33,7 +33,7 @@ use crate::timeline::TimelineEnvelope;
 use crate::workspace::WorkspaceStore;
 
 /// The closed vocabulary of Coordinator loop steps recorded on the
-/// timeline with run and role correlation (KAN-T46-AC2).
+/// timeline with run and role correlation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CoordinatorStep {
     /// The Ticket was seated in a Lane before the claim.
@@ -79,8 +79,7 @@ pub struct ImplementerLaunch {
 }
 
 /// Launches implementation agents through Herdr. Only the Coordinator
-/// loop uses this port; Kanban never prompts implementers elsewhere
-/// (DR-HB-16).
+/// loop uses this port; Kanban never prompts implementers elsewhere.
 pub trait CoordinatorHerdr: Send + Sync {
     /// Prompt the implementer role tab. Returns whether Herdr accepted
     /// the launch.
@@ -120,8 +119,8 @@ pub struct CoordinatorLoopOutcome {
     pub claimed: bool,
 }
 
-/// The Coordinator execution loop the service drives after a wake
-/// (DR-HB-15). It calls the same commands the Coordinator would over
+/// The Coordinator execution loop the service drives after a wake.
+/// It calls the same commands the Coordinator would over
 /// MCP, records each step on the timeline, and launches the
 /// implementer only through the Herdr port.
 pub struct CoordinatorLoop {

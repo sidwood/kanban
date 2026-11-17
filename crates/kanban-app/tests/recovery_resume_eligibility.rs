@@ -1,4 +1,4 @@
-//! Recovery resume eligibility (KAN-T142, KAN-S13-US1): a terminal
+//! Recovery resume eligibility: a terminal
 //! Ticket or an archived Project refuses a resume intent and is never
 //! advertised as an available choice, an invalidation landing between
 //! acceptance and delivery stops the delivery without erasing the
@@ -292,7 +292,7 @@ fn prompts(fixture: &ScriptedSession) -> usize {
         .count()
 }
 
-/// KAN-T142-AC1.
+/// A terminal Ticket or archived Project refuses a fresh intent.
 #[test]
 fn a_terminal_ticket_or_archived_project_refuses_a_new_resume_intent() {
     for invalidation in ["cancelled", "archived"] {
@@ -356,7 +356,7 @@ fn a_terminal_ticket_or_archived_project_refuses_a_new_resume_intent() {
     }
 }
 
-/// KAN-T142-AC3: the audited `ticket.emergency.override` is a
+/// The audited `ticket.emergency.override` is a
 /// separate command with its own operator and reason. A summary that
 /// announces an override is still only a summary.
 #[test]
@@ -384,7 +384,7 @@ fn a_resume_summary_claiming_an_override_still_refuses_a_cancelled_ticket() {
     assert_eq!(recovery_rows(&h), (0, 0, 0));
 }
 
-/// KAN-T142-AC2: the production delivery consumer runs against a
+/// The production delivery consumer runs against a
 /// session that would accept the prompt, so only recovery's own
 /// current-state check can prevent it.
 #[test]
@@ -445,7 +445,7 @@ fn a_cancellation_after_acceptance_stops_the_delivery_without_erasing_it() {
     assert_eq!(choices(&h, run)["pending_resume"], false);
 }
 
-/// KAN-T142-AC3.
+/// Eligible recovery resumes once and grants no lifecycle override.
 #[test]
 fn eligible_recovery_resumes_once_and_grants_no_lifecycle_override() {
     let (h, run, ticket) = attempting();
@@ -509,8 +509,8 @@ fn eligible_recovery_resumes_once_and_grants_no_lifecycle_override() {
     );
 }
 
-/// KAN-T142-AC3, KAN-T142-AC4: `ticket.emergency.override` names who
-/// ran it and why, and is the one audited way back.
+/// `ticket.emergency.override` names who ran it and why, and is the
+/// one audited way back.
 #[test]
 fn only_the_explicit_lifecycle_override_restores_a_cancelled_attempt() {
     let (h, run, ticket) = attempting();
@@ -564,7 +564,7 @@ fn only_the_explicit_lifecycle_override_restores_a_cancelled_attempt() {
     assert_eq!(recovery_rows(&h), (1, 1, 1));
 }
 
-/// KAN-T142-AC4: a retry stays available for a cancelled Ticket
+/// A retry stays available for a cancelled Ticket
 /// because it queues a replacement request rather than reusing the
 /// old authority, so ordinary admission — not recovery — is what
 /// refuses that replacement's claim.
@@ -635,7 +635,7 @@ fn resume_prompt(delivery: &PendingRunResume) -> PromptRequest {
     }
 }
 
-/// KAN-T142-AC2: an invalidation raised while a delivery holds its
+/// An invalidation raised while a delivery holds its
 /// authorisation cannot commit inside that window, so the prompt that
 /// window sends was authorised by state that still held when it went
 /// out — and the operator's own change still lands the moment the
@@ -729,7 +729,7 @@ fn a_lifecycle_invalidation_cannot_commit_inside_an_authorised_delivery() {
     }
 }
 
-/// KAN-T142-AC4: the query reports a pending intent for as long as
+/// The query reports a pending intent for as long as
 /// the delivery row is pending — including the interval after an
 /// invalidation, when no new resume may be accepted and the queued
 /// one has not yet reached its disposition.
@@ -945,7 +945,7 @@ fn time_shutdown(observer: &Arc<HerdrObserver>) -> Duration {
     started.elapsed()
 }
 
-/// KAN-T142-AC2: the live subscription's own connection carries the
+/// The live subscription's own connection carries the
 /// resume prompt, and a Coordinator that keeps pushing complete
 /// event frames answers every read on time while never answering the
 /// request. The delivery holds the mutation gate across that prompt,
@@ -1009,7 +1009,7 @@ fn a_stalled_live_prompt_cannot_hold_an_unrelated_command_past_the_delivery_dead
     );
 }
 
-/// KAN-T142-AC2: the same bound holds when the answer itself dribbles
+/// The same bound holds when the answer itself dribbles
 /// in. A response line assembled one fragment at a time keeps every
 /// read timely, so only a deadline over the whole request releases
 /// the gate — and the intent it failed to deliver stays pending for
@@ -1067,8 +1067,8 @@ fn a_stalled_transient_prompt_releases_the_delivery_gate_when_its_deadline_expir
     assert_eq!(recovery_rows(&h), (1, 1, 1));
 }
 
-/// KAN-T142-AC2, KAN-T78-AC1: the connection a transient delivery
-/// opens is owned like the live one. A shutdown raised while that
+/// The connection a transient delivery opens is owned like the live
+/// one. A shutdown raised while that
 /// connection is blocked on a prompt interrupts it, rather than
 /// waiting out the request deadline with the gate still held.
 #[test]

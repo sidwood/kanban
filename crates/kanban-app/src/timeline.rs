@@ -1,5 +1,5 @@
 //! The typed timeline envelope, the query port, and the query
-//! handler (KAN-S2).
+//! handler.
 
 use kanban_dto::{
     ApiError, TimelineEntityRef, TimelineEventKind, TimelineEventRecord, TimelineQuery,

@@ -2,12 +2,12 @@
 //! complete dependency graph of Tickets against the approved Spec
 //! version it proposes for, approve it through the human gate —
 //! pinning every Ticket in the graph to that Spec content version —
-//! and read the proposals of one Spec back (KAN-S4-US8, DR-PS-16,
-//! DR-PS-17, DR-DE-06). A proposal joins the dependencies the store
+//! and read the proposals of one Spec back. A proposal joins the
+//! dependencies the store
 //! keeps past the install — the registered edges crossing out of its
 //! Tickets across Specs and Projects, never the edges between its own
 //! Tickets, which the install replaces — so recording and the gate
-//! both refuse edges that would close a cycle with them (DR-DE-02).
+//! both refuse edges that would close a cycle with them.
 //! Approval installs
 //! the proposal's edges as the executable graph for the Spec version
 //! in the DependencyStore, replacing every separately registered edge
@@ -19,7 +19,7 @@
 //! install, and timeline rows land in one storage write, so a graph
 //! approval never splits across a crash boundary. The gate also
 //! refuses a graph whose Tickets carry assignments referencing
-//! profiles the catalogue no longer offers (KAN-S7-US4, T38), so
+//! profiles the catalogue no longer offers, so
 //! approval never pins a Ticket nothing can dispatch.
 
 use std::sync::Arc;
@@ -227,7 +227,7 @@ impl GraphContext {
 
     /// The Spec version a proposal names, refusing a version the Spec
     /// does not hold and one that is not approved: only an approved
-    /// version receives a Ticket graph (DR-PS-16).
+    /// version receives a Ticket graph.
     fn approved_version(
         &self,
         spec: &kanban_domain::Spec,
@@ -368,7 +368,7 @@ impl CommandHandler for ProposeGraph {
         TicketGraphProposal::validate(&tickets, &edges).map_err(refuse)?;
         // The proposal joins the dependencies the store keeps past
         // the install, so it records only a graph that can join them
-        // without a cycle (DR-DE-02); approval rechecks against
+        // without a cycle; approval rechecks against
         // whatever the store holds by then.
         enforce_acyclic_with_registered(&edges, &tickets, &self.0.registered()?)
             .map_err(|reason| GraphProposalError::RegisteredCycle { reason })
@@ -449,7 +449,7 @@ impl CommandHandler for ApproveGraph {
         enforce_approvable(&proposal, &registered, &scope, &attached).map_err(refuse)?;
         // The graph's shape holds; the assignments it would execute
         // must resolve too, or approval pins Tickets nothing can
-        // dispatch (KAN-S7-US4).
+        // dispatch.
         let catalogue = crate::profile::catalogue_of(self.0.profiles.as_ref())?;
         enforce_assignable(&catalogue, &attached).map_err(refuse)?;
         // The approval installs the proposal's edges as the executable
@@ -999,8 +999,7 @@ mod registered_cycles {
         // The operator separately registered second → first before
         // the graph was proposed. Both Tickets sit in the graph, so
         // the approval's install replaces the leftover edge instead
-        // of joining it; recording refuses no valid replacement
-        // (DR-DE-02).
+        // of joining it; recording refuses no valid replacement.
         proposals.dependencies().seed_edge(edge(second, first));
 
         let recorded = harness
@@ -1055,7 +1054,7 @@ mod registered_cycles {
         let (first, second) = covered_pair(&harness.core, spec);
         // A standing Ticket outside the graph carries the chain
         // second → outside → first across the boundary, the way a
-        // cross-Spec or cross-Project edge would (DR-DE-02).
+        // cross-Spec or cross-Project edge would.
         let standing = harness
             .core
             .command(
@@ -1271,7 +1270,7 @@ mod executable_graph {
         assert_eq!(
             edges,
             vec![edge(first, second)],
-            "approval installs the proposal edges (DR-PS-17, Sid ruling 3)"
+            "approval installs the proposal edges (Sid ruling 3)"
         );
         let waiting = harness
             .core
@@ -1300,7 +1299,7 @@ mod executable_graph {
                 "from_number": first,
                 "from_state": "draft",
             }}]),
-            "readiness runs on the installed graph (KAN-S4-US8)"
+            "readiness runs on the installed graph"
         );
         let ready = harness
             .core
@@ -1785,7 +1784,7 @@ mod graph_proposal_recording {
                 "edges": [{ "from_ticket": first, "to_ticket": second }],
                 "version": 1,
             }),
-            "the proposal is recorded against the approved version (DR-PS-16)"
+            "the proposal is recorded against the approved version"
         );
 
         let listed = harness
@@ -2306,7 +2305,7 @@ mod graph_approval {
             assert_eq!(
                 read["pinned_spec_version"],
                 json!(1),
-                "approval pins every Ticket in the graph (DR-DE-06)"
+                "approval pins every Ticket in the graph"
             );
             assert_eq!(read["spec_id"], json!(spec));
         }
@@ -2631,7 +2630,7 @@ mod later_versions {
     }
 
     /// Rewrite one stored Ticket row to reference the predecessor a
-    /// reassignment created it from (DR-DE-07), the way the
+    /// reassignment created it from, the way the
     /// reassignment command writes the reference.
     fn carry_predecessor(harness: &TicketHarness, id: u64, predecessor: u64) {
         let standing = harness
@@ -2898,7 +2897,7 @@ mod later_versions {
             .expect("the first graph approves");
         second_version(&harness.core, spec);
         // Reassignment replaces the first slice: the original turns
-        // superseded and the replacement references it (DR-DE-07).
+        // superseded and the replacement references it.
         let replacement = implementation(
             &harness.core,
             spec,
@@ -3163,7 +3162,7 @@ mod pinning {
         let response = harness
             .core
             .command("ticket.spec.move", &moved(bug, destination, 1, "key-move"))
-            .expect("a draft, unpinned Ticket moves (DR-DE-05)");
+            .expect("a draft, unpinned Ticket moves");
 
         assert_eq!(response["spec_id"], json!(destination));
         assert_eq!(response["version"], json!(2));
@@ -3254,7 +3253,7 @@ mod pinning {
                 "ticket.spec.move",
                 &moved(tickets[0], destination, 2, "key-move"),
             )
-            .expect_err("a pinned Ticket stays pinned (DR-DE-06)");
+            .expect_err("a pinned Ticket stays pinned");
 
         assert_eq!(error.code, kanban_dto::ErrorCode::InvalidRequest);
         assert_eq!(

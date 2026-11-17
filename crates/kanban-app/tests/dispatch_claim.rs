@@ -1,5 +1,5 @@
-//! App gate for atomic Dispatch Request claims (KAN-T42-AC1,
-//! KAN-S9-US1, DR-EP-08): requests are durable, exactly one concurrent
+//! App gate for atomic Dispatch Request claims: requests are durable,
+//! exactly one concurrent
 //! claimant wins, and losers remain queued.
 
 use std::sync::Arc;

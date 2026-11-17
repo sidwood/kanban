@@ -4,15 +4,15 @@
 //! actual behaviour, and reporter evidence, a Task with a title, one
 //! subtype of the closed set, a human-or-agent mode, completion
 //! criteria, and optional schedule or due-date timing stored for
-//! KAN-S11 — qualify a Bug and record its vendor-neutral facts, and
-//! read Tickets back per Project (KAN-S4-US1 through KAN-S4-US4).
+//! Qualify a Bug and record its vendor-neutral facts, and
+//! and read Tickets back per Project.
 //! Creation mints the Project's next Ticket number, lands the row
 //! with the counter move and the timeline append in one write, and
 //! announces live; no delete exists. A draft, unpinned Ticket moves
 //! its Spec attachment to another Spec of its own Project, and one
 //! such move carries the replacement criteria an Implementation
-//! claims for the Spec it arrives at, validated against that Spec
-//! (DR-DE-05). Lifecycle transitions and dependencies arrive with
+//! claims for the Spec it arrives at, validated against that Spec.
+//! Lifecycle transitions and dependencies arrive with
 //! their own tickets; readiness stays a computed projection, so
 //! qualifying a Bug never moves its state.
 
@@ -63,7 +63,7 @@ pub trait TicketStore: Send + Sync {
     ) -> Result<Ticket, ApiError>;
     /// Load one Ticket, if it exists.
     fn find(&self, id: TicketId) -> Result<Option<Ticket>, ApiError>;
-    /// Replace one Ticket by reassignment (DR-DE-07): the already
+    /// Replace one Ticket by reassignment: the already
     /// superseded `original` — moved by the domain rule — lands beside
     /// the replacement this write creates, with the minted counter
     /// move and both timeline envelopes, all in one transaction, so a
@@ -532,7 +532,7 @@ impl QueryHandler for GetTicket {
     }
 }
 
-/// Refuse the wire fields one kind does not carry (KAN-S4-US4): a
+/// Refuse the wire fields one kind does not carry: a
 /// Task never sends story-linked criteria, and no other kind sends a
 /// Task's bounded fields. Absence carries no fields at all, so only a
 /// present field is refused.
@@ -1389,7 +1389,7 @@ mod ticket_create {
     }
 
     /// A Bug or Task creation request with the fields a test varies.
-    /// A Bug always carries its quick-capture facts (DR-TK-08).
+    /// A Bug always carries its quick-capture facts.
     /// A Task additionally carries its bounded fields: subtype, mode,
     /// and one completion criterion.
     fn titled(
@@ -1562,7 +1562,7 @@ mod ticket_create {
                 "occurrence_snapshots": [],
                 "evidence_ids": [],
             }),
-            "quick capture lands the capture facts and nothing else (DR-TK-08)"
+            "quick capture lands the capture facts and nothing else"
         );
 
         let attached = harness
@@ -2608,7 +2608,7 @@ mod spec_move {
         let (ticket, destination) = draft_implementation(&harness.core, "key-ticket");
         let criteria = Some(replacement("Tickets claim the Spec they move to."));
 
-        // Graph approval pinned the Ticket (DR-DE-06).
+        // Graph approval pinned the Ticket.
         let standing = harness
             .tickets
             .find(kanban_domain::TicketId::new(ticket))
@@ -2827,7 +2827,7 @@ mod bug_capture {
                         "The landing log names the drop immediately after the merge.",
                 }),
             )
-            .expect("three facts are the whole of quick capture (DR-TK-08)");
+            .expect("three facts are the whole of quick capture");
 
         assert_eq!(created["kind"], json!("bug"));
         assert_eq!(created["state"], json!("draft"));
@@ -2902,7 +2902,7 @@ mod bug_capture {
         assert_eq!(
             qualified["bug"]["qualification"]["severity"],
             json!("critical"),
-            "qualification sets the severity (DR-LC-13)"
+            "qualification sets the severity"
         );
         assert_eq!(
             qualified["bug"]["qualification"]["expected_behaviour"],
@@ -3101,7 +3101,7 @@ mod bug_capture {
                 "uri": "https://example.invalid/issues/12",
                 "label": "The report",
             }]),
-            "the references are vendor-neutral URIs (DR-TK-10)"
+            "the references are vendor-neutral URIs"
         );
         assert_eq!(
             recorded["bug"]["occurrence_snapshots"],

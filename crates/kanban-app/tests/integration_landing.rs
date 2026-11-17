@@ -1,4 +1,4 @@
-//! App gate for Spec integration landing (KAN-T52): Ticket Lanes
+//! App gate for Spec integration landing: Ticket Lanes
 //! land into the Spec integration branch, a final integration review
 //! lands through the Seed, and paths outside that topology are
 //! refused and recorded.

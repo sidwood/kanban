@@ -1,5 +1,5 @@
 //! The Schedule storage port and the activation pass the core
-//! service's scheduler drives (KAN-T53, DR-SA-01 to DR-SA-06). The
+//! service's scheduler drives. The
 //! port lands one Schedule with the Ticket it holds in a single
 //! write, answers which one-time activations have come due on live
 //! Projects, and spends a fired activation atomically under the
@@ -100,8 +100,8 @@ pub struct ActivationReport {
     pub skipped: usize,
 }
 
-/// The activation pass the core service's scheduler owns (DR-SA-03,
-/// DR-SA-06): read every due one-time activation fresh, apply the
+/// The activation pass the core service's scheduler owns: read every
+/// due one-time activation fresh, apply the
 /// domain's activation rule, spend the Schedule whatever the rule did
 /// — a held-back Ticket refuses and waits — and announce each Ticket
 /// the pass made ready. Nothing here owns a clock; the scheduler
@@ -130,7 +130,7 @@ impl ActivationPass {
     /// Ticket the pass made ready on `events`. One refused activation
     /// never stops the pass: it stays waiting and the report counts
     /// it skipped, so the operator's later tick — or the restart pass
-    /// — retries it (DR-SA-06).
+    /// — retries it.
     pub fn fire_due(
         &self,
         now: &str,
@@ -166,9 +166,9 @@ impl ActivationPass {
         Ok(report)
     }
 
-    /// The readiness an activation answers: the projection KAN-T20
-    /// computes from the Ticket's dependencies and external blockers,
-    /// read fresh, never widened.
+    /// The readiness an activation answers: the projection computed
+    /// from the Ticket's dependencies and external blockers, read
+    /// fresh, never widened.
     fn readiness_of(&self, ticket: &Ticket) -> Result<Readiness, ApiError> {
         let mut states = Vec::new();
         for edge in TicketDependencyGraph::restore(self.dependencies.list_dependencies()?)
@@ -375,7 +375,11 @@ mod activation_pass {
         assert_eq!(report.fired, 1);
         assert_eq!(report.skipped, 0);
         let (tickets, _timeline) = harness.rows.snapshot();
-        assert_eq!(tickets[0].state(), TicketState::Ready, "DR-SA-03");
+        assert_eq!(
+            tickets[0].state(),
+            TicketState::Ready,
+            "a due activation makes the Ticket ready"
+        );
         assert_eq!(tickets[0].version(), 3);
         assert_eq!(
             harness.rows.schedules()[0].state(),

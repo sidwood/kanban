@@ -1,8 +1,8 @@
-//! App gate for run profile snapshots (KAN-S9-US3, DR-EP-04): the run
+//! App gate for run profile snapshots: the run
 //! a claimed Dispatch Request mints freezes the requested and the
 //! effective profile values — including the fallback transitions the
 //! effective resolution walked — and no later catalogue change
-//! rewrites them (DR-EP-05).
+//! rewrites them.
 
 use kanban_app::Core;
 use serde_json::{Value, json};
@@ -169,7 +169,7 @@ fn run_lifecycle_snapshots_survive_catalogue_changes() {
     acknowledge(&harness.core, request_id, 2, "key-run").expect("the run acknowledges");
 
     // The catalogue moves on: the snapshotted entry is redefined under
-    // the same name. The run keeps the values it froze (DR-EP-05).
+    // the same name. The run keeps the values it froze.
     let conn = rusqlite::Connection::open(&harness.database_path).expect("the database reopens");
     conn.execute(
         "UPDATE execution_profiles SET model = 'sonnet', version = version + 1

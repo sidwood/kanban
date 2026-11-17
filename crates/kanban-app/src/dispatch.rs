@@ -1,5 +1,5 @@
 //! Routing named commands and queries to their handlers with the
-//! mutation guard in front of every command (DR-SS-02, DR-SS-03).
+//! mutation guard in front of every command.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -228,14 +228,14 @@ impl Core {
 
     /// Serve a named command through the mutation guard: idempotent
     /// replay first, then the optimistic version check, then one
-    /// apply and its outcome inside a single durable span
-    /// (DR-SS-03). The dispatched name is the request's canonical
+    /// apply and its outcome inside a single durable span.
+    /// The dispatched name is the request's canonical
     /// operation identity, so the fingerprint that decides a replay
     /// separates two operations sharing an aggregate and a body
     /// shape. An outcome recorded before that identity existed can
     /// prove nothing about which operation spent its key: the guard
     /// refuses the retry closed, preserving the row for audit, and
-    /// never replays or guesses on its behalf (KAN-T135).
+    /// never replays or guesses on its behalf.
     pub fn command(&self, name: &str, payload: &Value) -> Result<Value, ApiError> {
         let _gate = self.lock_command_gate();
         self.command_authorized(None, name, payload)
@@ -243,7 +243,7 @@ impl Core {
 
     /// Serve a multi-command sequence and the external effect it
     /// authorises as one reservation, holding the mutation gate for
-    /// the whole of it (KAN-T138-AC2). Every command passes through
+    /// the whole of it. Every command passes through
     /// this gate, so a competing one — an operator's cancellation,
     /// say — commits wholly before the reservation reads the state
     /// that authorises it, or wholly after the effect it authorised.
@@ -352,7 +352,7 @@ impl Core {
             // failed no matter what its apply earned, and the writes
             // it deferred to its discard still owe their landing — an
             // invocation that ran is evidence even when the outcome
-            // row is lost (KAN-T128).
+            // row is lost.
             announced.discard();
             return Err(error);
         }
@@ -1050,7 +1050,7 @@ mod tests {
         // The reset shares the aggregate and body shape the pre-scheme
         // row recorded. Replaying the row would answer a reset with
         // whichever operation spent the key — possibly a bump — the
-        // wrong-operation replay KAN-T135 closes.
+        // wrong-operation replay the claim gate closes.
         let error = core
             .command("counter.reset", &bump(1, "key-legacy", 0))
             .expect_err("a pre-scheme row cannot answer another operation");

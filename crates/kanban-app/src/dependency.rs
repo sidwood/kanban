@@ -2,13 +2,13 @@
 //! between Tickets — across Specs and across registered Projects,
 //! with cycles refused — record the explicit external blockers that
 //! carry unregistered waiting work, and compute readiness as a
-//! projection of exactly those facts (KAN-S4-US5, DR-DE-02,
-//! DR-DE-03, DR-DE-04). Direct edits of an edge an approved Ticket
+//! projection of exactly those facts. Direct edits of an edge an
+//! approved Ticket
 //! graph holds are refused: the graph approval installs the
 //! executable graph for its Spec version (Sid ruling 3), and only a
 //! new approval may replace it. Edges crossing out of an installed
 //! graph stay the operator's to manage. Readiness never mutates
-//! state; dispatch (KAN-T42) consumes it. Every change appends a
+//! state; dispatch consumes it. Every change appends a
 //! timeline row on the waiting Ticket's Project timeline inside the
 //! same write as the row change, and guards on the waiting Ticket's
 //! aggregate version.
@@ -131,9 +131,9 @@ fn state_of(state: DomainState) -> TicketState {
         DomainState::Duplicate => TicketState::Duplicate,
     }
 }
-/// (DR-PS-17, Sid ruling 3): both Tickets attach to the same Spec and
+/// (Sid ruling 3): both Tickets attach to the same Spec and
 /// carry the same pinned Spec content version. The pin is exactly
-/// graph approval's mark (DR-DE-06) and one approved graph exists per
+/// graph approval's mark and one approved graph exists per
 /// Spec version, so the two are members of one installed executable
 /// graph, and its edges change only through a new approval.
 fn inside_installed_graph(waiting: &Ticket, blocking: &Ticket) -> bool {
@@ -148,7 +148,7 @@ fn inside_installed_graph(waiting: &Ticket, blocking: &Ticket) -> bool {
 }
 
 /// Refuse a direct edit of an edge an approved Ticket graph holds
-/// (KAN-S4-US8, Sid ruling 3): the installed executable graph would
+/// (Sid ruling 3): the installed executable graph would
 /// desynchronise from the approval that authorised it.
 fn refuse_installed_graph_edit() -> ApiError {
     ApiError::invalid_request(
@@ -197,7 +197,7 @@ impl DependencyContext {
     }
 
     /// The blocking Ticket a dependency names; only a registered
-    /// Ticket may be depended on (DR-DE-02).
+    /// Ticket may be depended on.
     fn registered(&self, id: u64) -> Result<Ticket, ApiError> {
         self.tickets
             .find(TicketId::new(id))?
@@ -547,7 +547,7 @@ struct GetReadiness {
 /// One Ticket's readiness, and the blocking Tickets it was computed
 /// from so a caller can name them. Pairing every dependency with its
 /// blocker and that blocker's state is what the projection reads, and
-/// nothing else (DR-DE-03).
+/// nothing else.
 fn readiness_of(
     tickets: &Arc<dyn TicketStore>,
     dependencies: &Arc<dyn DependencyStore>,
@@ -1070,7 +1070,7 @@ mod installed_graph_edges {
 
     /// One stored Ticket of Project CORE attached to `spec`, pinned
     /// to `pinned_version` the way graph approval pins a member of an
-    /// approved Ticket graph (DR-DE-06).
+    /// approved Ticket graph.
     fn attached(id: u64, spec: Option<u64>, pinned_version: Option<u64>) -> kanban_domain::Ticket {
         kanban_domain::Ticket::restore(
             kanban_domain::TicketId::new(id),

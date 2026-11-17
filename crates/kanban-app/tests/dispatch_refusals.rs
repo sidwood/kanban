@@ -1,4 +1,4 @@
-//! App gate for Dispatch Request refusals (KAN-T42 review): terminal
+//! App gate for Dispatch Request refusals: terminal
 //! Tickets and archived Projects dispatch nothing — each refusal
 //! creates no Dispatch Request and raises no Coordinator wake.
 

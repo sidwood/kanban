@@ -298,7 +298,7 @@ fn review_execution_late_optional_verdict_is_retained_without_reopening_resoluti
 /// that is open on it now. History names prior attempts alone, so it
 /// cannot name a first active review at all, and after a prior
 /// attempt it names the superseded one; the Ticket-scoped query is
-/// the only authoritative answer (KAN-T139-AC4, KAN-T139-AC5).
+/// the only authoritative answer.
 #[test]
 fn review_execution_latest_names_the_open_review_that_history_cannot() {
     let (h, ticket, submission) = prepared();
@@ -364,7 +364,7 @@ fn review_execution_latest_names_the_open_review_that_history_cannot() {
 /// open review from the Ticket, be refused a verdict in a stage the core
 /// has not reached, be refused a rejection carrying no blocking in-scope
 /// finding, land one that does, and read back the attempt, the
-/// revalidation and the audit row the verdict wrote (KAN-T139-AC5).
+/// revalidation and the audit row the verdict wrote.
 #[test]
 fn review_execution_human_surface_contract_holds_end_to_end() {
     let (h, ticket, submission) = prepared();

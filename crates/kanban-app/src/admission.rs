@@ -1,4 +1,4 @@
-//! The application half of execution admission (KAN-T138-AC3): load
+//! The application half of execution admission: load
 //! the Ticket, its Project, and its readiness as they stand now and
 //! answer the domain rule. One instance serves every ordinary
 //! admission path — the claim, the acknowledgement, and the
@@ -89,7 +89,7 @@ impl ExecutionAdmission {
         }))
     }
 
-    /// The readiness projection KAN-T20 computes, read fresh from the
+    /// The readiness projection, read fresh from the
     /// Ticket's registered dependencies and external blockers.
     pub fn readiness_of(&self, ticket: &Ticket) -> Result<Readiness, ApiError> {
         let graph = TicketDependencyGraph::restore(self.dependencies.list_dependencies()?);

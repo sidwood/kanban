@@ -1,4 +1,4 @@
-//! Saved View commands and queries (DR-BP-05, DR-BP-06): the named
+//! Saved View commands and queries: the named
 //! operator perspectives that own the board's presentation decisions
 //! — the ten-axis filter, the expanded groups, the hidden columns,
 //! the mode, the Done placement, and the sorting key. The entity and
@@ -77,7 +77,7 @@ impl Core {
 }
 
 impl ViewContext {
-    /// Materialise the missing defaults (DR-BP-06): the global
+    /// Materialise the missing defaults: the global
     /// default and one default per registered Project. A default
     /// already standing stays exactly as the operator left it.
     fn ensure_defaults(&self) -> Result<(), ApiError> {

@@ -1,12 +1,12 @@
 //! Staged review commands and queries: configure one Ticket's review
 //! — ordered stages of parallel slots, each required or optional and
 //! occupied by a human or a named profile — and read the stored
-//! configuration back (KAN-S10-US1, DR-EP-09). Separation validates
+//! configuration back. Separation validates
 //! here, at configuration time, against the Ticket's implementer
 //! assignment and the live catalogue: a model family never reviews
 //! its own work, at least one reviewer uses a different harness
 //! family from the implementer, and human slots join neither check
-//! (DR-EP-13 to DR-EP-15). Reviewer runs dispatch through KAN-T42's
+//! module. Reviewer runs dispatch through the dispatch surface's
 //! mechanics in the next ticket; nothing here dispatches anything.
 
 use std::sync::Arc;
@@ -265,7 +265,7 @@ impl CommandHandler for ConfigureTicketReview {
         let (project, ticket) = self.0.open(request.ticket_id)?;
         // Separation needs the implementer's model and harness
         // families, so the assignment this configuration separates
-        // from must already stand (DR-EP-13, DR-EP-14).
+        // from must already stand.
         let implementer = ticket.profile().ok_or_else(|| {
             ApiError::invalid_request(
                 "a staged review is configured against the Ticket's assigned \

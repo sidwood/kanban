@@ -1,4 +1,4 @@
-//! App gate for the Dispatch Request queue (KAN-T42-AC2, KAN-S9-US1):
+//! App gate for the Dispatch Request queue:
 //! requests without available capacity stay queued in deterministic
 //! priority, readiness, age order.
 

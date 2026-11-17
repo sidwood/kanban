@@ -1,5 +1,5 @@
-//! App gate for counting a dispatch candidate once (KAN-T127,
-//! KAN-S7-US3): a candidate is included exactly once on every
+//! App gate for counting a dispatch candidate once: a candidate is
+//! included exactly once on every
 //! capacity dimension, so an assigned candidate at the exact global,
 //! Project, or profile limit claims, and a second identical candidate
 //! is refused on the true counts — never on double-count slack.

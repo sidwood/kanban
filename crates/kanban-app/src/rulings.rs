@@ -1,4 +1,4 @@
-//! Ruling commands and the list query (KAN-S2-US3, DR-AE-03).
+//! Ruling commands and the list query.
 //! Rulings are immutable once recorded; supersession appends a new
 //! record referencing the original.
 

@@ -74,8 +74,7 @@ fn render_index() -> io::Result<String> {
 
 /// The chip vocabulary as typed data: the closed set each Ticket kind
 /// carries, serialised from the schema's own definition so a client
-/// renders from the vocabulary instead of patching its own list
-/// (DR-BP-16).
+/// renders from the vocabulary instead of patching its own list.
 fn render_vocabulary() -> io::Result<String> {
     let current = kanban_dto::ChipVocabulary::current();
     let encoded = serde_json::to_string_pretty(&current).map_err(io::Error::other)?;

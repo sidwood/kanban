@@ -11,6 +11,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
+import { namesOf } from '../test/accessible'
 import { harness, ticket } from '../test/shell-harness'
 import type { HarnessOptions } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
@@ -118,7 +119,9 @@ describe('issue drawer', () => {
 
     expect(shell.query).toHaveBeenCalledWith('ticket.get', { ticket_id: 8 })
     expect(shell.query).toHaveBeenCalledWith('issue.get', { identifier: 'CORE-13' })
-    expect(document.querySelector('[data-testid="issue-detail-panel"]')).toBeTruthy()
+    expect(
+      namesOf(document.querySelectorAll('[data-testid="issue-detail-panel"] h3')),
+    ).toEqual(['Description', 'Relations', 'State history', 'Comments'])
     expect(document.querySelector('[data-testid="drawer-criteria"]')).toBeFalsy()
   })
 
@@ -138,7 +141,11 @@ describe('issue drawer', () => {
     expect(history?.textContent).toContain('first-run')
     expect(history?.textContent).toContain('second-run')
     expect(history?.textContent).not.toContain('other-ticket-run')
-    expect(history?.querySelectorAll('[data-testid^="drawer-attempt-"]')).toHaveLength(2)
+    expect(
+      [...(history?.querySelectorAll('[data-testid^="drawer-attempt-"]') ?? [])].map((row) =>
+        row.querySelector('p')?.textContent?.replace(/\s+/g, ' ').trim(),
+      ),
+    ).toEqual(['first-run (fallback)', 'second-run'])
   })
 
   it('shows each attempt oldest first with its status, and marks only the one that fell back', async () => {

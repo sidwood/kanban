@@ -5,6 +5,7 @@ import type { IssueRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import { useIssueOverlayStore } from '../stores/issue-overlay'
 import IssueSubIssues from './IssueSubIssues.vue'
 
@@ -213,7 +214,7 @@ describe('IssueSubIssues keyboard access', () => {
 
     const row = wrapper.find('[data-testid="drawer-sub-issue-row-CORE-3"]')
     const open = row.find('button[data-testid="drawer-sub-issue-open-CORE-3"]')
-    expect(open.exists()).toBe(true)
+    expect([roleOf(open.element), accessibleName(open.element)]).toEqual(['button', 'CORE-3Open child'])
     expect(open.attributes('type')).toBe('button')
     expect(open.text()).toContain('CORE-3')
     expect(open.text()).toContain('Open child')

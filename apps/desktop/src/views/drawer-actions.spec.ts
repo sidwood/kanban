@@ -14,6 +14,7 @@ import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import { useTicketDetailStore } from '../stores/ticket-detail'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
+import { accessibleName, namesOf, roleOf } from '../test/accessible'
 import { harness, ticket } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
 
@@ -139,6 +140,25 @@ async function type(testid: string, value: string): Promise<void> {
   element.dispatchEvent(new Event('change'))
   await flushPromises()
 }
+
+// What a screen reader gets from one control the spec located by test id.
+const named = (testid: string): [string | null, string] | null => {
+  const element = document.querySelector(`[data-testid="${testid}"]`)
+  return element ? [roleOf(element), accessibleName(element)] : null
+}
+
+// The text one review slot shows in the drawer.
+const slotText = (id: number): string | undefined =>
+  document.querySelector(`[data-testid="drawer-review-slot-${id}"]`)?.textContent?.replace(/\s+/g, ' ').trim()
+
+// The controls of the open recovery confirmation, in rendered order.
+const recoveryControls = (): string[] =>
+  namesOf(
+    document.querySelectorAll(
+      '[data-testid="recovery-confirm"] select, [data-testid="recovery-confirm"] input, ' +
+        '[data-testid="recovery-confirm"] textarea, [data-testid="recovery-confirm"] button',
+    ),
+  )
 
 const issued = (state: ReturnType<typeof harness>, name: string): unknown[] =>
   state.command.mock.calls.filter((call) => call[0] === name).map((call) => call[1])
@@ -266,7 +286,7 @@ describe('the drawer footer actions', () => {
       ticket_id: 8,
     })
     expect(document.querySelector('[data-testid="drawer-state"]')?.textContent).toContain('Parked')
-    expect(document.querySelector('[data-testid="drawer-unpark"]')).not.toBeNull()
+    expect(named('drawer-unpark')).toEqual(['button', 'Unpark'])
   })
 
   it('a refused Park reports the core message and leaves the state alone', async () => {
@@ -369,7 +389,7 @@ describe('the drawer footer actions', () => {
     await openDrawer(state)
 
     const move = document.querySelector('[data-testid="drawer-move"]') as HTMLSelectElement
-    expect(move).not.toBeNull()
+    expect(named('drawer-move')).toEqual(['combobox', 'Move this issue'])
     expect([...move.options].map((option) => option.value)).toContain('Active')
     expect([...move.options].map((option) => option.value)).not.toContain('Ready')
   })
@@ -465,7 +485,7 @@ describe('the drawer Ticket a description save reads again', () => {
     ])
     expect(document.querySelector('[data-testid="drawer-action-error"]')).toBeNull()
     expect(document.querySelector('[data-testid="drawer-state"]')?.textContent).toContain('Parked')
-    expect(document.querySelector('[data-testid="drawer-unpark"]')).not.toBeNull()
+    expect(named('drawer-unpark')).toEqual(['button', 'Unpark'])
   })
 
   it('writes nothing from a late Ticket read over the Ticket the drawer moved to', async () => {
@@ -1115,7 +1135,7 @@ describe('the human review decision in the drawer', () => {
     await openDrawer(state)
 
     expect(state.query).toHaveBeenCalledWith('review.latest', { ticket_id: 8 })
-    expect(document.querySelector('[data-testid="drawer-review-decision"]')).not.toBeNull()
+    expect(named('drawer-review-decision')).toEqual(['button', 'Record review decision'])
     await click('drawer-review-decision')
     expect(document.querySelector('[data-testid="review-decision"]')?.textContent).toContain(
       'Human slot 72',
@@ -1137,7 +1157,7 @@ describe('the human review decision in the drawer', () => {
     const state = harness({ tickets: [implementation()], reviews: [closed] })
     await openDrawer(state)
 
-    expect(document.querySelector('[data-testid="drawer-review-slot-72"]')).not.toBeNull()
+    expect(slotText(72)).toBe('Human · required · no verdict yet')
     expect(document.querySelector('[data-testid="drawer-review-decision"]')).toBeNull()
   })
 
@@ -1491,7 +1511,7 @@ describe('the human review decision in the drawer', () => {
     const state = harness({ tickets: [implementation()], reviews: [ordered] })
     await openDrawer(state)
 
-    expect(document.querySelector('[data-testid="drawer-review-slot-72"]')).not.toBeNull()
+    expect(slotText(72)).toBe('Human · required · no verdict yet')
     expect(document.querySelector('[data-testid="drawer-review-decision"]')).toBeNull()
     expect(document.querySelector('[data-testid="review-decision"]')).toBeNull()
   })
@@ -1548,7 +1568,13 @@ describe('the emergency recovery confirmation', () => {
 
     await click('drawer-recover')
 
-    expect(document.querySelector('[data-testid="recovery-confirm"]')).not.toBeNull()
+    expect(recoveryControls()).toEqual([
+      'Recover to',
+      'Operator',
+      'Reason',
+      'Confirm recovery',
+      'Cancel',
+    ])
     expect(state.command.mock.calls).toEqual([])
   })
 
@@ -1666,7 +1692,13 @@ describe('the emergency recovery confirmation', () => {
     expect(document.querySelector('[data-testid="drawer-action-error"]')?.textContent).toContain(
       'a Ticket reason cannot be blank',
     )
-    expect(document.querySelector('[data-testid="recovery-confirm"]')).not.toBeNull()
+    expect(recoveryControls()).toEqual([
+      'Recover to',
+      'Operator',
+      'Reason',
+      'Confirm recovery',
+      'Cancel',
+    ])
     expect(document.querySelector('[data-testid="drawer-state"]')?.textContent).toContain('Active')
   })
 })

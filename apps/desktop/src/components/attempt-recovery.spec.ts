@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RunRecord, RunRecoveryListResponse, RunRecoveryRecord, RunRecoveryRuleRequest } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { namesOf } from '../test/accessible'
 import { useConnectionStore } from '../stores/connection'
 import AttemptHistory from './AttemptHistory.vue'
 import RunRecoveryPanel from './RunRecoveryPanel.vue'
@@ -122,7 +123,9 @@ describe('attempt recovery', () => {
     query.mockResolvedValue({ ...initialHistory, pending_resume: true, can_resume: false })
     await wrapper.setProps({ attempts: [{ ...attempt, version: 2 }] })
     await flushPromises()
-    expect(wrapper.find('[role="status"]').exists()).toBe(true)
+    expect(wrapper.get('[role="status"]').text()).toBe(
+      'Resume requested; waiting for delivery. This is not an execution acknowledgement.',
+    )
 
     query.mockResolvedValue(initialHistory)
     await vi.advanceTimersByTimeAsync(5000)
@@ -384,7 +387,9 @@ describe('attempt recovery', () => {
     await wrapper.get('[data-testid="run-recovery-summary-4"]').setValue(summary)
     await wrapper.get(`[data-testid="run-recovery-${action}-4"]`).trigger('click')
     await flushPromises()
-    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.get('[role="alert"]').text()).toBe(
+      'Error: Connection interrupted before acknowledgement',
+    )
     await wrapper.get(`[data-testid="run-recovery-${action}-4"]`).trigger('click')
     await flushPromises()
     expect(commands).toHaveLength(2)
@@ -422,7 +427,9 @@ describe('attempt recovery', () => {
   it('records an explicit ruling without replacing the original attempt', async () => {
     const { wrapper, commands } = harness()
     await flushPromises()
-    expect(wrapper.find('[data-testid="run-recovery-form-4"]').exists()).toBe(true)
+    expect(
+      namesOf(wrapper.get('[data-testid="run-recovery-form-4"]').element.querySelectorAll('textarea, button')),
+    ).toEqual(['Recovery reason', 'Record operator ruling', 'Request resume', 'Retry in new run'])
     expect(commands).toEqual([])
     await wrapper.get('[data-testid="run-recovery-summary-4"]').setValue(summary)
     await wrapper.get('[data-testid="run-recovery-form-4"]').trigger('submit')

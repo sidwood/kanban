@@ -122,7 +122,10 @@ describe('IssueDetailPanel comments', () => {
     await wrapper.find('[data-testid="issue-comment-resolve-1"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="issue-comment-resolved-badge"]').exists()).toBe(true)
+    expect(
+      wrapper.get('[data-testid="issue-comment-1"] [data-testid="issue-comment-resolved-badge"]').text(),
+    ).toBe('Resolved')
+    expect(wrapper.get('[data-testid="issue-comment-resolve-1"]').text()).toBe('Reopen')
   })
 
   it('shows an imported comment under the author the core lists for it', async () => {
@@ -160,6 +163,9 @@ describe('IssueDetailPanel comments', () => {
     const replies = wrapper.find('[data-testid="issue-comment-replies-1"]')
     expect(replies.text()).toContain('operator')
     expect(replies.text()).toContain('Answering the import')
-    expect(wrapper.find('[data-testid="issue-comment-resolved-badge"]').exists()).toBe(true)
+    expect(
+      wrapper.get('[data-testid="issue-comment-1"] [data-testid="issue-comment-resolved-badge"]').text(),
+    ).toBe('Resolved')
+    expect(wrapper.get('[data-testid="issue-comment-resolve-1"]').text()).toBe('Reopen')
   })
 })

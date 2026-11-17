@@ -13,6 +13,7 @@ import type { IssueLinkOpened, IssueLinkSource } from './core/issue-links'
 import { kanbanTransportKey } from './core/transport'
 import type { ShellTransport } from './core/transport'
 import { useConnectionStore } from './stores/connection'
+import { accessibleName, namesOf, roleOf } from './test/accessible'
 import { coreProject, edgeProject, harness, ticket } from './test/shell-harness'
 import type { HarnessOptions } from './test/shell-harness'
 import App from './App.vue'
@@ -76,6 +77,12 @@ function running(options: HarnessOptions = {}) {
 
 function drawerHeading(): string | null | undefined {
   return document.querySelector('[role="dialog"] h2')?.textContent
+}
+
+// What a screen reader gets from the board's error banner.
+function boardError(wrapper: VueWrapper): [string | null, string] | null {
+  const banner = wrapper.find('[data-testid="board-error"]')
+  return banner.exists() ? [roleOf(banner.element), accessibleName(banner.element)] : null
 }
 
 function issueReads(query: ReturnType<typeof harness>['query'], identifier: string): number {
@@ -212,7 +219,12 @@ describe('issue links', () => {
     expect(router.currentRoute.value.fullPath).toBe('/projects/1/board?ticket=7')
     expect(drawerHeading()).toContain('CORE-12')
     const panel = document.querySelector('[data-testid="issue-detail-panel"]')
-    expect(panel, "the drawer shows the issue's panel").not.toBeNull()
+    expect(namesOf(panel?.querySelectorAll('h3') ?? [])).toEqual([
+      'Description',
+      'Relations',
+      'State history',
+      'Comments',
+    ])
     expect(
       panel?.querySelector('[data-testid="issue-description-body"]')?.textContent?.trim(),
     ).toBe('Archive the old exports')
@@ -287,7 +299,12 @@ describe('issue links', () => {
       expect(router.currentRoute.value.fullPath).toBe('/projects/1/board?ticket=7')
       expect(drawerHeading()).toContain('CORE-12')
       const panel = document.querySelector('[data-testid="issue-detail-panel"]')
-      expect(panel, "the drawer shows the newest link's issue").not.toBeNull()
+      expect(namesOf(panel?.querySelectorAll('h3') ?? [])).toEqual([
+        'Description',
+        'Relations',
+        'State history',
+        'Comments',
+      ])
       expect(
         panel?.querySelector('[data-testid="issue-description-body"]')?.textContent?.trim(),
       ).toBe('Archive the old exports')
@@ -380,7 +397,9 @@ describe('issue links', () => {
     expect(router.currentRoute.value.fullPath).toBe('/projects/1/board')
     expect(wrapper.get('[data-testid="board-error"]').text()).toContain('CORE-999 was not found')
     expect(document.querySelector('[role="dialog"]')).toBeNull()
-    expect(wrapper.find('[data-testid="kanban-card-7"]').exists()).toBe(true)
+    expect(
+      namesOf(wrapper.element.querySelectorAll('[data-testid="kanban-card-7"]')),
+    ).toEqual(['Archive the old exports, Ready'])
   })
 
   it('brings an unknown key to the board from another surface', async () => {
@@ -402,7 +421,7 @@ describe('issue links', () => {
 
     links.announce('CORE-999')
     await flushPromises()
-    expect(wrapper.find('[data-testid="board-error"]').exists()).toBe(true)
+    expect(boardError(wrapper)).toEqual(['alert', 'CORE-999 was not found'])
 
     await router.push('/projects/1/board')
     await flushPromises()
@@ -416,7 +435,7 @@ describe('issue links', () => {
 
     links.announce('CORE-999')
     await flushPromises()
-    expect(wrapper.find('[data-testid="board-error"]').exists()).toBe(true)
+    expect(boardError(wrapper)).toEqual(['alert', 'CORE-999 was not found'])
 
     links.announce('CORE-12')
     await flushPromises()

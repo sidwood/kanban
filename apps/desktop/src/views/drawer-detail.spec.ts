@@ -13,6 +13,7 @@ import type {
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import { useTicketDetailStore } from '../stores/ticket-detail'
+import { accessibleName, namesOf, roleOf } from '../test/accessible'
 import { harness, ticket } from '../test/shell-harness'
 import type { HarnessOptions } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
@@ -162,14 +163,18 @@ describe('the issue drawer detail', () => {
     const { query } = await openDrawer([held], 8)
 
     expect(query).toHaveBeenCalledWith('issue.get', { identifier: 'CORE-13' })
-    expect(document.querySelector('[data-testid="issue-detail-panel"]')).toBeTruthy()
+    expect(
+      namesOf(document.querySelectorAll('[data-testid="issue-detail-panel"] h3')),
+    ).toEqual(['Description', 'Relations', 'State history', 'Comments'])
     expect(document.querySelector('[data-testid="drawer-criteria"]')).toBeFalsy()
     expect(document.querySelector('[data-testid="drawer-timeline"]')).toBeFalsy()
   })
 
   it('shows state history from the issue record', async () => {
     await openDrawer([ticket({ id: 7, number: 12, state: 'ready' })], 7)
-    expect(document.querySelector('[data-testid="issue-state-history"]')).toBeTruthy()
+    const history = document.querySelector('[data-testid="issue-state-history"]')
+    expect(history?.querySelector('h3')?.textContent?.trim()).toBe('State history')
+    expect(namesOf(history?.querySelectorAll('th') ?? [])).toEqual(['State', 'Started', 'Ended'])
   })
 
   it('reads the review stages, their verdicts, and the revalidation the core flags', async () => {
@@ -185,7 +190,11 @@ describe('the issue drawer detail', () => {
     expect(text('drawer-review-attempt-1')).toContain('expired')
     expect(text('drawer-review-attempt-1')).toContain('gate expired')
     expect(text('drawer-review-revalidation')).toContain('revalidation')
-    expect(document.querySelector('[data-testid="drawer-review-decision"]')).not.toBeNull()
+    const decision = document.querySelector('[data-testid="drawer-review-decision"]')
+    expect(decision && [roleOf(decision), accessibleName(decision)]).toEqual([
+      'button',
+      'Record review decision',
+    ])
   })
 
   it('lists the findings the core holds for the Ticket with their full structure', async () => {

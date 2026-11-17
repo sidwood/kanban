@@ -1,8 +1,9 @@
 """Each `just dev` run takes its own dev-server port.
 
-The committed configuration keeps its default dev port; the override
-`dev_port.py` prints moves a single run off it, in the dev URL, the dev
-CSP, and the Vite command together.
+The committed configuration keeps its default dev port, in the dev URL
+and in Vite's own configuration, so `tauri dev` on its own still finds
+its dev server; the override `dev_port.py` prints moves a single run off
+it, in the dev URL, the dev CSP, and the Vite command together.
 """
 import json
 from pathlib import Path
@@ -16,8 +17,24 @@ from urllib.parse import urlsplit
 from scripts import dev_port
 
 ROOT = Path(__file__).resolve().parents[1]
+DESKTOP = ROOT / "apps" / "desktop"
 COMMITTED = json.loads(dev_port.COMMITTED.read_text())
 COMMITTED_PORT = urlsplit(COMMITTED["build"]["devUrl"]).port
+
+# What Vite would bind if started in the desktop app with no port on its
+# command line, read the way Vite itself resolves its configuration.
+RESOLVE_SERVER = """
+import { resolveConfig } from 'vite'
+const { server } = await resolveConfig({ logLevel: 'silent' }, 'serve')
+console.log(JSON.stringify({ port: server.port, strictPort: server.strictPort }))
+"""
+
+
+def vite_server_defaults():
+    result = subprocess.run(["node", "--input-type=module", "-e", RESOLVE_SERVER],
+                            cwd=DESKTOP, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
 
 
 def printed_override():
@@ -32,6 +49,12 @@ def port_of(override):
 
 
 class DevPortTests(unittest.TestCase):
+    def test_vite_serves_the_committed_dev_url_port_when_given_no_port(self):
+        server = vite_server_defaults()
+
+        self.assertEqual(server["port"], COMMITTED_PORT)
+        self.assertIs(server["strictPort"], True)
+
     def test_the_dev_url_the_vite_command_and_the_csp_name_the_same_port(self):
         override = printed_override()
         port = port_of(override)

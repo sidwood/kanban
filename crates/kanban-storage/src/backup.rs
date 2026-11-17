@@ -692,7 +692,7 @@ enum SnapshotSource<'a> {
 }
 
 /// The main database file behind `conn`, if it has one.
-fn main_database_file(conn: &Connection) -> Result<Option<PathBuf>, StorageError> {
+pub(crate) fn main_database_file(conn: &Connection) -> Result<Option<PathBuf>, StorageError> {
     let mut statement = conn.prepare("PRAGMA database_list")?;
     let files = statement
         .query_map([], |row| {

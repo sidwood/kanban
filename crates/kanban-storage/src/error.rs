@@ -44,6 +44,20 @@ pub enum StorageError {
         /// The applied versions, ascending, at the failure.
         applied: Vec<i64>,
     },
+    /// The database was migrated past what this build can read, so
+    /// opening it could corrupt it.
+    #[error(
+        "this build understands database schema versions up to {build}, but the database was migrated past what it can read and needs version {minimum} or newer; run a newer build, or restore the verified backup taken before that migration from {}",
+        backups.display()
+    )]
+    BuildTooOld {
+        /// The oldest schema version that may open the database.
+        minimum: i64,
+        /// The newest schema version this build knows.
+        build: i64,
+        /// The directory holding the verified pre-migration backups.
+        backups: PathBuf,
+    },
     /// A migration's SQL failed.
     #[error("migration {version} ({name}) failed: {source}")]
     Migration {

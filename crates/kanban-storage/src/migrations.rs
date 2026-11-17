@@ -511,8 +511,11 @@ const MIGRATIONS: &[Migration] = &[
 /// cannot leave a stale expectation behind.
 pub const LATEST_SCHEMA_VERSION: i64 = MIGRATIONS[MIGRATIONS.len() - 1].version;
 
-/// Applies every pending migration, newest last, and refuses any
-/// history this build does not recognise.
+/// Applies every pending migration, newest last. A database that
+/// holds migrations this build does not know opens untouched when this
+/// build is at or above the oldest reader the database records, and is
+/// refused otherwise; any other history this build does not recognise
+/// is refused.
 pub(crate) fn run(
     conn: &Connection,
     hook: &dyn PreMigrationHook,
@@ -523,8 +526,20 @@ pub(crate) fn run(
         .iter()
         .zip(&applied)
         .all(|(migration, version)| migration.version == *version);
-    if !known || applied.len() > MIGRATIONS.len() {
+    if !known {
         return Err(StorageError::HistoryMismatch { applied });
+    }
+    if let Some(minimum) = stored_minimum(conn)?
+        && minimum > LATEST_SCHEMA_VERSION
+    {
+        return Err(StorageError::BuildTooOld {
+            minimum,
+            build: LATEST_SCHEMA_VERSION,
+            backups: backups_directory(conn)?,
+        });
+    }
+    if applied.len() > MIGRATIONS.len() {
+        return Ok(MigrationReport::default());
     }
 
     let pending = &MIGRATIONS[applied.len()..];
@@ -571,6 +586,17 @@ fn has_reader_minimum(conn: &Connection) -> Result<bool, StorageError> {
         [],
         |row| row.get(0),
     )?)
+}
+
+/// Where the verified pre-migration backups live: the backups
+/// directory beside the database file.
+fn backups_directory(conn: &Connection) -> Result<std::path::PathBuf, StorageError> {
+    let file = crate::backup::main_database_file(conn)?;
+    let root = file
+        .as_deref()
+        .and_then(std::path::Path::parent)
+        .unwrap_or_else(|| std::path::Path::new("."));
+    Ok(crate::paths::backups_dir(root))
 }
 
 /// Keeps the recorded minimum in step with `migration`, inside the
@@ -2196,8 +2222,138 @@ mod tests {
         assert_eq!(stored_minimum(&database), before + 1);
     }
 
+    /// Fabricate what a newer build leaves behind: history rows for
+    /// migrations this build has never heard of, and the minimum.
+    fn fabricate_newer_history(database: &Database, additive: i64, minimum: i64) {
+        let conn = database.connection();
+        for offset in 1..=additive {
+            conn.execute(
+                "INSERT INTO schema_migrations (version, name) VALUES (?1, 'fabricated')",
+                [LATEST_SCHEMA_VERSION + offset],
+            )
+            .expect("the fabricated history lands");
+        }
+        conn.execute("UPDATE reader_minimum SET minimum_version = ?1", [minimum])
+            .expect("the fabricated minimum lands");
+    }
+
     #[test]
-    fn migrate_refuses_an_unrecognised_history() {
+    fn a_build_below_the_minimum_refuses_with_the_reason_and_the_backup_directory() {
+        let (dir, mut database) = scratch_database();
+        database
+            .migrate(&AllowAllMigrations)
+            .expect("the migrations apply");
+        fabricate_newer_history(&database, 2, LATEST_SCHEMA_VERSION + 2);
+        let hook = RecordingHook {
+            calls: RefCell::new(Vec::new()),
+        };
+
+        let outcome = database.migrate(&hook);
+
+        let Err(StorageError::BuildTooOld {
+            minimum,
+            build,
+            backups,
+        }) = outcome
+        else {
+            panic!("expected the build-too-old refusal, got {outcome:?}");
+        };
+        assert_eq!(minimum, LATEST_SCHEMA_VERSION + 2);
+        assert_eq!(build, LATEST_SCHEMA_VERSION);
+        assert_eq!(backups.file_name().expect("a directory name"), "backups");
+        assert_eq!(
+            backups.parent().expect("the data directory"),
+            dir.path().canonicalize().expect("the scratch directory")
+        );
+        assert!(hook.calls.borrow().is_empty(), "a refusal takes no backup");
+        let message = StorageError::BuildTooOld {
+            minimum,
+            build,
+            backups: backups.clone(),
+        }
+        .to_string();
+        assert_eq!(
+            message,
+            format!(
+                "this build understands database schema versions up to {build}, but the \
+                 database was migrated past what it can read and needs version {minimum} or \
+                 newer; run a newer build, or restore the verified backup taken before that \
+                 migration from {}",
+                backups.display()
+            )
+        );
+    }
+
+    #[test]
+    fn a_build_at_the_minimum_opens_a_database_holding_an_unknown_additive_migration() {
+        let (dir, mut database) = scratch_database();
+        database
+            .migrate(&AllowAllMigrations)
+            .expect("the migrations apply");
+        let minimum = stored_minimum(&database);
+        database
+            .connection()
+            .execute_batch(
+                "CREATE TABLE fabricated_future (id INTEGER PRIMARY KEY, note TEXT);
+                 INSERT INTO fabricated_future (note) VALUES ('written by a newer build');
+                 ALTER TABLE audit_events ADD COLUMN fabricated_extra TEXT;",
+            )
+            .expect("the newer additive schema lands");
+        fabricate_newer_history(&database, 1, minimum);
+        drop(database);
+        let mut reopened =
+            Database::open(&dir.path().join("kanban.sqlite")).expect("the database file opens");
+        let hook = RecordingHook {
+            calls: RefCell::new(Vec::new()),
+        };
+
+        let report = reopened.migrate(&hook).expect("the database opens");
+
+        assert_eq!(report, MigrationReport::default());
+        assert!(hook.calls.borrow().is_empty(), "nothing is migrated");
+        assert_eq!(stored_minimum(&reopened), minimum);
+        reopened
+            .append_audit_event(
+                "fabricated.written",
+                &serde_json::json!({ "by": "this build" }),
+            )
+            .expect("this build writes");
+        let written: i64 = reopened
+            .connection()
+            .query_row(
+                "SELECT COUNT(*) FROM audit_events WHERE kind = 'fabricated.written'",
+                [],
+                |row| row.get(0),
+            )
+            .expect("this build reads what it wrote");
+        assert_eq!(written, 1);
+        let note: String = reopened
+            .connection()
+            .query_row("SELECT note FROM fabricated_future", [], |row| row.get(0))
+            .expect("this build reads the newer table");
+        assert_eq!(note, "written by a newer build");
+    }
+
+    #[test]
+    fn migrate_refuses_a_history_missing_a_known_version() {
+        let (_dir, mut database) = scratch_database();
+        database
+            .migrate(&AllowAllMigrations)
+            .expect("the initial run applies");
+        fabricate_newer_history(&database, 1, stored_minimum(&database));
+        database
+            .connection()
+            .execute("DELETE FROM schema_migrations WHERE version = 10", [])
+            .expect("the gap lands");
+
+        assert!(matches!(
+            database.migrate(&AllowAllMigrations),
+            Err(StorageError::HistoryMismatch { .. })
+        ));
+    }
+
+    #[test]
+    fn migrate_refuses_a_history_that_renames_a_known_version() {
         let (_dir, mut database) = scratch_database();
         database
             .migrate(&AllowAllMigrations)
@@ -2205,10 +2361,10 @@ mod tests {
         database
             .connection()
             .execute(
-                "INSERT INTO schema_migrations (version, name) VALUES (?1, 'future')",
-                [crate::migrations::LATEST_SCHEMA_VERSION + 1],
+                "UPDATE schema_migrations SET version = 1010 WHERE version = 10",
+                [],
             )
-            .expect("the fabricated history lands");
+            .expect("the rename lands");
 
         assert!(matches!(
             database.migrate(&AllowAllMigrations),

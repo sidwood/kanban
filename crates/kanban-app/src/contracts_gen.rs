@@ -399,7 +399,7 @@ fn render_client(
         };
 
         output.push_str(&format!(
-            "  {method_name}({request_parameter}): Promise<{response_type}> {{\n    return this.transport.{transport_method}('{operation_name}', request);\n  }}",
+            "  public {method_name}({request_parameter}): Promise<{response_type}> {{\n    return this.transport.{transport_method}('{operation_name}', request);\n  }}",
             method_name = method_name,
             request_parameter = request_parameter,
             response_type = response_type,
@@ -725,6 +725,44 @@ mod tests {
                         .next()
                         .is_some_and(|character| character.is_ascii_uppercase()),
                 "interface `{name}` in {file_name} must be prefixed with I and an upper-case letter"
+            );
+        }
+    }
+
+    #[test]
+    fn generated_client_methods_are_declared_public() {
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
+
+        let client_source =
+            fs::read_to_string(temp_root.path().join("src/client.ts")).expect("client exists");
+        let class_start = client_source
+            .find("export class KanbanClient {\n")
+            .expect("the client class is generated");
+        let class_source = &client_source[class_start..];
+
+        for operation in exposed_operations() {
+            let method = operation_method_name(operation.name, operation.kind);
+            assert!(
+                class_source.contains(&format!("\n  public {method}(")),
+                "method `{method}` must be declared public"
+            );
+        }
+
+        let constructor = "  constructor(private readonly transport: IKanbanTransport) {}";
+        assert!(
+            class_source.contains(&format!("\n{constructor}\n")),
+            "the constructor takes no accessibility keyword and keeps its private readonly parameter property:\n{class_source}"
+        );
+
+        for member in class_source
+            .lines()
+            .filter(|line| line.starts_with("  ") && !line.starts_with("   "))
+            .filter(|line| line.trim() != "}")
+        {
+            assert!(
+                member.starts_with("  public ") || member == constructor,
+                "class member must be a public method or the constructor: {member}"
             );
         }
     }

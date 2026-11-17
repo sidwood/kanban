@@ -499,711 +499,711 @@ export interface IKanbanTransport {
 export class KanbanClient {
   constructor(private readonly transport: IKanbanTransport) {}
 
-  commandServiceLogin_launchSet(request: LoginLaunchSetRequest): Promise<LoginLaunchSetResponse> {
+  public commandServiceLogin_launchSet(request: LoginLaunchSetRequest): Promise<LoginLaunchSetResponse> {
     return this.transport.command('service.login_launch.set', request);
   }
 
-  queryServiceLogin_launchGet(request: LoginLaunchQuery = {}): Promise<LoginLaunchState> {
+  public queryServiceLogin_launchGet(request: LoginLaunchQuery = {}): Promise<LoginLaunchState> {
     return this.transport.query('service.login_launch.get', request);
   }
 
-  commandServiceStop(request: ServiceStopRequest): Promise<ServiceStopResponse> {
+  public commandServiceStop(request: ServiceStopRequest): Promise<ServiceStopResponse> {
     return this.transport.command('service.stop', request);
   }
 
-  queryServiceStop_warning(request: ServiceStopWarningQuery = {}): Promise<ServiceStopWarning> {
+  public queryServiceStop_warning(request: ServiceStopWarningQuery = {}): Promise<ServiceStopWarning> {
     return this.transport.query('service.stop_warning', request);
   }
 
-  queryHealthGet(request: HealthQuery = {}): Promise<HealthResponse> {
+  public queryHealthGet(request: HealthQuery = {}): Promise<HealthResponse> {
     return this.transport.query('health.get', request);
   }
 
-  queryDiagnosticsExport(request: DiagnosticsExportQuery = {}): Promise<DiagnosticsExportResponse> {
+  public queryDiagnosticsExport(request: DiagnosticsExportQuery = {}): Promise<DiagnosticsExportResponse> {
     return this.transport.query('diagnostics.export', request);
   }
 
-  commandInitiativeCreate(request: InitiativeCreateRequest): Promise<InitiativeRecord> {
+  public commandInitiativeCreate(request: InitiativeCreateRequest): Promise<InitiativeRecord> {
     return this.transport.command('initiative.create', request);
   }
 
-  commandInitiativeRename(request: InitiativeRenameRequest): Promise<InitiativeRecord> {
+  public commandInitiativeRename(request: InitiativeRenameRequest): Promise<InitiativeRecord> {
     return this.transport.command('initiative.rename', request);
   }
 
-  commandInitiativeArchive(request: InitiativeArchiveRequest): Promise<InitiativeRecord> {
+  public commandInitiativeArchive(request: InitiativeArchiveRequest): Promise<InitiativeRecord> {
     return this.transport.command('initiative.archive', request);
   }
 
-  queryInitiativeList(request: InitiativeListQuery = {}): Promise<InitiativeListResponse> {
+  public queryInitiativeList(request: InitiativeListQuery = {}): Promise<InitiativeListResponse> {
     return this.transport.query('initiative.list', request);
   }
 
-  commandProjectRegister(request: ProjectRegisterRequest): Promise<ProjectRecord> {
+  public commandProjectRegister(request: ProjectRegisterRequest): Promise<ProjectRecord> {
     return this.transport.command('project.register', request);
   }
 
-  commandAttentionAcknowledge(request: AttentionAcknowledgeRequest): Promise<AttentionItemRecord> {
+  public commandAttentionAcknowledge(request: AttentionAcknowledgeRequest): Promise<AttentionItemRecord> {
     return this.transport.command('attention.acknowledge', request);
   }
 
-  queryNotificationPermissionGet(request: NotificationPermissionQuery = {}): Promise<NotificationPermissionRecord> {
+  public queryNotificationPermissionGet(request: NotificationPermissionQuery = {}): Promise<NotificationPermissionRecord> {
     return this.transport.query('notification.permission.get', request);
   }
 
-  commandNotificationPermissionRequest(request: NotificationPermissionRequest): Promise<NotificationPermissionResponse> {
+  public commandNotificationPermissionRequest(request: NotificationPermissionRequest): Promise<NotificationPermissionResponse> {
     return this.transport.command('notification.permission.request', request);
   }
 
-  queryNotificationDeliveries(request: NotificationDeliveriesQuery): Promise<NotificationDeliveriesResponse> {
+  public queryNotificationDeliveries(request: NotificationDeliveriesQuery): Promise<NotificationDeliveriesResponse> {
     return this.transport.query('notification.deliveries', request);
   }
 
-  commandNotificationRetry(request: NotificationRetryRequest): Promise<NotificationDeliveryRecord> {
+  public commandNotificationRetry(request: NotificationRetryRequest): Promise<NotificationDeliveryRecord> {
     return this.transport.command('notification.retry', request);
   }
 
-  queryNotificationSettingsGet(request: NotificationSettingsQuery): Promise<NotificationSettingsRecord> {
+  public queryNotificationSettingsGet(request: NotificationSettingsQuery): Promise<NotificationSettingsRecord> {
     return this.transport.query('notification.settings.get', request);
   }
 
-  commandNotificationSettingsUpdate(request: NotificationSettingsUpdateRequest): Promise<NotificationSettingsRecord> {
+  public commandNotificationSettingsUpdate(request: NotificationSettingsUpdateRequest): Promise<NotificationSettingsRecord> {
     return this.transport.command('notification.settings.update', request);
   }
 
-  queryAttentionList(request: AttentionListQuery): Promise<AttentionListResponse> {
+  public queryAttentionList(request: AttentionListQuery): Promise<AttentionListResponse> {
     return this.transport.query('attention.list', request);
   }
 
-  queryScheduleGet(request: ScheduleGetQuery): Promise<ScheduleGetResponse> {
+  public queryScheduleGet(request: ScheduleGetQuery): Promise<ScheduleGetResponse> {
     return this.transport.query('schedule.get', request);
   }
 
-  querySchedulePreview(request: SchedulePreviewQuery): Promise<SchedulePreviewResponse> {
+  public querySchedulePreview(request: SchedulePreviewQuery): Promise<SchedulePreviewResponse> {
     return this.transport.query('schedule.preview', request);
   }
 
-  queryScheduleAttentionList(request: ScheduleAttentionListQuery): Promise<ScheduleAttentionListResponse> {
+  public queryScheduleAttentionList(request: ScheduleAttentionListQuery): Promise<ScheduleAttentionListResponse> {
     return this.transport.query('schedule.attention.list', request);
   }
 
-  queryProjectSchedule_policyGet(request: ProjectSchedulePolicyQuery): Promise<ProjectSchedulePolicyRecord> {
+  public queryProjectSchedule_policyGet(request: ProjectSchedulePolicyQuery): Promise<ProjectSchedulePolicyRecord> {
     return this.transport.query('project.schedule_policy.get', request);
   }
 
-  commandProjectSchedule_policySet(request: ProjectSchedulePolicySetRequest): Promise<ProjectSchedulePolicyRecord> {
+  public commandProjectSchedule_policySet(request: ProjectSchedulePolicySetRequest): Promise<ProjectSchedulePolicyRecord> {
     return this.transport.command('project.schedule_policy.set', request);
   }
 
-  commandProjectUpdate(request: ProjectUpdateRequest): Promise<ProjectRecord> {
+  public commandProjectUpdate(request: ProjectUpdateRequest): Promise<ProjectRecord> {
     return this.transport.command('project.update', request);
   }
 
-  commandProjectArchive(request: ProjectArchiveRequest): Promise<ProjectRecord> {
+  public commandProjectArchive(request: ProjectArchiveRequest): Promise<ProjectRecord> {
     return this.transport.command('project.archive', request);
   }
 
-  queryProjectList(request: ProjectListQuery = {}): Promise<ProjectListResponse> {
+  public queryProjectList(request: ProjectListQuery = {}): Promise<ProjectListResponse> {
     return this.transport.query('project.list', request);
   }
 
-  commandPlanCreate(request: PlanCreateRequest): Promise<PlanRecord> {
+  public commandPlanCreate(request: PlanCreateRequest): Promise<PlanRecord> {
     return this.transport.command('plan.create', request);
   }
 
-  commandPlanSpecAdd(request: PlanSpecAddRequest): Promise<PlanRecord> {
+  public commandPlanSpecAdd(request: PlanSpecAddRequest): Promise<PlanRecord> {
     return this.transport.command('plan.spec.add', request);
   }
 
-  commandPlanSpecRemove(request: PlanSpecRemoveRequest): Promise<PlanRecord> {
+  public commandPlanSpecRemove(request: PlanSpecRemoveRequest): Promise<PlanRecord> {
     return this.transport.command('plan.spec.remove', request);
   }
 
-  commandPlanSpecMove(request: PlanSpecMoveRequest): Promise<PlanRecord> {
+  public commandPlanSpecMove(request: PlanSpecMoveRequest): Promise<PlanRecord> {
     return this.transport.command('plan.spec.move', request);
   }
 
-  commandPlanEdgeAdd(request: PlanEdgeAddRequest): Promise<PlanRecord> {
+  public commandPlanEdgeAdd(request: PlanEdgeAddRequest): Promise<PlanRecord> {
     return this.transport.command('plan.edge.add', request);
   }
 
-  commandPlanEdgeRemove(request: PlanEdgeRemoveRequest): Promise<PlanRecord> {
+  public commandPlanEdgeRemove(request: PlanEdgeRemoveRequest): Promise<PlanRecord> {
     return this.transport.command('plan.edge.remove', request);
   }
 
-  commandPlanActivate(request: PlanActivateRequest): Promise<PlanRecord> {
+  public commandPlanActivate(request: PlanActivateRequest): Promise<PlanRecord> {
     return this.transport.command('plan.activate', request);
   }
 
-  commandPlanReplan(request: PlanReplanRequest): Promise<PlanRecord> {
+  public commandPlanReplan(request: PlanReplanRequest): Promise<PlanRecord> {
     return this.transport.command('plan.replan', request);
   }
 
-  commandPlanComplete(request: PlanCompleteRequest): Promise<PlanRecord> {
+  public commandPlanComplete(request: PlanCompleteRequest): Promise<PlanRecord> {
     return this.transport.command('plan.complete', request);
   }
 
-  commandPlanCancel(request: PlanCancelRequest): Promise<PlanRecord> {
+  public commandPlanCancel(request: PlanCancelRequest): Promise<PlanRecord> {
     return this.transport.command('plan.cancel', request);
   }
 
-  commandPlanArchive(request: PlanArchiveRequest): Promise<PlanRecord> {
+  public commandPlanArchive(request: PlanArchiveRequest): Promise<PlanRecord> {
     return this.transport.command('plan.archive', request);
   }
 
-  queryPlanList(request: PlanListQuery): Promise<PlanListResponse> {
+  public queryPlanList(request: PlanListQuery): Promise<PlanListResponse> {
     return this.transport.query('plan.list', request);
   }
 
-  queryPlanGet(request: PlanGetQuery): Promise<PlanGetResponse> {
+  public queryPlanGet(request: PlanGetQuery): Promise<PlanGetResponse> {
     return this.transport.query('plan.get', request);
   }
 
-  queryPlanDiagnostics(request: PlanDiagnosticsQuery): Promise<PlanDiagnosticsResponse> {
+  public queryPlanDiagnostics(request: PlanDiagnosticsQuery): Promise<PlanDiagnosticsResponse> {
     return this.transport.query('plan.diagnostics', request);
   }
 
-  commandSpecCreate(request: SpecCreateRequest): Promise<SpecRecord> {
+  public commandSpecCreate(request: SpecCreateRequest): Promise<SpecRecord> {
     return this.transport.command('spec.create', request);
   }
 
-  commandSpecContentUpdate(request: SpecContentUpdateRequest): Promise<SpecRecord> {
+  public commandSpecContentUpdate(request: SpecContentUpdateRequest): Promise<SpecRecord> {
     return this.transport.command('spec.content.update', request);
   }
 
-  commandSpecVersionApprove(request: SpecVersionApproveRequest): Promise<SpecRecord> {
+  public commandSpecVersionApprove(request: SpecVersionApproveRequest): Promise<SpecRecord> {
     return this.transport.command('spec.version.approve', request);
   }
 
-  commandSpecVersionSupersede(request: SpecVersionSupersedeRequest): Promise<SpecRecord> {
+  public commandSpecVersionSupersede(request: SpecVersionSupersedeRequest): Promise<SpecRecord> {
     return this.transport.command('spec.version.supersede', request);
   }
 
-  commandSpecPlanJoin(request: SpecPlanJoinRequest): Promise<SpecRecord> {
+  public commandSpecPlanJoin(request: SpecPlanJoinRequest): Promise<SpecRecord> {
     return this.transport.command('spec.plan.join', request);
   }
 
-  commandSpecExecutionMove(request: SpecExecutionMoveRequest): Promise<SpecRecord> {
+  public commandSpecExecutionMove(request: SpecExecutionMoveRequest): Promise<SpecRecord> {
     return this.transport.command('spec.execution.move', request);
   }
 
-  commandSpecIntegrationClaim(request: SpecIntegrationClaimRequest): Promise<SpecIntegrationRecord> {
+  public commandSpecIntegrationClaim(request: SpecIntegrationClaimRequest): Promise<SpecIntegrationRecord> {
     return this.transport.command('spec.integration.claim', request);
   }
 
-  commandSpecIntegrationApprove(request: SpecIntegrationApproveRequest): Promise<SpecIntegrationRecord> {
+  public commandSpecIntegrationApprove(request: SpecIntegrationApproveRequest): Promise<SpecIntegrationRecord> {
     return this.transport.command('spec.integration.approve', request);
   }
 
-  commandLandingLane(request: LandingLaneRequest): Promise<LandingRecord> {
+  public commandLandingLane(request: LandingLaneRequest): Promise<LandingRecord> {
     return this.transport.command('landing.lane', request);
   }
 
-  commandLandingSeed(request: LandingSeedRequest): Promise<LandingRecord> {
+  public commandLandingSeed(request: LandingSeedRequest): Promise<LandingRecord> {
     return this.transport.command('landing.seed', request);
   }
 
-  commandLandingBug(request: LandingBugRequest): Promise<LandingRecord> {
+  public commandLandingBug(request: LandingBugRequest): Promise<LandingRecord> {
     return this.transport.command('landing.bug', request);
   }
 
-  commandLandingReconcile(request: LandingReconcileRequest): Promise<LandingReconcileRecord> {
+  public commandLandingReconcile(request: LandingReconcileRequest): Promise<LandingReconcileRecord> {
     return this.transport.command('landing.reconcile', request);
   }
 
-  querySpecList(request: SpecListQuery): Promise<SpecListResponse> {
+  public querySpecList(request: SpecListQuery): Promise<SpecListResponse> {
     return this.transport.query('spec.list', request);
   }
 
-  querySpecGet(request: SpecGetQuery): Promise<SpecGetResponse> {
+  public querySpecGet(request: SpecGetQuery): Promise<SpecGetResponse> {
     return this.transport.query('spec.get', request);
   }
 
-  querySpecVersionGet(request: SpecVersionGetQuery): Promise<SpecVersionRecord> {
+  public querySpecVersionGet(request: SpecVersionGetQuery): Promise<SpecVersionRecord> {
     return this.transport.query('spec.version.get', request);
   }
 
-  querySpecCoverageCheck(request: SpecCoverageCheckQuery): Promise<SpecCoverageCheckResponse> {
+  public querySpecCoverageCheck(request: SpecCoverageCheckQuery): Promise<SpecCoverageCheckResponse> {
     return this.transport.query('spec.coverage.check', request);
   }
 
-  querySpecCoverageMatrix(request: SpecCoverageMatrixQuery): Promise<SpecCoverageMatrixResponse> {
+  public querySpecCoverageMatrix(request: SpecCoverageMatrixQuery): Promise<SpecCoverageMatrixResponse> {
     return this.transport.query('spec.coverage.matrix', request);
   }
 
-  commandTicketCreate(request: TicketCreateRequest): Promise<TicketRecord> {
+  public commandTicketCreate(request: TicketCreateRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.create', request);
   }
 
-  commandTicketBugQualify(request: TicketBugQualifyRequest): Promise<TicketRecord> {
+  public commandTicketBugQualify(request: TicketBugQualifyRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.bug.qualify', request);
   }
 
-  commandTicketBugFacts(request: TicketBugFactsRequest): Promise<TicketRecord> {
+  public commandTicketBugFacts(request: TicketBugFactsRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.bug.facts', request);
   }
 
-  queryTicketList(request: TicketListQuery): Promise<TicketListResponse> {
+  public queryTicketList(request: TicketListQuery): Promise<TicketListResponse> {
     return this.transport.query('ticket.list', request);
   }
 
-  queryTicketGet(request: TicketGetQuery): Promise<TicketRecord> {
+  public queryTicketGet(request: TicketGetQuery): Promise<TicketRecord> {
     return this.transport.query('ticket.get', request);
   }
 
-  commandTicketGraphPropose(request: TicketGraphProposeRequest): Promise<TicketGraphRecord> {
+  public commandTicketGraphPropose(request: TicketGraphProposeRequest): Promise<TicketGraphRecord> {
     return this.transport.command('ticket.graph.propose', request);
   }
 
-  commandTicketGraphApprove(request: TicketGraphApproveRequest): Promise<TicketGraphRecord> {
+  public commandTicketGraphApprove(request: TicketGraphApproveRequest): Promise<TicketGraphRecord> {
     return this.transport.command('ticket.graph.approve', request);
   }
 
-  queryTicketGraphList(request: TicketGraphListQuery): Promise<TicketGraphListResponse> {
+  public queryTicketGraphList(request: TicketGraphListQuery): Promise<TicketGraphListResponse> {
     return this.transport.query('ticket.graph.list', request);
   }
 
-  commandTicketSpecMove(request: TicketSpecMoveRequest): Promise<TicketRecord> {
+  public commandTicketSpecMove(request: TicketSpecMoveRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.spec.move', request);
   }
 
-  commandTicketDependencyAdd(request: TicketDependencyAddRequest): Promise<TicketDependenciesResponse> {
+  public commandTicketDependencyAdd(request: TicketDependencyAddRequest): Promise<TicketDependenciesResponse> {
     return this.transport.command('ticket.dependency.add', request);
   }
 
-  commandTicketDependencyRemove(request: TicketDependencyRemoveRequest): Promise<TicketDependenciesResponse> {
+  public commandTicketDependencyRemove(request: TicketDependencyRemoveRequest): Promise<TicketDependenciesResponse> {
     return this.transport.command('ticket.dependency.remove', request);
   }
 
-  commandTicketBlockerAdd(request: TicketBlockerAddRequest): Promise<TicketDependenciesResponse> {
+  public commandTicketBlockerAdd(request: TicketBlockerAddRequest): Promise<TicketDependenciesResponse> {
     return this.transport.command('ticket.blocker.add', request);
   }
 
-  commandTicketBlockerRemove(request: TicketBlockerRemoveRequest): Promise<TicketDependenciesResponse> {
+  public commandTicketBlockerRemove(request: TicketBlockerRemoveRequest): Promise<TicketDependenciesResponse> {
     return this.transport.command('ticket.blocker.remove', request);
   }
 
-  queryTicketDependencies(request: TicketDependenciesQuery): Promise<TicketDependenciesResponse> {
+  public queryTicketDependencies(request: TicketDependenciesQuery): Promise<TicketDependenciesResponse> {
     return this.transport.query('ticket.dependencies', request);
   }
 
-  queryTicketReadiness(request: TicketReadinessQuery): Promise<TicketReadinessResponse> {
+  public queryTicketReadiness(request: TicketReadinessQuery): Promise<TicketReadinessResponse> {
     return this.transport.query('ticket.readiness', request);
   }
 
-  queryTicketTransitions(request: TicketTransitionsQuery): Promise<TicketTransitionsResponse> {
+  public queryTicketTransitions(request: TicketTransitionsQuery): Promise<TicketTransitionsResponse> {
     return this.transport.query('ticket.transitions', request);
   }
 
-  commandTicketAssign(request: TicketAssignRequest): Promise<TicketRecord> {
+  public commandTicketAssign(request: TicketAssignRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.assign', request);
   }
 
-  commandTicketTransition(request: TicketTransitionRequest): Promise<TicketRecord> {
+  public commandTicketTransition(request: TicketTransitionRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.transition', request);
   }
 
-  commandTicketPark(request: TicketParkRequest): Promise<TicketRecord> {
+  public commandTicketPark(request: TicketParkRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.park', request);
   }
 
-  commandTicketUnpark(request: TicketUnparkRequest): Promise<TicketRecord> {
+  public commandTicketUnpark(request: TicketUnparkRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.unpark', request);
   }
 
-  commandTicketSchedule(request: TicketScheduleRequest): Promise<TicketRecord> {
+  public commandTicketSchedule(request: TicketScheduleRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.schedule', request);
   }
 
-  commandTicketCancel(request: TicketCancelRequest): Promise<TicketRecord> {
+  public commandTicketCancel(request: TicketCancelRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.cancel', request);
   }
 
-  commandTicketReview(request: TicketReviewRequest): Promise<TicketRecord> {
+  public commandTicketReview(request: TicketReviewRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.review', request);
   }
 
-  commandTicketReviewConfigure(request: TicketReviewConfigureRequest): Promise<TicketReviewConfigRecord> {
+  public commandTicketReviewConfigure(request: TicketReviewConfigureRequest): Promise<TicketReviewConfigRecord> {
     return this.transport.command('ticket.review.configure', request);
   }
 
-  queryTicketReviewConfig(request: TicketReviewConfigQuery): Promise<TicketReviewConfigResponse> {
+  public queryTicketReviewConfig(request: TicketReviewConfigQuery): Promise<TicketReviewConfigResponse> {
     return this.transport.query('ticket.review.config', request);
   }
 
-  commandTicketPrioritise(request: TicketPrioritiseRequest): Promise<TicketRecord> {
+  public commandTicketPrioritise(request: TicketPrioritiseRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.prioritise', request);
   }
 
-  commandTicketEdit(request: TicketEditRequest): Promise<TicketRecord> {
+  public commandTicketEdit(request: TicketEditRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.edit', request);
   }
 
-  commandTicketEmergencyOverride(request: TicketEmergencyOverrideRequest): Promise<TicketRecord> {
+  public commandTicketEmergencyOverride(request: TicketEmergencyOverrideRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.emergency.override', request);
   }
 
-  commandTicketReassign(request: TicketReassignRequest): Promise<TicketRecord> {
+  public commandTicketReassign(request: TicketReassignRequest): Promise<TicketRecord> {
     return this.transport.command('ticket.reassign', request);
   }
 
-  commandProfileDefine(request: ProfileDefineRequest): Promise<ProfileRecord> {
+  public commandProfileDefine(request: ProfileDefineRequest): Promise<ProfileRecord> {
     return this.transport.command('profile.define', request);
   }
 
-  commandProfileUpdate(request: ProfileUpdateRequest): Promise<ProfileRecord> {
+  public commandProfileUpdate(request: ProfileUpdateRequest): Promise<ProfileRecord> {
     return this.transport.command('profile.update', request);
   }
 
-  commandProfileRetire(request: ProfileRetireRequest): Promise<ProfileRecord> {
+  public commandProfileRetire(request: ProfileRetireRequest): Promise<ProfileRecord> {
     return this.transport.command('profile.retire', request);
   }
 
-  queryProfileList(request: ProfileListQuery = {}): Promise<ProfileListResponse> {
+  public queryProfileList(request: ProfileListQuery = {}): Promise<ProfileListResponse> {
     return this.transport.query('profile.list', request);
   }
 
-  queryProfileGet(request: ProfileGetQuery): Promise<ProfileRecord> {
+  public queryProfileGet(request: ProfileGetQuery): Promise<ProfileRecord> {
     return this.transport.query('profile.get', request);
   }
 
-  queryCapacityDefaultsGet(request: CapacityDefaultsGetQuery = {}): Promise<CapacityDefaultsGetResponse> {
+  public queryCapacityDefaultsGet(request: CapacityDefaultsGetQuery = {}): Promise<CapacityDefaultsGetResponse> {
     return this.transport.query('capacity.defaults.get', request);
   }
 
-  commandCapacityDefaultsUpdate(request: CapacityDefaultsUpdateRequest): Promise<CapacityGlobalDefaults> {
+  public commandCapacityDefaultsUpdate(request: CapacityDefaultsUpdateRequest): Promise<CapacityGlobalDefaults> {
     return this.transport.command('capacity.defaults.update', request);
   }
 
-  queryCapacitySettingsGet(request: CapacitySettingsGetQuery): Promise<CapacitySettingsGetResponse> {
+  public queryCapacitySettingsGet(request: CapacitySettingsGetQuery): Promise<CapacitySettingsGetResponse> {
     return this.transport.query('capacity.settings.get', request);
   }
 
-  commandCapacitySettingsUpdate(request: CapacitySettingsUpdateRequest): Promise<CapacityProjectCaps> {
+  public commandCapacitySettingsUpdate(request: CapacitySettingsUpdateRequest): Promise<CapacityProjectCaps> {
     return this.transport.command('capacity.settings.update', request);
   }
 
-  commandDispatchRequest(request: DispatchRequestCreateRequest): Promise<DispatchRequestRecord> {
+  public commandDispatchRequest(request: DispatchRequestCreateRequest): Promise<DispatchRequestRecord> {
     return this.transport.command('dispatch.request', request);
   }
 
-  commandDispatchClaim(request: DispatchClaimRequest): Promise<DispatchClaimResponse> {
+  public commandDispatchClaim(request: DispatchClaimRequest): Promise<DispatchClaimResponse> {
     return this.transport.command('dispatch.claim', request);
   }
 
-  queryDispatchQueue(request: DispatchQueueQuery): Promise<DispatchQueueResponse> {
+  public queryDispatchQueue(request: DispatchQueueQuery): Promise<DispatchQueueResponse> {
     return this.transport.query('dispatch.queue', request);
   }
 
-  commandRunAcknowledge(request: RunAcknowledgeRequest): Promise<RunRecord> {
+  public commandRunAcknowledge(request: RunAcknowledgeRequest): Promise<RunRecord> {
     return this.transport.command('run.acknowledge', request);
   }
 
-  commandRunRecoveryRule(request: RunRecoveryRuleRequest): Promise<RunRecoveryRecord> {
+  public commandRunRecoveryRule(request: RunRecoveryRuleRequest): Promise<RunRecoveryRecord> {
     return this.transport.command('run.recovery.rule', request);
   }
 
-  queryRunRecoveryList(request: RunRecoveryListQuery): Promise<RunRecoveryListResponse> {
+  public queryRunRecoveryList(request: RunRecoveryListQuery): Promise<RunRecoveryListResponse> {
     return this.transport.query('run.recovery.list', request);
   }
 
-  commandRunRecoveryRetry(request: RunRecoveryRetryRequest): Promise<RunRecoveryRecord> {
+  public commandRunRecoveryRetry(request: RunRecoveryRetryRequest): Promise<RunRecoveryRecord> {
     return this.transport.command('run.recovery.retry', request);
   }
 
-  commandRunRecoveryResume(request: RunRecoveryResumeRequest): Promise<RunRecoveryRecord> {
+  public commandRunRecoveryResume(request: RunRecoveryResumeRequest): Promise<RunRecoveryRecord> {
     return this.transport.command('run.recovery.resume', request);
   }
 
-  commandReviewStart(request: ReviewStartRequest): Promise<ReviewExecutionRecord> {
+  public commandReviewStart(request: ReviewStartRequest): Promise<ReviewExecutionRecord> {
     return this.transport.command('review.start', request);
   }
 
-  commandReviewHumanSubmit(request: ReviewHumanSubmitRequest): Promise<ReviewExecutionRecord> {
+  public commandReviewHumanSubmit(request: ReviewHumanSubmitRequest): Promise<ReviewExecutionRecord> {
     return this.transport.command('review.human.submit', request);
   }
 
-  commandReviewRevalidate(request: ReviewRevalidateRequest): Promise<ReviewHistoryResponse> {
+  public commandReviewRevalidate(request: ReviewRevalidateRequest): Promise<ReviewHistoryResponse> {
     return this.transport.command('review.revalidate', request);
   }
 
-  commandReviewExpire(request: ReviewExpireRequest): Promise<ReviewExecutionRecord> {
+  public commandReviewExpire(request: ReviewExpireRequest): Promise<ReviewExecutionRecord> {
     return this.transport.command('review.expire', request);
   }
 
-  queryReviewGet(request: ReviewGetQuery): Promise<ReviewExecutionRecord> {
+  public queryReviewGet(request: ReviewGetQuery): Promise<ReviewExecutionRecord> {
     return this.transport.query('review.get', request);
   }
 
-  queryReviewHistory(request: ReviewHistoryQuery): Promise<ReviewHistoryResponse> {
+  public queryReviewHistory(request: ReviewHistoryQuery): Promise<ReviewHistoryResponse> {
     return this.transport.query('review.history', request);
   }
 
-  queryReviewLatest(request: ReviewLatestQuery): Promise<ReviewLatestResponse> {
+  public queryReviewLatest(request: ReviewLatestQuery): Promise<ReviewLatestResponse> {
     return this.transport.query('review.latest', request);
   }
 
-  commandSubmissionSubmit(request: SubmissionSubmitRequest): Promise<SubmissionRecord> {
+  public commandSubmissionSubmit(request: SubmissionSubmitRequest): Promise<SubmissionRecord> {
     return this.transport.command('submission.submit', request);
   }
 
-  querySubmissionList(request: SubmissionListQuery): Promise<SubmissionListResponse> {
+  public querySubmissionList(request: SubmissionListQuery): Promise<SubmissionListResponse> {
     return this.transport.query('submission.list', request);
   }
 
-  queryRunList(request: RunListQuery): Promise<RunListResponse> {
+  public queryRunList(request: RunListQuery): Promise<RunListResponse> {
     return this.transport.query('run.list', request);
   }
 
-  queryTimelineQuery(request: TimelineQuery): Promise<TimelineQueryResponse> {
+  public queryTimelineQuery(request: TimelineQuery): Promise<TimelineQueryResponse> {
     return this.transport.query('timeline.query', request);
   }
 
-  commandCommentCreate(request: CommentCreateRequest): Promise<CommentRecord> {
+  public commandCommentCreate(request: CommentCreateRequest): Promise<CommentRecord> {
     return this.transport.command('comment.create', request);
   }
 
-  commandCommentEdit(request: CommentEditRequest): Promise<CommentRecord> {
+  public commandCommentEdit(request: CommentEditRequest): Promise<CommentRecord> {
     return this.transport.command('comment.edit', request);
   }
 
-  queryCommentRevisions(request: CommentRevisionsQuery): Promise<CommentRevisionsResponse> {
+  public queryCommentRevisions(request: CommentRevisionsQuery): Promise<CommentRevisionsResponse> {
     return this.transport.query('comment.revisions', request);
   }
 
-  queryCommentList(request: CommentListQuery): Promise<CommentListResponse> {
+  public queryCommentList(request: CommentListQuery): Promise<CommentListResponse> {
     return this.transport.query('comment.list', request);
   }
 
-  commandCommentResolve(request: CommentResolveRequest): Promise<CommentResolveResponse> {
+  public commandCommentResolve(request: CommentResolveRequest): Promise<CommentResolveResponse> {
     return this.transport.command('comment.resolve', request);
   }
 
-  commandRulingRecord(request: RulingRecordRequest): Promise<RulingRecord> {
+  public commandRulingRecord(request: RulingRecordRequest): Promise<RulingRecord> {
     return this.transport.command('ruling.record', request);
   }
 
-  commandRulingSupersede(request: RulingSupersedeRequest): Promise<RulingRecord> {
+  public commandRulingSupersede(request: RulingSupersedeRequest): Promise<RulingRecord> {
     return this.transport.command('ruling.supersede', request);
   }
 
-  queryRulingList(request: RulingListQuery): Promise<RulingListResponse> {
+  public queryRulingList(request: RulingListQuery): Promise<RulingListResponse> {
     return this.transport.query('ruling.list', request);
   }
 
-  queryFindingList(request: FindingListQuery): Promise<FindingListResponse> {
+  public queryFindingList(request: FindingListQuery): Promise<FindingListResponse> {
     return this.transport.query('finding.list', request);
   }
 
-  queryFindingGet(request: FindingGetQuery): Promise<FindingRecord> {
+  public queryFindingGet(request: FindingGetQuery): Promise<FindingRecord> {
     return this.transport.query('finding.get', request);
   }
 
-  commandCriterionEvidenceAttach(request: CriterionEvidenceAttachRequest): Promise<CriterionBindingRecord> {
+  public commandCriterionEvidenceAttach(request: CriterionEvidenceAttachRequest): Promise<CriterionBindingRecord> {
     return this.transport.command('criterion.evidence.attach', request);
   }
 
-  commandCriterionEvidenceReview(request: CriterionEvidenceReviewRequest): Promise<CriterionBindingRecord> {
+  public commandCriterionEvidenceReview(request: CriterionEvidenceReviewRequest): Promise<CriterionBindingRecord> {
     return this.transport.command('criterion.evidence.review', request);
   }
 
-  commandCriterionSatisfy(request: CriterionSatisfyRequest): Promise<CriterionBindingRecord> {
+  public commandCriterionSatisfy(request: CriterionSatisfyRequest): Promise<CriterionBindingRecord> {
     return this.transport.command('criterion.satisfy', request);
   }
 
-  commandCriterionComplete(request: CriterionCompleteRequest): Promise<CriterionBindingRecord> {
+  public commandCriterionComplete(request: CriterionCompleteRequest): Promise<CriterionBindingRecord> {
     return this.transport.command('criterion.complete', request);
   }
 
-  commandCriterionInvalidate(request: CriterionInvalidateRequest): Promise<CriterionBindingListResponse> {
+  public commandCriterionInvalidate(request: CriterionInvalidateRequest): Promise<CriterionBindingListResponse> {
     return this.transport.command('criterion.invalidate', request);
   }
 
-  queryCriterionBindings(request: CriterionBindingListQuery): Promise<CriterionBindingListResponse> {
+  public queryCriterionBindings(request: CriterionBindingListQuery): Promise<CriterionBindingListResponse> {
     return this.transport.query('criterion.bindings', request);
   }
 
-  commandDeferralPromote(request: DeferralPromoteRequest): Promise<DeferralPromoteResponse> {
+  public commandDeferralPromote(request: DeferralPromoteRequest): Promise<DeferralPromoteResponse> {
     return this.transport.command('deferral.promote', request);
   }
 
-  commandDeferralRecord(request: DeferralRecordRequest): Promise<DeferralRecord> {
+  public commandDeferralRecord(request: DeferralRecordRequest): Promise<DeferralRecord> {
     return this.transport.command('deferral.record', request);
   }
 
-  commandDeferralSupersede(request: DeferralSupersedeRequest): Promise<DeferralRecord> {
+  public commandDeferralSupersede(request: DeferralSupersedeRequest): Promise<DeferralRecord> {
     return this.transport.command('deferral.supersede', request);
   }
 
-  queryDeferralList(request: DeferralListQuery): Promise<DeferralListResponse> {
+  public queryDeferralList(request: DeferralListQuery): Promise<DeferralListResponse> {
     return this.transport.query('deferral.list', request);
   }
 
-  commandEvidenceAttach(request: EvidenceAttachRequest): Promise<EvidenceRecord> {
+  public commandEvidenceAttach(request: EvidenceAttachRequest): Promise<EvidenceRecord> {
     return this.transport.command('evidence.attach', request);
   }
 
-  queryEvidenceList(request: EvidenceListQuery): Promise<EvidenceListResponse> {
+  public queryEvidenceList(request: EvidenceListQuery): Promise<EvidenceListResponse> {
     return this.transport.query('evidence.list', request);
   }
 
-  queryHerdrSettingsGet(request: HerdrSettingsGetQuery): Promise<HerdrSettingsGetResponse> {
+  public queryHerdrSettingsGet(request: HerdrSettingsGetQuery): Promise<HerdrSettingsGetResponse> {
     return this.transport.query('herdr.settings.get', request);
   }
 
-  commandHerdrSettingsUpdate(request: HerdrSettingsUpdateRequest): Promise<HerdrProjectSettings> {
+  public commandHerdrSettingsUpdate(request: HerdrSettingsUpdateRequest): Promise<HerdrProjectSettings> {
     return this.transport.command('herdr.settings.update', request);
   }
 
-  queryHerdrDefaultsGet(request: HerdrDefaultsGetQuery = {}): Promise<HerdrDefaultsGetResponse> {
+  public queryHerdrDefaultsGet(request: HerdrDefaultsGetQuery = {}): Promise<HerdrDefaultsGetResponse> {
     return this.transport.query('herdr.defaults.get', request);
   }
 
-  commandHerdrDefaultsUpdate(request: HerdrDefaultsUpdateRequest): Promise<HerdrGlobalDefaults> {
+  public commandHerdrDefaultsUpdate(request: HerdrDefaultsUpdateRequest): Promise<HerdrGlobalDefaults> {
     return this.transport.command('herdr.defaults.update', request);
   }
 
-  commandWorkspaceRegister(request: WorkspaceRegisterRequest): Promise<WorkspaceRecord> {
+  public commandWorkspaceRegister(request: WorkspaceRegisterRequest): Promise<WorkspaceRecord> {
     return this.transport.command('workspace.register', request);
   }
 
-  commandWorkspaceObserve(request: WorkspaceObserveRequest): Promise<WorkspaceRecord> {
+  public commandWorkspaceObserve(request: WorkspaceObserveRequest): Promise<WorkspaceRecord> {
     return this.transport.command('workspace.observe', request);
   }
 
-  commandWorkspaceRetire(request: WorkspaceRetireRequest): Promise<WorkspaceRecord> {
+  public commandWorkspaceRetire(request: WorkspaceRetireRequest): Promise<WorkspaceRecord> {
     return this.transport.command('workspace.retire', request);
   }
 
-  queryWorkspaceList(request: WorkspaceListQuery): Promise<WorkspaceListResponse> {
+  public queryWorkspaceList(request: WorkspaceListQuery): Promise<WorkspaceListResponse> {
     return this.transport.query('workspace.list', request);
   }
 
-  commandLaneCreate(request: LaneCreateRequest): Promise<LaneRecord> {
+  public commandLaneCreate(request: LaneCreateRequest): Promise<LaneRecord> {
     return this.transport.command('lane.create', request);
   }
 
-  commandLaneWorkspaceAssign(request: LaneWorkspaceAssignRequest): Promise<LaneRecord> {
+  public commandLaneWorkspaceAssign(request: LaneWorkspaceAssignRequest): Promise<LaneRecord> {
     return this.transport.command('lane.workspace.assign', request);
   }
 
-  commandLaneWorkspaceRelease(request: LaneWorkspaceReleaseRequest): Promise<LaneRecord> {
+  public commandLaneWorkspaceRelease(request: LaneWorkspaceReleaseRequest): Promise<LaneRecord> {
     return this.transport.command('lane.workspace.release', request);
   }
 
-  commandLaneTicketAssign(request: LaneTicketAssignRequest): Promise<LaneRecord> {
+  public commandLaneTicketAssign(request: LaneTicketAssignRequest): Promise<LaneRecord> {
     return this.transport.command('lane.ticket.assign', request);
   }
 
-  commandLaneTicketRelease(request: LaneTicketReleaseRequest): Promise<LaneRecord> {
+  public commandLaneTicketRelease(request: LaneTicketReleaseRequest): Promise<LaneRecord> {
     return this.transport.command('lane.ticket.release', request);
   }
 
-  queryLaneList(request: LaneListQuery): Promise<LaneListResponse> {
+  public queryLaneList(request: LaneListQuery): Promise<LaneListResponse> {
     return this.transport.query('lane.list', request);
   }
 
-  commandCloneAdopt(request: CloneAdoptRequest): Promise<WorkspaceRecord> {
+  public commandCloneAdopt(request: CloneAdoptRequest): Promise<WorkspaceRecord> {
     return this.transport.command('clone.adopt', request);
   }
 
-  queryCloneRecoveries(request: CloneRecoveriesQuery): Promise<CloneRecoveriesResponse> {
+  public queryCloneRecoveries(request: CloneRecoveriesQuery): Promise<CloneRecoveriesResponse> {
     return this.transport.query('clone.recoveries', request);
   }
 
-  commandCloneCreate(request: CloneCreateRequest): Promise<CloneCreatedRecord> {
+  public commandCloneCreate(request: CloneCreateRequest): Promise<CloneCreatedRecord> {
     return this.transport.command('clone.create', request);
   }
 
-  commandCloneRemove(request: CloneRemoveRequest): Promise<CloneRemovedRecord> {
+  public commandCloneRemove(request: CloneRemoveRequest): Promise<CloneRemovedRecord> {
     return this.transport.command('clone.remove', request);
   }
 
-  commandExportRender(request: ExportRenderRequest): Promise<ExportRenderResponse> {
+  public commandExportRender(request: ExportRenderRequest): Promise<ExportRenderResponse> {
     return this.transport.command('export.render', request);
   }
 
-  queryExportDrift(request: ExportDriftQuery): Promise<ExportDriftResponse> {
+  public queryExportDrift(request: ExportDriftQuery): Promise<ExportDriftResponse> {
     return this.transport.query('export.drift', request);
   }
 
-  queryBoardGlobal(request: BoardGlobalQuery): Promise<BoardGlobalResponse> {
+  public queryBoardGlobal(request: BoardGlobalQuery): Promise<BoardGlobalResponse> {
     return this.transport.query('board.global', request);
   }
 
-  queryViewList(request: ViewListQuery = {}): Promise<ViewListResponse> {
+  public queryViewList(request: ViewListQuery = {}): Promise<ViewListResponse> {
     return this.transport.query('view.list', request);
   }
 
-  commandViewCreate(request: ViewCreateRequest): Promise<SavedViewRecord> {
+  public commandViewCreate(request: ViewCreateRequest): Promise<SavedViewRecord> {
     return this.transport.command('view.create', request);
   }
 
-  commandViewUpdate(request: ViewUpdateRequest): Promise<SavedViewRecord> {
+  public commandViewUpdate(request: ViewUpdateRequest): Promise<SavedViewRecord> {
     return this.transport.command('view.update', request);
   }
 
-  commandViewRename(request: ViewRenameRequest): Promise<SavedViewRecord> {
+  public commandViewRename(request: ViewRenameRequest): Promise<SavedViewRecord> {
     return this.transport.command('view.rename', request);
   }
 
-  commandViewRemove(request: ViewRemoveRequest): Promise<ViewRemovedRecord> {
+  public commandViewRemove(request: ViewRemoveRequest): Promise<ViewRemovedRecord> {
     return this.transport.command('view.remove', request);
   }
 
-  queryShellPreferences(request: ShellPreferencesQuery = {}): Promise<ShellPreferencesRecord> {
+  public queryShellPreferences(request: ShellPreferencesQuery = {}): Promise<ShellPreferencesRecord> {
     return this.transport.query('shell.preferences', request);
   }
 
-  commandShellPreferencesUpdate(request: ShellPreferencesUpdateRequest): Promise<ShellPreferencesRecord> {
+  public commandShellPreferencesUpdate(request: ShellPreferencesUpdateRequest): Promise<ShellPreferencesRecord> {
     return this.transport.command('shell.preferences.update', request);
   }
 
-  querySearchGlobal(request: SearchGlobalQuery): Promise<SearchGlobalResponse> {
+  public querySearchGlobal(request: SearchGlobalQuery): Promise<SearchGlobalResponse> {
     return this.transport.query('search.global', request);
   }
 
-  commandIssueSave(request: IssueSaveRequest): Promise<IssueSaveResponse> {
+  public commandIssueSave(request: IssueSaveRequest): Promise<IssueSaveResponse> {
     return this.transport.command('issue.save', request);
   }
 
-  queryIssueGet(request: IssueGetQuery): Promise<IssueRecord> {
+  public queryIssueGet(request: IssueGetQuery): Promise<IssueRecord> {
     return this.transport.query('issue.get', request);
   }
 
-  queryIssueList(request: IssueListQuery): Promise<IssueListResponse> {
+  public queryIssueList(request: IssueListQuery): Promise<IssueListResponse> {
     return this.transport.query('issue.list', request);
   }
 
-  queryIssueList_workflow_states(request: IssueWorkflowStatesQuery): Promise<IssueWorkflowStatesResponse> {
+  public queryIssueList_workflow_states(request: IssueWorkflowStatesQuery): Promise<IssueWorkflowStatesResponse> {
     return this.transport.query('issue.list_workflow_states', request);
   }
 
-  queryIssueList_labels(request: IssueLabelsQuery): Promise<IssueLabelsResponse> {
+  public queryIssueList_labels(request: IssueLabelsQuery): Promise<IssueLabelsResponse> {
     return this.transport.query('issue.list_labels', request);
   }
 
-  queryIssueList_milestones(request: IssueMilestonesQuery): Promise<IssueMilestonesResponse> {
+  public queryIssueList_milestones(request: IssueMilestonesQuery): Promise<IssueMilestonesResponse> {
     return this.transport.query('issue.list_milestones', request);
   }
 
-  queryIssueList_projects(request: IssueProjectsQuery = {}): Promise<IssueProjectsResponse> {
+  public queryIssueList_projects(request: IssueProjectsQuery = {}): Promise<IssueProjectsResponse> {
     return this.transport.query('issue.list_projects', request);
   }
 
-  commandIssueCreate_milestone(request: IssueCreateMilestoneRequest): Promise<IssueMilestoneRecord> {
+  public commandIssueCreate_milestone(request: IssueCreateMilestoneRequest): Promise<IssueMilestoneRecord> {
     return this.transport.command('issue.create_milestone', request);
   }
 
-  commandIssueCreate_label(request: IssueCreateLabelRequest): Promise<IssueLabelRecord> {
+  public commandIssueCreate_label(request: IssueCreateLabelRequest): Promise<IssueLabelRecord> {
     return this.transport.command('issue.create_label', request);
   }
 
-  commandIssueRetire_label(request: IssueRetireLabelRequest): Promise<IssueLabelRecord> {
+  public commandIssueRetire_label(request: IssueRetireLabelRequest): Promise<IssueLabelRecord> {
     return this.transport.command('issue.retire_label', request);
   }
 
-  commandIssueUpdate_project_settings(request: IssueUpdateProjectSettingsRequest): Promise<IssueProjectSettingsResponse> {
+  public commandIssueUpdate_project_settings(request: IssueUpdateProjectSettingsRequest): Promise<IssueProjectSettingsResponse> {
     return this.transport.command('issue.update_project_settings', request);
   }
 }

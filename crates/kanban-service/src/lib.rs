@@ -223,6 +223,19 @@ fn prepare_database(data_dir: &Path) -> Result<Database, ServiceError> {
     Ok(database)
 }
 
+/// Record why the database could not be prepared, with the failure's
+/// own message. The failure is returned to the caller either way, so a
+/// log that cannot be written changes nothing.
+fn log_startup_failure(data_dir: &Path, failure: &ServiceError) {
+    if let Ok(logs) = LogWriter::open(data_dir) {
+        let _ = logs.append(&LogRecord::new(
+            LogLevel::Error,
+            "service",
+            failure.to_string(),
+        ));
+    }
+}
+
 /// Wire the production application core around a prepared database,
 /// the event sink owned by its transport, and `fleet_tool` serving
 /// the guarded clone commands. Observation follows `observation`.
@@ -685,7 +698,13 @@ fn serve_owned_with_mcp(
     http: LoopbackHttpConfig,
 ) -> Result<CoreProcess, ServiceError> {
     let data_dir = &ownership.data_dir;
-    let database = prepare_database(data_dir)?;
+    let database = match prepare_database(data_dir) {
+        Ok(database) => database,
+        Err(failure) => {
+            log_startup_failure(data_dir, &failure);
+            return Err(failure);
+        }
+    };
     let server = SocketServer::bind(data_dir)?;
     let broker = server.broker();
     let mirror_socket_root = herdr_socket_root.clone();

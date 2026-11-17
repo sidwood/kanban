@@ -86,6 +86,49 @@ fn lifecycle_startup_public_serve_paths_wait_without_touching_the_database() {
 }
 
 #[test]
+fn lifecycle_startup_logs_a_database_newer_than_the_build_with_the_storage_message() {
+    use kanban_storage::migrations::{AllowAllMigrations, LATEST_SCHEMA_VERSION};
+    let dir = kanban_scratch::tempdir().unwrap();
+    let mut database = kanban_storage::Database::open(&dir.path().join("kanban.sqlite")).unwrap();
+    database.migrate(&AllowAllMigrations).unwrap();
+    database
+        .connection()
+        .execute_batch(&format!(
+            "INSERT INTO schema_migrations (version, name)
+                 VALUES ({}, 'fabricated rebuild');
+             UPDATE reader_minimum SET minimum_version = {};",
+            LATEST_SCHEMA_VERSION + 1,
+            LATEST_SCHEMA_VERSION + 1
+        ))
+        .unwrap();
+    drop(database);
+
+    let refusal = run_with_runtime(dir.path(), runtime(dir.path()))
+        .expect_err("a database newer than the build refuses to start");
+
+    assert!(matches!(
+        refusal,
+        ServiceError::Storage(kanban_storage::StorageError::BuildTooOld { .. })
+    ));
+    let message = refusal.to_string();
+    assert!(message.contains("backups"), "{message}");
+    let logged: Vec<serde_json::Value> = std::fs::read_dir(dir.path().join("logs"))
+        .unwrap()
+        .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+        .flat_map(|text| {
+            text.lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect::<Vec<serde_json::Value>>()
+        })
+        .collect();
+    assert_eq!(logged.len(), 1, "{logged:?}");
+    assert_eq!(logged[0]["level"], "error");
+    assert_eq!(logged[0]["component"], "service");
+    assert_eq!(logged[0]["message"], message.as_str());
+    assert!(!dir.path().join("core.sock").exists());
+}
+
+#[test]
 fn lifecycle_startup_storage_errors_are_not_reported_as_reuse() {
     let dir = kanban_scratch::tempdir().unwrap();
     std::fs::write(dir.path().join("kanban.sqlite"), b"not a database").unwrap();

@@ -1,6 +1,6 @@
-// KAN-T139-AC1 and KAN-T139-AC3: the one Ticket editor
-// is a dialog, opened from New Ticket, from an uncovered Story, and
-// from drawer Edit; create and edit both land through issue.save.
+// The one Ticket editor is a dialog, opened from New Ticket, from
+// an uncovered Story, and from drawer Edit; create and edit both
+// land through issue.save.
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'

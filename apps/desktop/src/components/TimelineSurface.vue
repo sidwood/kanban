@@ -2,8 +2,7 @@
 // Embedded activity timeline with entity, kind, and time filters.
 // An observed role can be traced through it: the surface then reads
 // the telemetry rows Herdr reported and marks the ones that name that
-// exact role, which is the only record this application holds of one
-// (KAN-T140-AC6, DR-HB-03).
+// exact role, which is the only record this application holds of one.
 import { computed, inject, onMounted, watch } from 'vue'
 import type { TimelineEntityKind, TimelineEventKind, TimelineScope } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
@@ -115,8 +114,7 @@ watch([scopeKey, () => props.role], () => {
 
 // The route names both the scope and the role, and the surface follows
 // both in either direction: naming a role hands the kind filter to it,
-// and leaving the role gives the operator's own filter back
-// (KAN-T140-AC6).
+// and leaving the role gives the operator's own filter back.
 function adoptRoute(): void {
   timeline.traceRole(props.role ?? null)
   if (transport) {

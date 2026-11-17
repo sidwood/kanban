@@ -2,9 +2,9 @@
 // The drawer's authoritative detail for one Ticket: the revision each
 // criterion's evidence is bound at, what holds the Ticket back, the
 // execution it is under, the review stages and their verdicts, the
-// findings recorded against it, and the evidence attached to it
-// (KAN-S10-US5, KAN-S10-US6). Every line comes from a record the core
-// holds; where it holds none, the section says so.
+// findings recorded against it, and the evidence attached to it.
+// Every line comes from a record the core holds; where it holds
+// none, the section says so.
 import { computed } from 'vue'
 import type { TicketRecord } from '@kanban/contracts'
 import { useTicketDetailStore } from '../stores/ticket-detail'

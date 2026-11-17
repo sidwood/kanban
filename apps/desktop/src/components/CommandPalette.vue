@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The command palette: global search and navigation without workflow
-// mutation (DR-BP-17). Every search goes through `search.global`; a
+// mutation. Every search goes through `search.global`; a
 // chosen row only navigates.
 import { computed, inject, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'

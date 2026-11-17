@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Quick Bug capture: the small dialog a global shortcut opens, asking
 // for the three facts a capture is made of — title, actual behaviour,
-// and reporter evidence — and nothing a qualification owns
-// (DR-TK-08, KAN-S4-US3). Capture sends `ticket.create`; the core
+// and reporter evidence — and nothing a qualification owns.
+// Capture sends `ticket.create`; the core
 // judges the facts and a refusal is reported with what was typed
 // still in the form.
 import { computed, inject, ref, watch } from 'vue'
@@ -26,7 +26,7 @@ const actualBehaviour = ref('')
 const reporterEvidence = ref('')
 
 // The three facts a capture cannot be built without: the typed
-// request has no shape while one is blank (DR-TK-08).
+// request has no shape while one is blank.
 const captureGap = computed(() => {
   if (projectId.value === null) return 'a Project'
   if (title.value.trim() === '') return 'a title'

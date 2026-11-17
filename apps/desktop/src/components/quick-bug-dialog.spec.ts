@@ -1,6 +1,6 @@
-// KAN-T139-AC2: quick Bug capture is a small dialog off a global
-// shortcut, and it asks for exactly the three facts DR-TK-08 makes a
-// capture out of — title, actual behaviour, and reporter evidence.
+// Quick Bug capture is a small dialog off a global shortcut, and
+// it asks for exactly the three facts a capture is made of — title,
+// actual behaviour, and reporter evidence.
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -64,7 +64,7 @@ describe('quick Bug capture', () => {
       ['textbox', 'Actual behaviour'],
       ['textbox', 'Reporter evidence'],
     ])
-    // Nothing a qualification owns belongs to a capture (DR-TK-09).
+    // Nothing a qualification owns belongs to a capture.
     expect(wrapper.find('[data-testid="quick-bug-severity"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="quick-bug-criteria"]').exists()).toBe(false)
   })

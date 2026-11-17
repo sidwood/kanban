@@ -4,7 +4,7 @@
 // footer. The prototype's Authoring group held only the excluded
 // Ticket editors destination, so the group holds the authored
 // records instead: the Plans and Specs work is written from, and the
-// Projects and Initiatives that hold them (KAN-T137-AC1, AC8). It
+// Projects and Initiatives that hold them. It
 // collapses to icons, remembers that, and at narrow width keeps only
 // its icons whatever it remembers. Navigation only; nothing here
 // touches workflow. There is no sign-out: no local contract says

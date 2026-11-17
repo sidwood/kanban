@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The health dashboard: the one health query rendered with
-// per-component detail and last-change times (KAN-S13-US5,
-// DR-RB-12). Every time shown is a time a component already
-// records; nothing here observes anything itself.
+// per-component detail and last-change times. Every time shown is
+// a time a component already records; nothing here observes
+// anything itself.
 import { computed, inject, onMounted } from 'vue'
 import { kanbanTransportKey } from '../core/transport'
 import { useHealthStore } from '../stores/health'

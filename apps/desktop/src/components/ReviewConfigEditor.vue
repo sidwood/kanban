@@ -3,7 +3,7 @@
 // and compose its review configuration — ordered stages of parallel
 // slots, each slot required or optional and occupied by a human or
 // by a named Execution Profile — then replace the whole set in one
-// act (KAN-S10-US1, DR-EP-09). Presentation only; separation is the
+// act. Presentation only; separation is the
 // core's rule at configuration time, and a refusal is reported
 // while the standing configuration survives.
 import { computed, inject, ref, watch } from 'vue'

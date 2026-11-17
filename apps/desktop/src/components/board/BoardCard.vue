@@ -117,7 +117,7 @@ function onOpen(): void {
           {{ chip.label }}
         </span>
         <span class="truncate">{{ chip.value }}</span>
-        <!-- The fallback indicator an effective profile wears (DR-BP-13). -->
+        <!-- The fallback indicator an effective profile wears. -->
         <span
           v-if="chip.fallback"
           aria-label="fallback profile"

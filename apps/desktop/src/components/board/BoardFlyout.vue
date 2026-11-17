@@ -4,7 +4,7 @@
 // its backdrop, or Escape, with focus held inside while it stands.
 // The overlay teleports to body because the board's rise animation
 // retains transform:translateY(0), which would otherwise become the
-// containing block for this position:fixed sheet (KAN-T147).
+// containing block for this position:fixed sheet.
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import AppButton from '../AppButton.vue'
 import { getFocusableElements, trapTabKey } from '../focus-trap'

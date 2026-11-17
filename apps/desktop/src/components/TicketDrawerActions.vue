@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// The drawer's actions: the named human commands DR-LC-09 makes
-// commands rather than drags — Edit, Park and Unpark, a human review
-// decision, and the one audited emergency recovery — plus a Task's
-// legal moves as the core judges them. Every one runs its real
-// command against the version the record was read at and reports the
-// core's refusal; recovery runs only after a confirmation carrying
-// the operator and the reason its audit row records, and cancelling
-// runs nothing at all (KAN-S4-US6, KAN-S10-US6).
+// The drawer's actions: the named human commands, which are commands rather
+// than drags — Edit, Park and Unpark, a human review decision, and
+// the one audited emergency recovery — plus a Task's legal moves as
+// the core judges them. Every one runs its real command against the
+// version the record was read at and reports the core's refusal;
+// recovery runs only after a confirmation carrying the operator and
+// the reason its audit row records, and cancelling runs nothing at
+// all.
 import { computed, inject, ref, watch } from 'vue'
 import type { FindingSeverity, ReviewFindingRecord, TicketRecord, TicketState } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
@@ -41,7 +41,7 @@ const reviewSummary = ref('')
 const reviewApprove = ref(true)
 // A rejection resolves on a structured finding, so the decision
 // carries the finding's own fields rather than a verdict alone; a
-// severity is chosen, never defaulted (DR-EP-19).
+// severity is chosen, never defaulted.
 const findingSeverity = ref<FindingSeverity | ''>('')
 const findingInScope = ref(true)
 const findingSummary = ref('')
@@ -109,7 +109,7 @@ function clearReview(): void {
 }
 
 // Recovery names a state, an operator, and a reason; the typed
-// command has no shape without all three (DR-LC-10).
+// command has no shape without all three.
 const recoveryGap = computed(() => {
   if (recoveryTo.value === '') return 'a state'
   if (recoveryWho.value.trim() === '') return 'an operator'
@@ -119,8 +119,7 @@ const recoveryGap = computed(() => {
 
 // Recovery may name any state the lifecycle vocabulary holds except
 // the one the Ticket already stands in; which of them the Ticket may
-// actually reach is the core's judgement, and a refusal is reported
-// (DR-LC-10).
+// actually reach is the core's judgement, and a refusal is reported.
 const recoveryTargets = computed(() =>
   (Object.keys(TICKET_STATE_LABELS) as TicketState[]).filter((state) => state !== ticket.state),
 )

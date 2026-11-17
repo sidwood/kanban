@@ -13,7 +13,7 @@ import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import { namesOf } from '../test/accessible'
 import { harness, ticket } from '../test/shell-harness'
-import type { HarnessOptions } from '../test/shell-harness'
+import type { IHarnessOptions } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
 
 const implementation = (overrides: Partial<TicketRecord> = {}): TicketRecord =>
@@ -94,7 +94,7 @@ const stopped: RunRecoveryListResponse = {
   records: [],
 }
 
-const recoverable: HarnessOptions['override'] = (name) =>
+const recoverable: IHarnessOptions['override'] = (name) =>
   name === 'run.recovery.list' ? Promise.resolve(stopped) : undefined
 
 const sentAs = (shell: ReturnType<typeof harness>, name: string): unknown[] =>

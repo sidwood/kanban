@@ -8,11 +8,11 @@ import { RouterLink } from 'vue-router'
 import { KanbanClient } from '@kanban/contracts'
 import type { IssueLabelRecord, IssueMilestoneRecord, TicketRecord } from '@kanban/contracts'
 import { asApiError, kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useIssueOverlayStore } from '../stores/issue-overlay'
 import { useProjectRegisterStore } from '../stores/project-register'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
-import type { TicketEditorRequest } from '../stores/ticket-dialog'
+import type { ITicketEditorRequest } from '../stores/ticket-dialog'
 import {
   LINEAR_PRIORITIES,
   blankIssueCreateDraft,
@@ -21,7 +21,7 @@ import {
   ticketCreateRequestOf,
   useTicketEditorStore,
 } from '../stores/ticket-editor'
-import type { IssueCreateDraft } from '../stores/ticket-editor'
+import type { IIssueCreateDraft } from '../stores/ticket-editor'
 import { issueDisplayKey } from '../views/board-card'
 import AppButton from './AppButton.vue'
 import AppDialog from './AppDialog.vue'
@@ -137,7 +137,7 @@ const projectMissing = computed(
 
 watch(() => dialog.editor, (request) => void adopt(request), { immediate: true })
 
-async function adopt(request: TicketEditorRequest | null): Promise<void> {
+async function adopt(request: ITicketEditorRequest | null): Promise<void> {
   opening += 1
   const attempt = opening
   record.value = null
@@ -241,7 +241,7 @@ async function submitCreate(): Promise<void> {
 // fields as they stood at Create: a later opening never adopts its
 // Ticket, shows its refusals, or is closed by it.
 async function submitStoryCover(
-  shell: ShellTransport,
+  shell: IShellTransport,
   forProject: number,
   specId: number,
   story: string,
@@ -249,7 +249,7 @@ async function submitStoryCover(
   const attempt = opening
   if (coverOnTheWire === attempt) return
   coverOnTheWire = attempt
-  const fields: IssueCreateDraft = { ...issueDraft.value, labels: [...issueDraft.value.labels] }
+  const fields: IIssueCreateDraft = { ...issueDraft.value, labels: [...issueDraft.value.labels] }
   const client = new KanbanClient(shell)
   try {
     let landed = coverLanded.value

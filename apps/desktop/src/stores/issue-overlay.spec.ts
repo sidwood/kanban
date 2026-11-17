@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { IssueListResponse, IssueRecord } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useIssueOverlayStore } from './issue-overlay'
 
 function issue(overrides: Partial<IssueRecord> = {}): IssueRecord {
@@ -25,12 +25,12 @@ function issue(overrides: Partial<IssueRecord> = {}): IssueRecord {
   }
 }
 
-interface Pending {
+interface IPending {
   resolve: (record: IssueRecord) => void
 }
 
 function wire() {
-  const pending: Pending[] = []
+  const pending: IPending[] = []
   const reads: Array<{ name: string; request: unknown }> = []
   const transport = {
     query: (name: string, request: unknown) => {
@@ -50,17 +50,17 @@ function wire() {
     },
     command: () => Promise.reject(new Error('commands are forbidden here')),
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, pending, reads }
 }
 
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
-function refreshBoard(transport: ShellTransport): Promise<void> {
+function refreshBoard(transport: IShellTransport): Promise<void> {
   return useIssueOverlayStore().refreshForProject(transport, 1, [7])
 }
 
-function refreshDrawer(transport: ShellTransport): Promise<IssueRecord | null> {
+function refreshDrawer(transport: IShellTransport): Promise<IssueRecord | null> {
   return useIssueOverlayStore().refreshOne(transport, 1, 'CORE', 7, 12)
 }
 
@@ -351,7 +351,7 @@ function listing(records: readonly IssueRecord[], pageSize: number) {
     },
     command: () => Promise.reject(new Error('commands are forbidden here')),
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, reads }
 }
 
@@ -380,7 +380,7 @@ function pagedWire() {
     },
     command: () => Promise.reject(new Error('commands are forbidden here')),
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, pages, reads }
 }
 
@@ -397,7 +397,7 @@ function heldReads(overrides: Partial<IssueRecord> = {}) {
     },
     command: () => Promise.reject(new Error('commands are forbidden here')),
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, answers }
 }
 
@@ -457,7 +457,7 @@ describe('issue overlay reads', () => {
       },
       command: () => Promise.reject(new Error('commands are forbidden here')),
       subscribe: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const overlay = useIssueOverlayStore()
     const named = [7, 8, 9, 10, 11, 12].map((ticketId) => ({
       ticketId,

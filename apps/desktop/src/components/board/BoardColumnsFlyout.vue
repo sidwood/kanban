@@ -6,7 +6,7 @@ import AppButton from '../AppButton.vue'
 import BoardFlyout from './BoardFlyout.vue'
 import type { BoardGroupId } from '../../views/board-layout'
 
-export interface ColumnPreference {
+export interface IColumnPreference {
   group: BoardGroupId
   label: string
   count: number
@@ -22,13 +22,13 @@ export interface ColumnPreference {
 
 const { open, rows, summary } = defineProps<{
   open: boolean
-  rows: readonly ColumnPreference[]
+  rows: readonly IColumnPreference[]
   summary: string
 }>()
 
 /** What the collapse control says: the whole group's state, or how
  * much of an expanded group is collapsed. */
-function collapseLabel(row: ColumnPreference): string {
+function collapseLabel(row: IColumnPreference): string {
   if (row.collapsed) return 'Collapsed'
   if (row.collapsedColumns > 0) return `${row.collapsedColumns} of ${row.columns} collapsed`
   return 'Expanded'

@@ -3,7 +3,7 @@
 // connection announcements trigger a fresh query.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 // What the boot surface shows.
 export type ConnectionPhase = 'connecting' | 'connected' | 'disconnected'
@@ -19,7 +19,7 @@ export const useConnectionStore = defineStore('connection', {
     // Attach the store to a transport: keep the ordered event
     // stream's sequence visible, verify health, and re-verify on
     // every connection announcement. Safe to call more than once.
-    async boot(transport: ShellTransport): Promise<void> {
+    async boot(transport: IShellTransport): Promise<void> {
       if (this.booted) {
         return
       }

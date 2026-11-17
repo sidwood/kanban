@@ -85,7 +85,7 @@ export function ticketTimelineId(ticketId: number): string {
   return String(ticketId)
 }
 
-export interface BoardRegisterRow {
+export interface IBoardRegisterRow {
   ticket: TicketRecord
   number: string
   title: string
@@ -107,11 +107,11 @@ export interface BoardRegisterRow {
   agentOwned: boolean
 }
 
-export interface BoardRegisterColumn {
+export interface IBoardRegisterColumn {
   id: BoardColumnId
   label: string
   subheading: string
   /** A column holding several states says which one each row is on. */
   showsStatus: boolean
-  rows: readonly BoardRegisterRow[]
+  rows: readonly IBoardRegisterRow[]
 }

@@ -17,7 +17,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import WorkspacesView from './WorkspacesView.vue'
 
 const project: ProjectRecord = {
@@ -108,13 +108,13 @@ const caps: CapacityProjectCaps = {
   version: 1,
 }
 
-interface Options {
+interface IOptions {
   runs?: RunRecord[]
   lanes?: LaneRecord[]
   tickets?: TicketRecord[]
 }
 
-function harness(options: Options = {}) {
+function harness(options: IOptions = {}) {
   const query = vi.fn((name: string) => {
     switch (name) {
       case 'project.list':
@@ -141,7 +141,7 @@ function harness(options: Options = {}) {
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query, command }
 }
 
@@ -150,7 +150,7 @@ afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
-async function mountView(options: Options = {}, path = '/projects/1/workspaces') {
+async function mountView(options: IOptions = {}, path = '/projects/1/workspaces') {
   const state = harness(options)
   await router.push(path)
   await router.isReady()

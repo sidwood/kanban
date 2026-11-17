@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ProjectListResponse, TicketRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import ReviewConfigEditor from '../components/ReviewConfigEditor.vue'
 import ScheduleEditor from '../components/ScheduleEditor.vue'
 import PlanningView from './PlanningView.vue'
@@ -68,7 +68,7 @@ function harness() {
     command: () => Promise.resolve({}),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations }
 }
 
@@ -78,7 +78,7 @@ afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
-async function mountView(transport: ShellTransport) {
+async function mountView(transport: IShellTransport) {
   await router.push('/planning')
   await router.isReady()
   const wrapper = mount(PlanningView, {

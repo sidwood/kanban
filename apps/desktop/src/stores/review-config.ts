@@ -9,7 +9,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { TicketReviewConfigRecord, TicketReviewStage } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 function mutationFor(optimisticVersion: number) {
   return { optimistic_version: optimisticVersion, idempotency_key: crypto.randomUUID() }
@@ -24,7 +24,7 @@ export const useReviewConfigStore = defineStore('review-config', {
   actions: {
     // Load the picked Ticket's stored configuration; nothing stands
     // until one does.
-    async refresh(transport: ShellTransport, ticketId: number): Promise<void> {
+    async refresh(transport: IShellTransport, ticketId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryTicketReviewConfig({
           ticket_id: ticketId,
@@ -41,7 +41,7 @@ export const useReviewConfigStore = defineStore('review-config', {
     // stands. Reports whether it landed; a refusal is reported and
     // the standing configuration stands.
     async configure(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       stages: TicketReviewStage[],
     ): Promise<boolean> {

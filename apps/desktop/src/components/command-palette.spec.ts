@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import type { SearchGlobalHit, SearchGlobalResponse } from '@kanban/contracts'
 import CommandPalette from './CommandPalette.vue'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import { usePaletteStore } from '../stores/palette'
 
@@ -23,7 +23,7 @@ function harness(answer: (request: unknown) => Promise<SearchGlobalResponse>) {
       return Promise.reject(new Error('commands are forbidden here'))
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, queries, commands }
 }
 

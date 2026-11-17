@@ -15,7 +15,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { BoardFilter, SavedViewRecord, ViewScope } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   DEFAULT_BOARD_PRESENTATION,
   DEFAULT_DONE_PRESENTATION,
@@ -190,7 +190,7 @@ export const useSavedViewsStore = defineStore('saved-views', {
   actions: {
     // Load every scope's views and seed each scope's active view with
     // its generated default when nothing is chosen yet.
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryViewList({})
         this.views = response.views
@@ -253,7 +253,7 @@ export const useSavedViewsStore = defineStore('saved-views', {
     // edited the perspective or changed view since, in which case
     // what they hold now is newer than what was saved and stands as
     // drift over the record.
-    async saveWorking(transport: ShellTransport, key: ScopeKey): Promise<void> {
+    async saveWorking(transport: IShellTransport, key: ScopeKey): Promise<void> {
       const view = this.activeViewFor(key)
       if (view === null) return
       const owned = this.workingFor(key)
@@ -283,7 +283,7 @@ export const useSavedViewsStore = defineStore('saved-views', {
     // view or a reset chosen while the creation was on the wire
     // stands over this one.
     async saveWorkingAs(
-      transport: ShellTransport,
+      transport: IShellTransport,
       key: ScopeKey,
       name: string,
     ): Promise<SavedViewRecord | null> {
@@ -316,7 +316,7 @@ export const useSavedViewsStore = defineStore('saved-views', {
     },
     // Name and keep the perspective the boards currently hold.
     async createView(
-      transport: ShellTransport,
+      transport: IShellTransport,
       name: string,
       scope: ViewScope,
       owned: ViewOwnedSet,

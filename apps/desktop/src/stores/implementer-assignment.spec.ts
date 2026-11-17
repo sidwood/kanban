@@ -6,7 +6,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { TicketRecord } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useImplementerAssignmentStore } from './implementer-assignment'
 
 function ticket(id: number, projectId: number): TicketRecord {
@@ -52,7 +52,7 @@ function harness(answers: {
       const value = answers.command?.(request) ?? {}
       return value instanceof Promise ? value : Promise.resolve(value)
     },
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, commands }
 }
 

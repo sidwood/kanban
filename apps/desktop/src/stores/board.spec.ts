@@ -10,7 +10,7 @@ import type {
   TicketReadinessResponse,
   TicketRecord,
 } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { emptyFilter } from '../views/global-board-filters'
 import { useBoardStore } from './board'
 
@@ -128,7 +128,7 @@ function harness() {
       return command(name, request)
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations, query, command }
 }
 

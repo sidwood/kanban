@@ -6,7 +6,7 @@ import type {
   TicketReviewStage,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useReviewConfigStore } from './review-config'
 
 function standing(overrides: Partial<TicketReviewConfigRecord> = {}): TicketReviewConfigRecord {
@@ -39,7 +39,7 @@ function stages(): TicketReviewStage[] {
 function transportWith(
   answers: Record<string, unknown>,
   failures: Record<string, unknown> = {},
-): ShellTransport & { commands: Array<[string, unknown]> } {
+): IShellTransport & { commands: Array<[string, unknown]> } {
   const commands: Array<[string, unknown]> = []
   const transport = {
     command: (name: string, request: unknown) => {
@@ -57,7 +57,7 @@ function transportWith(
       return Promise.resolve(answers[name])
     },
   }
-  return Object.assign(transport as ShellTransport, { commands })
+  return Object.assign(transport as IShellTransport, { commands })
 }
 
 describe('the review configuration store', () => {

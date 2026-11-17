@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import type { HealthResponse, KanbanLiveEvent } from '@kanban/contracts'
-import type { ShellConnectionState, ShellTransport } from '../core/transport'
+import type { ShellConnectionState, IShellTransport } from '../core/transport'
 import { useConnectionStore } from './connection'
 
 // A complete health answer for the versions these tests steer; the
@@ -46,7 +46,7 @@ function harness() {
       connectionHandler = handler
       return () => undefined
     },
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return {
     transport,
     queries,

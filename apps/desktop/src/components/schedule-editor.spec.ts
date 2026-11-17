@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import type { TicketRecord, SchedulePreviewResponse, ScheduleRecord } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import ScheduleEditor from './ScheduleEditor.vue'
 
@@ -47,7 +47,7 @@ function harness(
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   const wrapper = mount(ScheduleEditor, {
     props: { tickets: [ticket], projectCode: 'CORE' },
     global: { provide: { [kanbanTransportKey as symbol]: transport } },

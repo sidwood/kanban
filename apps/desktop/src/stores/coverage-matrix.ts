@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { SpecCoverageMatrixResponse, SpecListResponse, SpecRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   adoptScope,
   emptyScope,
@@ -29,7 +29,7 @@ export const useCoverageMatrixStore = defineStore('coverage-matrix', {
     error: null as string | null,
   }),
   actions: {
-    async loadSpecs(transport: ShellTransport, projectId: number): Promise<void> {
+    async loadSpecs(transport: IShellTransport, projectId: number): Promise<void> {
       const claim = adoptScope(this, projectScopeKey(projectId))
       this.projectId = projectId
       try {
@@ -60,7 +60,7 @@ export const useCoverageMatrixStore = defineStore('coverage-matrix', {
         this.error = asApiError(failure).message
       }
     },
-    async pick(transport: ShellTransport, specId: number): Promise<void> {
+    async pick(transport: IShellTransport, specId: number): Promise<void> {
       this.pickedSpecId = specId
       this.report = null
       this.loaded = false
@@ -68,7 +68,7 @@ export const useCoverageMatrixStore = defineStore('coverage-matrix', {
       await this.read(transport, specId)
     },
     async read(
-      transport: ShellTransport,
+      transport: IShellTransport,
       specId: number,
       version: number | null = null,
     ): Promise<void> {

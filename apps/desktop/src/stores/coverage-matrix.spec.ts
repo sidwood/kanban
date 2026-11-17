@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import type { SpecCoverageMatrixResponse, SpecListResponse } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useCoverageMatrixStore } from './coverage-matrix'
 
 // The Spec list of one Project, varied by identity.
@@ -55,7 +55,7 @@ function harness() {
     command: () => Promise.resolve({}),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return {
     transport,
     settle(

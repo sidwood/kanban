@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { IssueRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import { useIssueOverlayStore } from '../stores/issue-overlay'
 import IssueSubIssues from './IssueSubIssues.vue'
@@ -46,7 +46,7 @@ function issueRecord(overrides: Partial<IssueRecord> = {}): IssueRecord {
   }
 }
 
-function transportFor(issue: IssueRecord, onSave?: (body: Record<string, unknown>) => void): ShellTransport {
+function transportFor(issue: IssueRecord, onSave?: (body: Record<string, unknown>) => void): IShellTransport {
   let current = issue
   return {
     query: ((name, request) => {
@@ -92,7 +92,7 @@ function transportFor(issue: IssueRecord, onSave?: (body: Record<string, unknown
         return Promise.reject({ code: 'not_found', message: 'issue' })
       }
       return Promise.reject({ code: 'not_found', message: name })
-    }) as ShellTransport['query'],
+    }) as IShellTransport['query'],
     command: ((name, request) => {
       if (name === 'issue.save') {
         const body = request as Record<string, unknown>
@@ -109,8 +109,8 @@ function transportFor(issue: IssueRecord, onSave?: (body: Record<string, unknown
         return Promise.resolve({ identifier, ticket_id: 1, url: `kanban://issue/${identifier}` })
       }
       return Promise.reject({ code: 'not_found', message: name })
-    }) as ShellTransport['command'],
-    subscribe: (() => () => {}) as ShellTransport['subscribe'],
+    }) as IShellTransport['command'],
+    subscribe: (() => () => {}) as IShellTransport['subscribe'],
     onConnectionChange: () => () => {},
   }
 }
@@ -285,7 +285,7 @@ describe('IssueSubIssues reads', () => {
           ),
         )
       },
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const board = useIssueOverlayStore().refreshIssues(
       busy,
       [11, 12, 13, 14].map((number) => ({
@@ -300,12 +300,12 @@ describe('IssueSubIssues reads', () => {
 
     const served = transportFor(issueRecord())
     const issueReads: string[] = []
-    const transport: ShellTransport = {
+    const transport: IShellTransport = {
       ...served,
       query: ((name, request) => {
         if (name === 'issue.get') issueReads.push((request as { identifier: string }).identifier)
         return served.query(name, request)
-      }) as ShellTransport['query'],
+      }) as IShellTransport['query'],
     }
     const wrapper = mount(IssueSubIssues, {
       props: { projectCode: 'CORE', ticketId: 1, projectId: 4 },

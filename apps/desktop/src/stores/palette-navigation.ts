@@ -5,7 +5,7 @@ import type { SearchGlobalHit, SearchHitKind } from '@kanban/contracts'
 
 export type PaletteItemKind = 'navigation' | SearchHitKind
 
-export interface PaletteItem {
+export interface IPaletteItem {
   /** Stable identity for keyboard selection. */
   id: string
   kind: PaletteItemKind
@@ -21,7 +21,7 @@ export interface PaletteItem {
  * destinations first, then the planning surfaces the rail reaches
  * through Planning. The Ticket editor is deliberately absent — it is
  * a dialog off context and a shortcut, never a destination. */
-export const PALETTE_NAVIGATION: readonly PaletteItem[] = [
+export const PALETTE_NAVIGATION: readonly IPaletteItem[] = [
   { id: 'nav-boards', kind: 'navigation', label: 'Boards', route: '/board' },
   { id: 'nav-attention', kind: 'navigation', label: 'Attention inbox', route: '/attention' },
   { id: 'nav-planning', kind: 'navigation', label: 'Planning', route: '/planning' },
@@ -53,7 +53,7 @@ export const PALETTE_NAVIGATION: readonly PaletteItem[] = [
 ]
 
 /** Filter navigation entries by the operator's text. */
-export function filterNavigation(query: string): PaletteItem[] {
+export function filterNavigation(query: string): IPaletteItem[] {
   const needle = query.trim().toLowerCase()
   if (!needle) {
     return [...PALETTE_NAVIGATION]
@@ -62,7 +62,7 @@ export function filterNavigation(query: string): PaletteItem[] {
 }
 
 /** Turn one search hit into a palette row the router can open. */
-export function paletteItemFromHit(hit: SearchGlobalHit): PaletteItem {
+export function paletteItemFromHit(hit: SearchGlobalHit): IPaletteItem {
   return {
     id: `search-${hit.kind}-${hit.id}`,
     kind: hit.kind,
@@ -105,6 +105,6 @@ function planningRoute(object: 'plan' | 'spec', hit: SearchGlobalHit): string {
 }
 
 /** Merge navigation rows and search hits for one palette view. */
-export function mergePaletteItems(navigation: PaletteItem[], hits: SearchGlobalHit[]): PaletteItem[] {
+export function mergePaletteItems(navigation: IPaletteItem[], hits: SearchGlobalHit[]): IPaletteItem[] {
   return [...navigation, ...hits.map(paletteItemFromHit)]
 }

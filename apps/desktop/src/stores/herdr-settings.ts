@@ -10,7 +10,7 @@ import type {
   ProjectRecord,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 function mutationFor(optimisticVersion: number): MutationContext {
   return { optimistic_version: optimisticVersion, idempotency_key: crypto.randomUUID() }
@@ -27,7 +27,7 @@ export const useHerdrSettingsStore = defineStore('herdr-settings', {
     error: null as string | null,
   }),
   actions: {
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       const client = new KanbanClient(transport)
       try {
         const [projects, defaults] = await Promise.all([
@@ -47,11 +47,11 @@ export const useHerdrSettingsStore = defineStore('herdr-settings', {
         this.error = asApiError(failure).message
       }
     },
-    async selectProject(transport: ShellTransport, projectId: number): Promise<void> {
+    async selectProject(transport: IShellTransport, projectId: number): Promise<void> {
       this.selectedProjectId = projectId
       await this.loadProject(transport, projectId)
     },
-    async loadProject(transport: ShellTransport, projectId: number): Promise<void> {
+    async loadProject(transport: IShellTransport, projectId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryHerdrSettingsGet({ project_id: projectId })
         this.settings = response.settings
@@ -61,7 +61,7 @@ export const useHerdrSettingsStore = defineStore('herdr-settings', {
         this.error = asApiError(failure).message
       }
     },
-    async saveProjectSettings(transport: ShellTransport): Promise<void> {
+    async saveProjectSettings(transport: IShellTransport): Promise<void> {
       if (this.selectedProjectId === null || this.settings === null) {
         return
       }
@@ -83,7 +83,7 @@ export const useHerdrSettingsStore = defineStore('herdr-settings', {
       }
       await this.loadProject(transport, this.selectedProjectId)
     },
-    async saveDefaults(transport: ShellTransport): Promise<void> {
+    async saveDefaults(transport: IShellTransport): Promise<void> {
       if (this.defaults === null) {
         return
       }

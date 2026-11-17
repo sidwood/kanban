@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ProjectListResponse, ProjectRecord, WorkspaceListResponse, WorkspaceRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useWorkspacesStore } from '../stores/workspaces'
 import WorkspacesView from './WorkspacesView.vue'
 
@@ -97,7 +97,7 @@ function harness(workspaces: WorkspaceRecord[]) {
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query, command }
 }
 

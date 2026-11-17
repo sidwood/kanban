@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BoardGlobalResponse, TicketRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useShellStore } from '../stores/shell'
 import { accessibleName, namesOf, roleOf } from '../test/accessible'
 import { coreProject, edgeProject, harness, ticket } from '../test/shell-harness'
-import type { HarnessOptions } from '../test/shell-harness'
+import type { IHarnessOptions } from '../test/shell-harness'
 import { COLLAPSED_ROW_HEIGHT_PX } from './board-layout'
 import BoardView from './BoardView.vue'
 
@@ -51,7 +51,7 @@ function boardTickets(): TicketRecord[] {
 // reacting to the shared router under the next test's feet.
 const mountedBoards: VueWrapper[] = []
 
-async function mountBoard(transport: ShellTransport, path = '/projects/1/board', pinia = createPinia()) {
+async function mountBoard(transport: IShellTransport, path = '/projects/1/board', pinia = createPinia()) {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(BoardView, {
@@ -66,7 +66,7 @@ async function mountBoard(transport: ShellTransport, path = '/projects/1/board',
   return wrapper
 }
 
-async function mounted(options: HarnessOptions = {}, path = '/projects/1/board') {
+async function mounted(options: IHarnessOptions = {}, path = '/projects/1/board') {
   const shell = harness({ tickets: boardTickets(), ...options })
   const wrapper = await mountBoard(shell.transport, path)
   return { wrapper, ...shell }

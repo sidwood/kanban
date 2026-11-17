@@ -11,7 +11,7 @@ import type {
   TicketRecord,
 } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import router from '../router'
 import PlanningView from './PlanningView.vue'
 
@@ -85,12 +85,12 @@ function proposal(overrides: Partial<TicketGraphRecord> = {}): TicketGraphRecord
   }
 }
 
-interface HarnessOptions {
+interface IHarnessOptions {
   refuse?: string
   matrix?: SpecCoverageMatrixResponse
 }
 
-function harness(options: HarnessOptions = {}) {
+function harness(options: IHarnessOptions = {}) {
   const operations: Array<{ kind: 'query' | 'command'; name: string; request: unknown }> = []
   let proposals: TicketGraphRecord[] = [proposal()]
   let tickets: TicketRecord[] = [
@@ -134,7 +134,7 @@ function harness(options: HarnessOptions = {}) {
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations }
 }
 
@@ -143,7 +143,7 @@ afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
-async function mountPlanning(transport: ShellTransport, path = '/planning') {
+async function mountPlanning(transport: IShellTransport, path = '/planning') {
   await router.push(path)
   await router.isReady()
   setActivePinia(createPinia())
@@ -185,7 +185,7 @@ describe('planning graph approval', () => {
       },
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const wrapper = await mountPlanning(transport)
 
     void wrapper.get('[data-testid="coverage-spec"]').setValue('2')
@@ -229,7 +229,7 @@ describe('planning graph approval', () => {
       },
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const wrapper = await mountPlanning(transport)
 
     await wrapper.get('[data-testid="graph-approve-11"]').trigger('click')

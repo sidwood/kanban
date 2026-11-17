@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { IssueRecord } from '@kanban/contracts'
 import { accessibleName, namesOf, roleOf } from '../../test/accessible'
 import { ticket } from '../../test/shell-harness'
-import type { CardChip } from '../../views/board-chips'
+import type { ICardChip } from '../../views/board-chips'
 import { linearChipsFor } from '../../views/linear-chips'
 import BoardCard from './BoardCard.vue'
 
@@ -30,11 +30,11 @@ function issueWithLabels(labels: string[]): IssueRecord {
   }
 }
 
-function chipsWithLabels(labels: string[]): readonly CardChip[] {
+function chipsWithLabels(labels: string[]): readonly ICardChip[] {
   return linearChipsFor(ticket(), { issue: issueWithLabels(labels) })
 }
 
-function mountCard(chips: readonly CardChip[] = []) {
+function mountCard(chips: readonly ICardChip[] = []) {
   const wrapper = mount(BoardCard, {
     props: {
       ticketId: 7,
@@ -108,7 +108,7 @@ describe('BoardCard label chips', () => {
     const keys = several.map((chip) => chip.key ?? chip.kind)
     expect(new Set(keys).size).toBe(keys.length)
 
-    const betaKey = (chips: readonly CardChip[]) =>
+    const betaKey = (chips: readonly ICardChip[]) =>
       chips.find((chip) => chip.label === 'Label' && chip.value === 'Beta')?.key
     expect(betaKey(several)).toBeDefined()
     expect(betaKey(chipsWithLabels(['Beta']))).toBe(betaKey(several))

@@ -3,7 +3,7 @@
 // Ticket kind vocabulary is not shown on the face.
 import type { IssueRecord, TicketPriority, TicketRecord } from '@kanban/contracts'
 import type { StatusTone } from '../components/StatusBadge.vue'
-import type { CardChip } from './board-chips'
+import type { ICardChip } from './board-chips'
 import { chipSurfaceClass } from './board-chips'
 
 const TICKET_TO_LINEAR: Record<TicketPriority, number> = {
@@ -30,15 +30,15 @@ const PRIORITY_TONES: Record<number, StatusTone> = {
 }
 
 function chip(
-  kind: CardChip['kind'],
+  kind: ICardChip['kind'],
   label: string,
   value: string,
   tone?: StatusTone,
-): CardChip {
+): ICardChip {
   return tone === undefined ? { kind, label, value } : { kind, label, value, tone }
 }
 
-export interface LinearChipContext {
+export interface ILinearChipContext {
   issue?: IssueRecord | null
   milestoneName?: string | null
   assignee?: string | null
@@ -47,11 +47,11 @@ export interface LinearChipContext {
 /** Chips for one board card under the Linear issue model. */
 export function linearChipsFor(
   ticket: TicketRecord,
-  context: LinearChipContext,
-): readonly CardChip[] {
+  context: ILinearChipContext,
+): readonly ICardChip[] {
   const issue = context.issue ?? undefined
   const priority = issue?.priority ?? TICKET_TO_LINEAR[ticket.priority]
-  const chips: CardChip[] = [
+  const chips: ICardChip[] = [
     chip('priority', 'Priority', LINEAR_PRIORITY_LABELS[priority] ?? 'Medium', PRIORITY_TONES[priority]),
   ]
 

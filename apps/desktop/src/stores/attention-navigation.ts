@@ -6,7 +6,7 @@
 import type { AttentionItemRecord, AttentionSubjectKind } from '@kanban/contracts'
 
 /** Where one Attention Item's action leads, and what it opens. */
-export interface AttentionDestination {
+export interface IAttentionDestination {
   /** The route the action opens, or null when the application holds
    * no surface for the object this source names. */
   route: string | null
@@ -36,7 +36,7 @@ const SUBJECT_LABELS: Record<AttentionSubjectKind, string> = {
 }
 
 /** The exact object one Attention Item's source names. */
-export function destinationForAttentionItem(item: AttentionItemRecord): AttentionDestination {
+export function destinationForAttentionItem(item: AttentionItemRecord): IAttentionDestination {
   const label = SUBJECT_LABELS[item.subject_kind]
   const project = item.project_id
   switch (item.subject_kind) {

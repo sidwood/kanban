@@ -2,10 +2,10 @@
 // hits composed into one read-only surface. Selecting an item only
 // navigates; no command ever leaves the palette.
 import { defineStore } from 'pinia'
-import type { PaletteItem } from './palette-navigation'
+import type { IPaletteItem } from './palette-navigation'
 import { filterNavigation, mergePaletteItems } from './palette-navigation'
 import { useSearchStore } from './search'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 const SEARCH_DEBOUNCE_MS = 200
 let searchDebounce: ReturnType<typeof setTimeout> | undefined
@@ -16,7 +16,7 @@ export const usePaletteStore = defineStore('palette', {
     selection: 0,
   }),
   getters: {
-    items(): PaletteItem[] {
+    items(): IPaletteItem[] {
       const search = useSearchStore()
       return mergePaletteItems(filterNavigation(search.query), search.hits)
     },
@@ -39,7 +39,7 @@ export const usePaletteStore = defineStore('palette', {
       }
       this.selection = (this.selection + delta + count) % count
     },
-    async setQuery(transport: ShellTransport, value: string): Promise<void> {
+    async setQuery(transport: IShellTransport, value: string): Promise<void> {
       const search = useSearchStore()
       search.setQuery(value)
       this.selection = 0
@@ -54,7 +54,7 @@ export const usePaletteStore = defineStore('palette', {
         }, SEARCH_DEBOUNCE_MS)
       })
     },
-    selectedItem(): PaletteItem | null {
+    selectedItem(): IPaletteItem | null {
       return this.items[this.selection] ?? null
     },
   },

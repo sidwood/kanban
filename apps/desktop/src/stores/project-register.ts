@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { MutationContext, ProjectRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { adoptScope, emptyScope, scopeHolds } from '../core/scope-authority'
 
 // A fresh idempotency key per logical request, so a retried transport
@@ -15,7 +15,7 @@ function mutationFor(optimisticVersion: number): MutationContext {
 
 // A blank Herdr session means absence, which selects Herdr's default
 // session, so it reaches the core as null.
-export interface RegistrationDraft {
+export interface IRegistrationDraft {
   code: string
   name: string
   repository: string
@@ -26,7 +26,7 @@ export interface RegistrationDraft {
   initiative_id?: number | null
 }
 
-export interface SettingsOutcome {
+export interface ISettingsOutcome {
   landed: boolean
   refusal: string | null
 }
@@ -35,7 +35,7 @@ export interface SettingsOutcome {
 // target repository, and the Seed Workspace are absent because the
 // core holds them immutable: identity is minted once, and the
 // repository and the Seed anchor the work a Project already holds.
-export interface ProjectSettingsDraft {
+export interface IProjectSettingsDraft {
   name: string
   default_branch: string
   herdr_workspace: string
@@ -52,7 +52,7 @@ export const useProjectRegisterStore = defineStore('project-register', {
     error: null as string | null,
   }),
   actions: {
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       const claim = adoptScope(this, 'project-register')
       this.loading = true
       this.error = null
@@ -69,7 +69,7 @@ export const useProjectRegisterStore = defineStore('project-register', {
         if (scopeHolds(this, claim)) this.loading = false
       }
     },
-    async register(transport: ShellTransport, draft: RegistrationDraft): Promise<void> {
+    async register(transport: IShellTransport, draft: IRegistrationDraft): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandProjectRegister({
           mutation: mutationFor(0),
@@ -85,11 +85,11 @@ export const useProjectRegisterStore = defineStore('project-register', {
       )
     },
     async update(
-      transport: ShellTransport,
+      transport: IShellTransport,
       id: number,
       optimisticVersion: number,
-      draft: ProjectSettingsDraft,
-    ): Promise<SettingsOutcome> {
+      draft: IProjectSettingsDraft,
+    ): Promise<ISettingsOutcome> {
       let landed: ProjectRecord
       try {
         landed = await new KanbanClient(transport).commandProjectUpdate({
@@ -111,7 +111,7 @@ export const useProjectRegisterStore = defineStore('project-register', {
       await this.refresh(transport)
       return { landed: true, refusal: null }
     },
-    async archive(transport: ShellTransport, id: number): Promise<void> {
+    async archive(transport: IShellTransport, id: number): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandProjectArchive({
           mutation: mutationFor(this.versionOf(id)),
@@ -120,7 +120,7 @@ export const useProjectRegisterStore = defineStore('project-register', {
       )
     },
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       command: (client: KanbanClient) => Promise<ProjectRecord>,
     ): Promise<boolean> {
       let landed: ProjectRecord

@@ -9,7 +9,7 @@ import type {
   TimelineEntityRef,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 function mutationFor(optimisticVersion: number): MutationContext {
   return { optimistic_version: optimisticVersion, idempotency_key: crypto.randomUUID() }
@@ -23,7 +23,7 @@ export const useCommentsStore = defineStore('comments', {
     error: null as string | null,
   }),
   actions: {
-    async loadRevisions(transport: ShellTransport, commentId: number): Promise<void> {
+    async loadRevisions(transport: IShellTransport, commentId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryCommentRevisions({
           comment_id: commentId,
@@ -37,7 +37,7 @@ export const useCommentsStore = defineStore('comments', {
       }
     },
     async create(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
       target: TimelineEntityRef,
       text: string,
@@ -53,7 +53,7 @@ export const useCommentsStore = defineStore('comments', {
         }),
       )
     },
-    async edit(transport: ShellTransport, commentId: number, text: string): Promise<void> {
+    async edit(transport: IShellTransport, commentId: number, text: string): Promise<void> {
       if (!this.current || this.current.id !== commentId) {
         throw new Error(`comment ${commentId} is not loaded`)
       }
@@ -66,7 +66,7 @@ export const useCommentsStore = defineStore('comments', {
       )
     },
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       command: (client: KanbanClient) => Promise<CommentRecord>,
     ): Promise<CommentRecord | null> {
       try {

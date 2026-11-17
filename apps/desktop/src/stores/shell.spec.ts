@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AttentionListResponse } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { usePreferencesStore } from './preferences'
 import { useShellStore } from './shell'
 
@@ -15,7 +15,7 @@ function harness(items: AttentionListResponse['items']) {
     command: vi.fn(),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query }
 }
 
@@ -86,7 +86,7 @@ describe('shell store', () => {
       command: vi.fn(),
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const shell = useShellStore()
 
     await shell.refreshAttention(transport)

@@ -6,7 +6,7 @@ import type { StatusTone } from '../components/StatusBadge.vue'
 
 /** One chip on a card face: its vocabulary kind, its label, and the
  * value it wears. */
-export interface CardChip {
+export interface ICardChip {
   kind: ChipKind
   label: string
   value: string

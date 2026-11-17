@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { IssueMilestoneRecord, IssueRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import { useIssueOverlayStore } from '../stores/issue-overlay'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
@@ -23,7 +23,7 @@ import TicketEditorDialog from './TicketEditorDialog.vue'
 
 const mounted: VueWrapper[] = []
 
-function open(transport: ShellTransport) {
+function open(transport: IShellTransport) {
   const wrapper = mount(TicketEditorDialog, {
     global: {
       plugins: [createPinia(), router],

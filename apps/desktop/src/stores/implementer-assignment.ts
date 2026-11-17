@@ -9,7 +9,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { TicketRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   adoptScope,
   emptyScope,
@@ -30,7 +30,7 @@ export const useImplementerAssignmentStore = defineStore('implementer-assignment
     // The Tickets of one Project, so an assignment names a real one.
     // The listing of the Project being left goes at once: a stale
     // Ticket must never be offered under a new Project's label.
-    async load(transport: ShellTransport, projectId: number): Promise<void> {
+    async load(transport: IShellTransport, projectId: number): Promise<void> {
       const claim = adoptScope(this, projectScopeKey(projectId))
       this.projectId = projectId
       this.tickets = []
@@ -58,7 +58,7 @@ export const useImplementerAssignmentStore = defineStore('implementer-assignment
     // landed; a refusal is reported and the Ticket keeps the
     // assignment it had.
     async assign(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       profile: string,
     ): Promise<boolean> {

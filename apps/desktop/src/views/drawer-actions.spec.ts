@@ -163,17 +163,17 @@ const recoveryControls = (): string[] =>
 const issued = (state: ReturnType<typeof harness>, name: string): unknown[] =>
   state.command.mock.calls.filter((call) => call[0] === name).map((call) => call[1])
 
-interface HeldRead {
+interface IHeldRead {
   answer: () => void
   fail: () => void
 }
 
-function holdReads(state: ReturnType<typeof harness>, name: string, count = 1): HeldRead[] {
+function holdReads(state: ReturnType<typeof harness>, name: string, count = 1): IHeldRead[] {
   const core = state.query.getMockImplementation() as (
     query: string,
     request: unknown,
   ) => Promise<unknown>
-  const held: HeldRead[] = []
+  const held: IHeldRead[] = []
   state.query.mockImplementation((query: string, request: unknown) => {
     if (query !== name || held.length >= count) return core(query, request)
     const answer = core(query, request)
@@ -191,12 +191,12 @@ function holdCommands(
   state: ReturnType<typeof harness>,
   name: string,
   count = 1,
-): HeldRead[] {
+): IHeldRead[] {
   const core = state.command.getMockImplementation() as (
     command: string,
     request: unknown,
   ) => Promise<unknown>
-  const held: HeldRead[] = []
+  const held: IHeldRead[] = []
   state.command.mockImplementation((command: string, request: unknown) => {
     if (command !== name || held.length >= count) return core(command, request)
     return new Promise((resolve, reject) => {

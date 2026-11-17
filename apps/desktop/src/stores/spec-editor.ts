@@ -15,7 +15,7 @@ import type {
   SpecVersionRecord,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 // One mutation's context: a fresh idempotency key per logical
 // request, and the optimistic version the caller believes the
@@ -39,7 +39,7 @@ export const SPEC_SECTIONS = [
 ] as const
 
 // One section's line diff between two versions.
-export interface SectionDiff {
+export interface ISectionDiff {
   section: (typeof SPEC_SECTIONS)[number]
   removed: string[]
   added: string[]
@@ -64,7 +64,7 @@ function linesBeyond(held: string, other: string): string[] {
 // The section-by-section diff between two versions' content: what
 // the later version removed and added, section by section. Sections
 // that did not change carry empty sides.
-export function diffContent(before: SpecContent, after: SpecContent): SectionDiff[] {
+export function diffContent(before: SpecContent, after: SpecContent): ISectionDiff[] {
   return SPEC_SECTIONS.map((section) => {
     const held = before[section]
     const now = after[section]
@@ -139,7 +139,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
     },
     // The section-by-section diff between the compared version and
     // the displayed one; null when no comparison is set.
-    diff(): SectionDiff[] | null {
+    diff(): ISectionDiff[] | null {
       const compared = this.compared
       const displayed = this.displayed
       if (!compared || !displayed) {
@@ -151,7 +151,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
   actions: {
     // Load every Spec of one Project, terminal execution states
     // included.
-    async refresh(transport: ShellTransport, projectId: number): Promise<void> {
+    async refresh(transport: IShellTransport, projectId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).querySpecList({ project_id: projectId })
         this.specs = response.specs
@@ -163,7 +163,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
     },
     // Open one Spec: select it and load its record and every content
     // version, showing the working content first.
-    async open(transport: ShellTransport, specId: number): Promise<void> {
+    async open(transport: IShellTransport, specId: number): Promise<void> {
       this.selectedSpecId = specId
       this.selectedVersion = null
       this.comparedVersion = null
@@ -207,7 +207,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
     },
     // Author a Spec under the Project with its opening PRD content;
     // a fresh aggregate is expected at version 0.
-    async create(transport: ShellTransport, projectId: number, content: SpecContent): Promise<void> {
+    async create(transport: IShellTransport, projectId: number, content: SpecContent): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandSpecCreate({
           mutation: mutationFor(0),
@@ -218,7 +218,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
     },
     // Replace the working content: a draft edits in place, content
     // that has moved on mints a new draft version.
-    async updateContent(transport: ShellTransport, content: SpecContent): Promise<void> {
+    async updateContent(transport: IShellTransport, content: SpecContent): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandSpecContentUpdate({
           mutation: mutationFor(this.versionOfSelected()),
@@ -228,7 +228,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
       )
     },
     // Approve the working draft into immutable operative content.
-    async approve(transport: ShellTransport): Promise<void> {
+    async approve(transport: IShellTransport): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandSpecVersionApprove({
           mutation: mutationFor(this.versionOfSelected()),
@@ -238,7 +238,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
     },
     // Supersede one version explicitly; the superseded version stays
     // queryable for the Tickets pinned to it.
-    async supersede(transport: ShellTransport, version: number): Promise<void> {
+    async supersede(transport: IShellTransport, version: number): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandSpecVersionSupersede({
           mutation: mutationFor(this.versionOfSelected()),
@@ -249,7 +249,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
     },
     // Join the Plan holding the Spec's number, planning its
     // execution.
-    async joinPlan(transport: ShellTransport, planId: number): Promise<void> {
+    async joinPlan(transport: IShellTransport, planId: number): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandSpecPlanJoin({
           mutation: mutationFor(this.versionOfSelected()),
@@ -259,7 +259,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
       )
     },
     // Move the execution state along the closed set.
-    async moveExecution(transport: ShellTransport, execution: SpecExecutionState): Promise<void> {
+    async moveExecution(transport: IShellTransport, execution: SpecExecutionState): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandSpecExecutionMove({
           mutation: mutationFor(this.versionOfSelected()),
@@ -273,7 +273,7 @@ export const useSpecEditorStore = defineStore('spec-editor', {
     // which lands with nothing yet selected, so no minted Spec can
     // stay invisible and new versions show at once.
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       command: (client: KanbanClient) => Promise<SpecRecord>,
     ): Promise<void> {
       let landed: SpecRecord

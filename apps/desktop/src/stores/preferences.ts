@@ -41,7 +41,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { BoardColumn, ScopedCollapsedColumns, ViewScope } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import type { ScopeKey } from './scope'
 
 /** The wire scope one scope key names. */
@@ -57,7 +57,7 @@ function keyOfWireScope(scope: ViewScope): ScopeKey {
 type CollapsedByScope = Partial<Record<ScopeKey, BoardColumn[]>>
 
 /** The whole arrangement one record carries. */
-interface Arrangement {
+interface IArrangement {
   railOpen: boolean
   collapsed: CollapsedByScope
 }
@@ -110,7 +110,7 @@ function scopedColumns(collapsed: CollapsedByScope): ScopedCollapsedColumns[] {
 
 /** The arrangement `base` becomes once every intent has been asked of
  * it, in the order the operator asked. */
-function asked(base: Arrangement, intents: readonly ArrangementIntent[]): Arrangement {
+function asked(base: IArrangement, intents: readonly ArrangementIntent[]): IArrangement {
   let railOpen = base.railOpen
   const collapsed: CollapsedByScope = { ...base.collapsed }
   for (const intent of intents) {
@@ -133,7 +133,7 @@ function asked(base: Arrangement, intents: readonly ArrangementIntent[]): Arrang
 export const usePreferencesStore = defineStore('preferences', {
   state: () => ({
     /** The arrangement the core last answered. */
-    record: { railOpen: true, collapsed: {} } as Arrangement,
+    record: { railOpen: true, collapsed: {} } as IArrangement,
     /** The optimistic version that record carried. */
     version: 0,
     /** What the operator has asked for since, oldest first. */
@@ -152,7 +152,7 @@ export const usePreferencesStore = defineStore('preferences', {
   getters: {
     /** The arrangement on screen: the record the core holds, with
      * everything the operator has asked for since over it. */
-    arrangement: (state): Arrangement => asked(state.record, state.pending),
+    arrangement: (state): IArrangement => asked(state.record, state.pending),
     /** What the operator was last told went wrong. */
     error: (state): string | null => state.trouble?.message ?? null,
     /** Whether the rail stands open with its labels. */
@@ -172,7 +172,7 @@ export const usePreferencesStore = defineStore('preferences', {
     // Read the arrangement the core holds, unless it already has
     // been: a surface that needs it on mount asks for this, and the
     // shell re-reads on every connection.
-    async ensureLoaded(transport: ShellTransport): Promise<void> {
+    async ensureLoaded(transport: IShellTransport): Promise<void> {
       if (this.loaded) return
       await this.refresh(transport)
     },
@@ -181,24 +181,24 @@ export const usePreferencesStore = defineStore('preferences', {
     // so the snapshot the core takes is one it took after committing
     // them. That is what makes the answer placeable at all: the core
     // decided the order, and this window waited to be told.
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       await inTurn(this, () => this.reconcile(transport))
     },
     // Open or collapse the rail. The screen changes first; the core
     // is told when a transport exists, and a dead core must not put
     // the rail back.
-    async setRailOpen(transport: ShellTransport | undefined, open: boolean): Promise<void> {
+    async setRailOpen(transport: IShellTransport | undefined, open: boolean): Promise<void> {
       this.sessionRailOpen = open
       if (!transport) return
       await this.ask(transport, { kind: 'rail', open })
     },
     // Collapse one column of one scope, or expand it again.
-    async toggle(transport: ShellTransport, key: ScopeKey, column: BoardColumn): Promise<void> {
+    async toggle(transport: IShellTransport, key: ScopeKey, column: BoardColumn): Promise<void> {
       await this.setCollapsed(transport, key, [column], !this.isCollapsed(key, column))
     },
     // Put several columns of one scope into the same state at once.
     async setCollapsed(
-      transport: ShellTransport,
+      transport: IShellTransport,
       key: ScopeKey,
       columns: readonly BoardColumn[],
       collapsed: boolean,
@@ -206,7 +206,7 @@ export const usePreferencesStore = defineStore('preferences', {
       await this.ask(transport, { kind: 'columns', key, columns: [...columns], collapsed })
     },
     // Every column of one scope open again.
-    async expandAll(transport: ShellTransport, key: ScopeKey): Promise<void> {
+    async expandAll(transport: IShellTransport, key: ScopeKey): Promise<void> {
       await this.ask(transport, { kind: 'expanded', key })
     },
     // Ask the core for one change to the arrangement. The surface
@@ -216,7 +216,7 @@ export const usePreferencesStore = defineStore('preferences', {
     // hold. A control pressed while a
     // drain is running joins that drain's queue and its own turn then
     // finds nothing left to write.
-    async ask(transport: ShellTransport, intent: ArrangementIntent): Promise<void> {
+    async ask(transport: IShellTransport, intent: ArrangementIntent): Promise<void> {
       this.pending = [...this.pending, intent]
       await inTurn(this, () => this.flush(transport))
     },
@@ -233,7 +233,7 @@ export const usePreferencesStore = defineStore('preferences', {
     // that record, so the newest choice survives a refusal without
     // either window's arrangement being guessed at. The loop only ever
     // shortens the queue, so a refusal can never set it spinning.
-    async flush(transport: ShellTransport): Promise<void> {
+    async flush(transport: IShellTransport): Promise<void> {
       const client = new KanbanClient(transport)
       let refusal: string | null = null
       while (this.pending.length > 0) {
@@ -264,7 +264,7 @@ export const usePreferencesStore = defineStore('preferences', {
     // turn it already holds, to see what the core kept instead of a
     // request it would not take; everything else reaches it through
     // `refresh`.
-    async reconcile(transport: ShellTransport): Promise<void> {
+    async reconcile(transport: IShellTransport): Promise<void> {
       try {
         const record = await new KanbanClient(transport).queryShellPreferences({})
         this.adopt(record)

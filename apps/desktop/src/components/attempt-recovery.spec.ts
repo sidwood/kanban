@@ -3,7 +3,7 @@ import { createPinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RunRecord, RunRecoveryListResponse, RunRecoveryRecord, RunRecoveryRuleRequest } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { namesOf } from '../test/accessible'
 import { useConnectionStore } from '../stores/connection'
 import AttemptHistory from './AttemptHistory.vue'
@@ -42,7 +42,7 @@ function controlledHarness() {
     query, command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   const wrapper = mount(AttemptHistory, {
     props: { attempts: [attempt] },
     global: { plugins: [pinia], provide: { [kanbanTransportKey as symbol]: transport } },
@@ -70,7 +70,7 @@ function harness(canResume = true, canRetry = true, failFirst = false) {
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return {
     commands,
     wrapper: mount(AttemptHistory, {

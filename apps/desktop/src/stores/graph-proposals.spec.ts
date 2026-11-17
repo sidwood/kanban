@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { TicketGraphRecord } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useGraphProposalsStore } from './graph-proposals'
 
 function proposal(overrides: Partial<TicketGraphRecord> = {}): TicketGraphRecord {
@@ -40,7 +40,7 @@ function harness(options: { refuse?: string; proposals?: TicketGraphRecord[] } =
       return Promise.resolve(held.find((entry) => entry.id === body.proposal_id))
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations }
 }
 
@@ -118,7 +118,7 @@ describe('graph proposals store', () => {
       },
       command: () => Promise.reject(new Error('no command here')),
       subscribe: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
 
     const first = store.load(transport, 4)
     const second = store.load(transport, 5)

@@ -10,7 +10,7 @@ import type {
   TimelineScope,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   adoptScope,
   emptyScope,
@@ -18,10 +18,10 @@ import {
   releaseScope,
   scopeHolds,
 } from '../core/scope-authority'
-import type { ScopeClaim } from '../core/scope-authority'
+import type { IScopeClaim } from '../core/scope-authority'
 import { datetimeLocalToUtcIso } from './timeline-datetime'
 
-export interface TimelineEventView {
+export interface ITimelineEventView {
   id: number
   scope: TimelineScope
   kind: TimelineEventKind
@@ -30,7 +30,7 @@ export interface TimelineEventView {
   detail: unknown
 }
 
-export interface TimelineFilters {
+export interface ITimelineFilters {
   entityKind: TimelineEntityKind | null
   entityId: string
   kinds: TimelineEventKind[]
@@ -53,24 +53,24 @@ export const useTimelineStore = defineStore('timeline', {
       kinds: [] as TimelineEventKind[],
       since: '',
       until: '',
-    } as TimelineFilters,
+    } as ITimelineFilters,
     // The kind filter the operator owns, held while a traced role
     // imposes its own and given back when the trace ends.
     ownedKinds: null as TimelineEventKind[] | null,
-    events: [] as TimelineEventView[],
+    events: [] as ITimelineEventView[],
     loading: false,
     error: null as string | null,
   }),
   actions: {
     // Read one scope's activity, taking authority for it first.
-    async load(transport: ShellTransport, scope: TimelineScope): Promise<void> {
+    async load(transport: IShellTransport, scope: TimelineScope): Promise<void> {
       const claim = adoptScope(this, keyOf(scope))
       this.scope = scope
       await this.read(transport, scope, claim)
     },
     // Re-read the scope already on display, for example when the
     // operator applies their own filters.
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       const scope = this.scope
       if (scope === null) {
         return
@@ -80,9 +80,9 @@ export const useTimelineStore = defineStore('timeline', {
     // One read, bound to the scope that issued it: an answer the scope
     // no longer holds writes nothing.
     async read(
-      transport: ShellTransport,
+      transport: IShellTransport,
       scope: TimelineScope,
-      claim: ScopeClaim,
+      claim: IScopeClaim,
     ): Promise<void> {
       this.loading = true
       this.error = null

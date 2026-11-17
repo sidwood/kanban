@@ -4,11 +4,11 @@
 // choice edits the working view; nothing here touches a Ticket.
 import AppButton from '../AppButton.vue'
 import BoardFlyout from './BoardFlyout.vue'
-import type { FilterAxisModel } from '../../views/board-filters'
+import type { IFilterAxisModel } from '../../views/board-filters'
 
 const { open, axes, activeCount, shown, total, scopedProjectLabel } = defineProps<{
   open: boolean
-  axes: readonly FilterAxisModel[]
+  axes: readonly IFilterAxisModel[]
   activeCount: number
   shown: number
   total: number | null
@@ -19,17 +19,17 @@ const { open, axes, activeCount, shown, total, scopedProjectLabel } = defineProp
 
 const emit = defineEmits<{
   close: []
-  change: [axis: FilterAxisModel['axis'], value: string | null]
+  change: [axis: IFilterAxisModel['axis'], value: string | null]
   clear: []
 }>()
 
-function onChange(axis: FilterAxisModel['axis'], event: Event): void {
+function onChange(axis: IFilterAxisModel['axis'], event: Event): void {
   const select = event.target
   if (!(select instanceof HTMLSelectElement)) return
   emit('change', axis, select.value === '' ? null : select.value)
 }
 
-function selectValue(axis: FilterAxisModel): string {
+function selectValue(axis: IFilterAxisModel): string {
   if (axis.selected.length > 1) return '__many__'
   return axis.selected[0] ?? ''
 }

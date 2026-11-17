@@ -7,7 +7,7 @@ import type {
   SpecRecord,
   SpecVersionRecord,
 } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { diffContent, useSpecEditorStore } from './spec-editor'
 
 function content(overrides: Partial<SpecContent> = {}): SpecContent {
@@ -63,7 +63,7 @@ function harness() {
       return command(name, request)
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations, query, command }
 }
 

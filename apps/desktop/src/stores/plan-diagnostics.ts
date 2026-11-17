@@ -8,7 +8,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { PlanDiagnosticsResponse } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 export const usePlanDiagnosticsStore = defineStore('plan-diagnostics', {
   state: () => ({
@@ -25,7 +25,7 @@ export const usePlanDiagnosticsStore = defineStore('plan-diagnostics', {
     // refresh another refresh or clear() has superseded writes
     // nothing; a refused one leaves no stale report on display.
     async refresh(
-      transport: ShellTransport,
+      transport: IShellTransport,
       planId: number,
       version: number | null,
     ): Promise<void> {

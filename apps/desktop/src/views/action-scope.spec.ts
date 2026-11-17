@@ -12,7 +12,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import { useCoverageMatrixStore } from '../stores/coverage-matrix'
 import { useGraphProposalsStore } from '../stores/graph-proposals'
@@ -106,7 +106,7 @@ function harness(answers: Record<string, (request: Record<string, unknown>) => u
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, queries, commands }
 }
 
@@ -115,7 +115,7 @@ afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
-function mountWith(component: unknown, transport: ShellTransport, pinia = createPinia()) {
+function mountWith(component: unknown, transport: IShellTransport, pinia = createPinia()) {
   const wrapper = mount(component as never, {
     global: {
       plugins: [pinia, router],
@@ -129,7 +129,7 @@ function mountWith(component: unknown, transport: ShellTransport, pinia = create
 async function mountAt(
   component: unknown,
   path: string,
-  transport: ShellTransport,
+  transport: IShellTransport,
   pinia = createPinia(),
 ) {
   await router.push(path)
@@ -673,7 +673,7 @@ describe('Activity derives its Role filter from the route in both directions', (
       query(_name: string, request: { scope: { project?: number } }) {
         return request.scope.project === 3 ? one.promise : two.promise
       },
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const timeline = useTimelineStore()
     const newer = [{ ...events[0], id: 7, scope: { project: 4 } }]
 

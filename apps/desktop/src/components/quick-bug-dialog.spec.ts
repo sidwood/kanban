@@ -6,7 +6,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
 import { editorHarness, editorProject, otherProject } from '../test/editor-harness'
@@ -14,7 +14,7 @@ import QuickBugDialog from './QuickBugDialog.vue'
 
 const mounted: VueWrapper[] = []
 
-function open(transport: ShellTransport) {
+function open(transport: IShellTransport) {
   const wrapper = mount(QuickBugDialog, {
     global: {
       plugins: [createPinia()],

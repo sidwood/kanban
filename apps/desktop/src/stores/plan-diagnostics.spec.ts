@@ -5,7 +5,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
 import type { PlanDiagnosticsResponse } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { usePlanDiagnosticsStore } from './plan-diagnostics'
 
 // The report of a blocked graph.
@@ -41,7 +41,7 @@ function harness() {
     command: () => Promise.resolve({}),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return {
     transport,
     settle(report: PlanDiagnosticsResponse, index = 0): void {

@@ -1,16 +1,16 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApiError } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useRulingsStore } from './rulings'
 
-function transportRejectingWith(failure: unknown): ShellTransport {
+function transportRejectingWith(failure: unknown): IShellTransport {
   return {
     query: vi.fn().mockRejectedValue(failure),
     command: vi.fn(),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
 }
 
 describe('rulings store', () => {

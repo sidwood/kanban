@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { InitiativeRecord, ProjectRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import HomeView from './HomeView.vue'
 import InitiativesView from './InitiativesView.vue'
 
@@ -49,7 +49,7 @@ const projects: ProjectRecord[] = [
   },
 ]
 
-function transport(): ShellTransport {
+function transport(): IShellTransport {
   return {
     query: (name: string) => {
       switch (name) {
@@ -84,7 +84,7 @@ function transport(): ShellTransport {
     command: () => Promise.resolve({}),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
 }
 
 const mounted: VueWrapper[] = []

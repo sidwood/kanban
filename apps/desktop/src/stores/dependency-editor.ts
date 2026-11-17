@@ -14,7 +14,7 @@ import type {
   TicketRecord,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 export const useDependencyEditorStore = defineStore('dependency-editor', {
   state: () => ({
@@ -28,7 +28,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
   actions: {
     // Load every Ticket of one Project, terminal lifecycle states
     // included, for the waiting-Ticket picker.
-    async refresh(transport: ShellTransport, projectId: number): Promise<void> {
+    async refresh(transport: IShellTransport, projectId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryTicketList({ project_id: projectId })
         this.tickets = response.tickets
@@ -40,7 +40,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
     },
     // Load the blocking-Ticket picker's candidates from any Project:
     // dependencies may cross Projects.
-    async loadSource(transport: ShellTransport, projectId: number): Promise<void> {
+    async loadSource(transport: IShellTransport, projectId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryTicketList({ project_id: projectId })
         this.sourceTickets = response.tickets
@@ -51,7 +51,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
     },
     // Open one Ticket: its dependencies and blockers beside the
     // readiness the core computes from them.
-    async open(transport: ShellTransport, ticketId: number): Promise<void> {
+    async open(transport: IShellTransport, ticketId: number): Promise<void> {
       const client = new KanbanClient(transport)
       try {
         const [dependencies, readiness] = await Promise.all([
@@ -69,7 +69,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
     // Reports whether the edge landed; a refusal is reported and the
     // open Ticket stands.
     async addDependency(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       dependsOn: number,
     ): Promise<boolean> {
@@ -83,7 +83,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
     },
     // Remove one registered dependency.
     async removeDependency(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       fromTicket: number,
     ): Promise<boolean> {
@@ -98,7 +98,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
     // Record one explicit external blocker naming the unregistered
     // work the Ticket waits on.
     async addBlocker(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       description: string,
     ): Promise<boolean> {
@@ -113,7 +113,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
     // Remove one recorded blocker; removal is the operator action
     // that clears it.
     async removeBlocker(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       blockerId: number,
     ): Promise<boolean> {
@@ -129,7 +129,7 @@ export const useDependencyEditorStore = defineStore('dependency-editor', {
     // version, then reopen the Ticket so the editor always shows the
     // stored truth.
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       command: (client: KanbanClient, version: number) => Promise<TicketDependenciesResponse>,
     ): Promise<boolean> {

@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { SearchGlobalResponse } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useSearchStore } from './search'
 
 function harness(answer: (request: unknown) => Promise<SearchGlobalResponse>) {
@@ -17,7 +17,7 @@ function harness(answer: (request: unknown) => Promise<SearchGlobalResponse>) {
       return Promise.reject(new Error('commands are forbidden here'))
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, queries, commands }
 }
 

@@ -28,7 +28,7 @@ import type {
   TicketState,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { activeFilterCount, scopedFilter } from '../views/board-filters'
 import { boardGroupForState } from '../views/board-layout'
 import { issueDisplayKey } from '../views/board-card'
@@ -42,7 +42,7 @@ import {
 } from './issue-workflow'
 
 /** The execution facts a card's profile chips wear. */
-export interface ExecutionFacts {
+export interface IExecutionFacts {
   effective: string
   fallback: boolean
 }
@@ -150,7 +150,7 @@ export const useBoardStore = defineStore('board', {
     /** The execution facts of the run executing `ticketId` now: the
      * effective profile it froze and whether it fell back from the
      * planned one. A Ticket with no executing run has none. */
-    executionFor: (state) => (ticketId: number): ExecutionFacts | null => {
+    executionFor: (state) => (ticketId: number): IExecutionFacts | null => {
       const executing = Object.values(state.runs)
         .flat()
         .filter((run) => run.status === 'executing' && run.ticket_id === ticketId)
@@ -202,7 +202,7 @@ export const useBoardStore = defineStore('board', {
     // takes the previous one's board away before any response
     // settles; re-querying the same scope keeps its cards up until
     // the new projection lands.
-    async refresh(transport: ShellTransport, scope: BoardScope, filter: BoardFilter): Promise<void> {
+    async refresh(transport: IShellTransport, scope: BoardScope, filter: BoardFilter): Promise<void> {
       if (this.scope !== scope) {
         this.clear()
         this.scope = scope
@@ -262,7 +262,7 @@ export const useBoardStore = defineStore('board', {
     // blockers. A Ticket that has finished is neither asked for nor
     // kept — what held it back can no longer matter.
     async refreshReadiness(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketIds: readonly number[],
       issuedFor?: number,
     ): Promise<void> {
@@ -285,7 +285,7 @@ export const useBoardStore = defineStore('board', {
     // the same record the review configuration edits; none
     // configured leaves the region off the card.
     async refreshReviewers(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketIds: readonly number[],
       issuedFor?: number,
     ): Promise<void> {
@@ -305,7 +305,7 @@ export const useBoardStore = defineStore('board', {
     // bindings its progress is counted from, read once per card
     // beside the projection they belong to.
     async refreshBindings(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketIds: readonly number[],
       issuedFor?: number,
     ): Promise<void> {
@@ -322,7 +322,7 @@ export const useBoardStore = defineStore('board', {
       this.bindings = bindings
     },
     async refreshWorkflowTargets(
-      transport: ShellTransport,
+      transport: IShellTransport,
       cards: readonly BoardGlobalCard[],
       issuedFor?: number,
     ): Promise<void> {
@@ -360,7 +360,7 @@ export const useBoardStore = defineStore('board', {
     },
     // Kept for tests that still mock ticket.transitions.
     async refreshTransitions(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketIds: readonly number[],
       issuedFor?: number,
     ): Promise<void> {
@@ -374,7 +374,7 @@ export const useBoardStore = defineStore('board', {
     },
     // The runs of every Project on the board, one read per Project.
     async loadRuns(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectIds: readonly number[],
       issuedFor?: number,
     ): Promise<void> {
@@ -392,7 +392,7 @@ export const useBoardStore = defineStore('board', {
     },
     // Read one Project's runs again — after a recovery, say — and
     // keep every other Project's beside them.
-    async refreshRuns(transport: ShellTransport, projectId: number): Promise<void> {
+    async refreshRuns(transport: IShellTransport, projectId: number): Promise<void> {
       const attempt = this.issued
       const response = await new KanbanClient(transport).queryRunList({ project_id: projectId })
       if (attempt !== this.issued) return
@@ -401,11 +401,11 @@ export const useBoardStore = defineStore('board', {
     // Send one drag to the core against the Ticket's current version,
     // replacing the held record with the one the command returns; the
     // card follows its new state into the group the mapping fixes.
-    async move(transport: ShellTransport, ticketId: number, to: TicketState): Promise<boolean> {
+    async move(transport: IShellTransport, ticketId: number, to: TicketState): Promise<boolean> {
       return this.moveToWorkflowState(transport, ticketId, legacyStateToWorkflowName(to))
     },
     async moveToWorkflowState(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       workflowState: string,
     ): Promise<boolean> {

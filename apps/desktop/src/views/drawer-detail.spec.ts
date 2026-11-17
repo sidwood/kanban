@@ -16,7 +16,7 @@ import { kanbanTransportKey } from '../core/transport'
 import { useTicketDetailStore } from '../stores/ticket-detail'
 import { accessibleName, namesOf, roleOf } from '../test/accessible'
 import { harness, ticket } from '../test/shell-harness'
-import type { HarnessOptions } from '../test/shell-harness'
+import type { IHarnessOptions } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
 
 const implementation = (overrides: Partial<TicketRecord> = {}): TicketRecord =>
@@ -120,7 +120,7 @@ const mountedBoards: VueWrapper[] = []
 async function openDrawer(
   tickets: TicketRecord[],
   ticketId: number,
-  options: Partial<HarnessOptions> = {},
+  options: Partial<IHarnessOptions> = {},
 ) {
   const shell = harness({ tickets, ...options })
   await router.push('/projects/1/board')

@@ -14,7 +14,7 @@ import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import { accessibleName, namesOf, roleOf } from '../test/accessible'
 import { harness, ticket } from '../test/shell-harness'
-import type { HarnessOptions } from '../test/shell-harness'
+import type { IHarnessOptions } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
 
 // One card per kind, each carrying the facts its chips resolve.
@@ -86,11 +86,11 @@ function boardTickets(): TicketRecord[] {
 
 // What the projection resolved beside the Implementation: Spec 4 is
 // this Project's ninth, and Lane 3 holds the Ticket.
-const boardExtras: HarnessOptions['extras'] = { 8: { spec_number: 9, lane_id: 3 } }
+const boardExtras: IHarnessOptions['extras'] = { 8: { spec_number: 9, lane_id: 3 } }
 
 const mountedBoards: VueWrapper[] = []
 
-async function mounted(options: HarnessOptions = {}) {
+async function mounted(options: IHarnessOptions = {}) {
   const shell = harness({ tickets: boardTickets(), extras: boardExtras, ...options })
   await router.push('/projects/1/board')
   await router.isReady()
@@ -188,7 +188,7 @@ function issueRecord(overrides: Partial<IssueRecord> = {}): IssueRecord {
   }
 }
 
-function answeringIssue(answer: () => Promise<unknown>): HarnessOptions['override'] {
+function answeringIssue(answer: () => Promise<unknown>): IHarnessOptions['override'] {
   return (name) => {
     if (name === 'issue.get') return answer()
     if (name === 'issue.list') {
@@ -246,7 +246,7 @@ const beta: IssueMilestoneRecord = { id: 9, name: 'Beta', issues_done: 0, issues
 function answeringIssueIn(
   record: IssueRecord,
   milestones: readonly IssueMilestoneRecord[],
-): HarnessOptions['override'] {
+): IHarnessOptions['override'] {
   const issue = answeringIssue(() => Promise.resolve(record))
   return (name, request) =>
     name === 'issue.list_milestones'

@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
 import type { PlanGetResponse, PlanListResponse, ProjectListResponse } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import router from '../router'
 import { accessibleName, roleOf } from '../test/accessible'
 import PlanningView from './PlanningView.vue'
@@ -92,11 +92,11 @@ function harness() {
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations, answers }
 }
 
-async function mountView(transport: ShellTransport) {
+async function mountView(transport: IShellTransport) {
   await router.push('/planning')
   await router.isReady()
   const wrapper = mount(PlanningView, {

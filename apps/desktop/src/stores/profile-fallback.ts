@@ -13,7 +13,7 @@ import type { ProfileRecord, RunRecord } from '@kanban/contracts'
 export type BrokenFallback = 'unknown' | 'exhausted' | 'cycle'
 
 /** The fallback the catalogue plans for one entry. */
-export interface PlannedFallback {
+export interface IPlannedFallback {
   /** The entries the walk touched, the requested one first, ending at
    * the entry that answered. */
   chain: string[]
@@ -34,7 +34,7 @@ export interface PlannedFallback {
 export function plannedFallback(
   catalogue: readonly ProfileRecord[],
   name: string,
-): PlannedFallback {
+): IPlannedFallback {
   const chain: string[] = []
   let cursor = name
   for (;;) {
@@ -58,7 +58,7 @@ export function plannedFallback(
 }
 
 /** What the core's Runs record about one entry's fallback. */
-export interface EffectiveFallback {
+export interface IEffectiveFallback {
   /** Runs whose assignment requested this entry. */
   requested: number
   /** Of those, the ones whose effective profile was something else. */
@@ -73,7 +73,7 @@ export interface EffectiveFallback {
 export function effectiveFallback(
   runs: readonly RunRecord[],
   name: string,
-): EffectiveFallback {
+): IEffectiveFallback {
   const mine = runs.filter((run) => run.requested.name === name)
   const paths: string[][] = []
   for (const run of mine) {

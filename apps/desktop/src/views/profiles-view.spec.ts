@@ -14,7 +14,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import ProfilesView from './ProfilesView.vue'
 
 const project: ProjectRecord = {
@@ -126,7 +126,7 @@ function harness(options: { refuse?: string; catalogue?: ProfileRecord[] } = {})
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations }
 }
 

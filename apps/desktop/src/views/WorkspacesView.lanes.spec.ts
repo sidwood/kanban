@@ -11,7 +11,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import { useLanesStore } from '../stores/lanes'
 import WorkspacesView from './WorkspacesView.vue'
@@ -125,7 +125,7 @@ function harness(options: {
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query, command }
 }
 

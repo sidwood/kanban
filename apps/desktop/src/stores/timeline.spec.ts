@@ -1,25 +1,25 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApiError, TimelineQueryResponse } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useTimelineStore } from './timeline'
 
-function transportRejectingWith(failure: unknown): ShellTransport {
+function transportRejectingWith(failure: unknown): IShellTransport {
   return {
     query: vi.fn().mockRejectedValue(failure),
     command: vi.fn(),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
 }
 
-function transportAnsweringWith(response: TimelineQueryResponse): ShellTransport {
+function transportAnsweringWith(response: TimelineQueryResponse): IShellTransport {
   return {
     query: vi.fn().mockResolvedValue(response),
     command: vi.fn(),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
 }
 
 describe('timeline store', () => {

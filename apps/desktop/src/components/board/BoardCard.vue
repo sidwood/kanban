@@ -4,7 +4,7 @@
 // returned. Presentation only; the chips arrive resolved.
 import StatusBadge from '../StatusBadge.vue'
 import type { StatusTone } from '../StatusBadge.vue'
-import type { CardChip } from '../../views/board-chips'
+import type { ICardChip } from '../../views/board-chips'
 import { chipSurfaceClass } from '../../views/board-chips'
 
 const {
@@ -32,7 +32,7 @@ const {
   projectCode: string
   /** Every Project's board names the Project on the face. */
   showProject: boolean
-  chips: readonly CardChip[]
+  chips: readonly ICardChip[]
   statusLabel: string
   statusTone: StatusTone
   showsStatus: boolean

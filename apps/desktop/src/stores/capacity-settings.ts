@@ -13,7 +13,7 @@ import type {
   ProjectRecord,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 function mutationFor(optimisticVersion: number) {
   return { optimistic_version: optimisticVersion, idempotency_key: crypto.randomUUID() }
@@ -66,7 +66,7 @@ export const useCapacityStore = defineStore('capacity-settings', {
     error: null as string | null,
   }),
   actions: {
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       const client = new KanbanClient(transport)
       try {
         const [projects, defaults] = await Promise.all([
@@ -86,11 +86,11 @@ export const useCapacityStore = defineStore('capacity-settings', {
         this.error = asApiError(failure).message
       }
     },
-    async selectProject(transport: ShellTransport, projectId: number): Promise<void> {
+    async selectProject(transport: IShellTransport, projectId: number): Promise<void> {
       this.selectedProjectId = projectId
       await this.loadProject(transport, projectId)
     },
-    async loadProject(transport: ShellTransport, projectId: number): Promise<void> {
+    async loadProject(transport: IShellTransport, projectId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryCapacitySettingsGet({
           project_id: projectId,
@@ -110,7 +110,7 @@ export const useCapacityStore = defineStore('capacity-settings', {
       this.usagePool = draftOf(caps.max_active_per_usage_pool)
       this.lanes = draftOf(caps.max_active_lanes)
     },
-    async saveDefaults(transport: ShellTransport): Promise<void> {
+    async saveDefaults(transport: IShellTransport): Promise<void> {
       if (this.defaults === null) {
         return
       }
@@ -132,7 +132,7 @@ export const useCapacityStore = defineStore('capacity-settings', {
     // empty clears its cap, so the global default stands on that
     // dimension again, and every other value reaches the
     // Core for judgement.
-    async saveProjectCaps(transport: ShellTransport): Promise<void> {
+    async saveProjectCaps(transport: IShellTransport): Promise<void> {
       if (this.selectedProjectId === null || this.caps === null) {
         return
       }

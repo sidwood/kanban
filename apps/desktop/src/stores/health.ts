@@ -5,7 +5,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { HealthResponse } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 export const useHealthStore = defineStore('health', {
   state: () => ({
@@ -14,7 +14,7 @@ export const useHealthStore = defineStore('health', {
   }),
   actions: {
     // The generated client is the one path: the query is the probe.
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       try {
         this.health = await new KanbanClient(transport).queryHealthGet({})
         this.error = null

@@ -8,11 +8,11 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { SpecCoverageMatrixResponse } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { adoptScope, emptyScope, releaseScope, scopeHolds } from '../core/scope-authority'
 
 /** One Spec content version's coverage, as the gate reads it. */
-export interface VersionCoverage {
+export interface IVersionCoverage {
   /** The stories of that version no attached Ticket's criterion claims. */
   uncovered: string[]
   /** Why the version's coverage could not be read, when it could not. */
@@ -23,19 +23,19 @@ export const useProposalCoverageStore = defineStore('proposal-coverage', {
   state: () => ({
     ...emptyScope(),
     specId: null as number | null,
-    byVersion: {} as Record<number, VersionCoverage>,
+    byVersion: {} as Record<number, IVersionCoverage>,
   }),
   getters: {
     // One version's coverage, once it has been read.
     coverageOf: (state) => {
-      return (version: number): VersionCoverage | null => state.byVersion[version] ?? null
+      return (version: number): IVersionCoverage | null => state.byVersion[version] ?? null
     },
   },
   actions: {
     // Each read is pinned to the version the proposal names, never to
     // the version the Spec is operating at now.
     async load(
-      transport: ShellTransport,
+      transport: IShellTransport,
       specId: number,
       versions: readonly number[],
     ): Promise<void> {
@@ -44,7 +44,7 @@ export const useProposalCoverageStore = defineStore('proposal-coverage', {
       this.byVersion = {}
       const client = new KanbanClient(transport)
       const answers = await Promise.all(
-        [...new Set(versions)].map(async (version): Promise<[number, VersionCoverage]> => {
+        [...new Set(versions)].map(async (version): Promise<[number, IVersionCoverage]> => {
           try {
             const report: SpecCoverageMatrixResponse = await client.querySpecCoverageMatrix({
               spec_id: specId,

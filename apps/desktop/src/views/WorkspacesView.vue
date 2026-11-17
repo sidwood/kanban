@@ -23,7 +23,7 @@ import {
   projectScopeKey,
   scopeHolds,
 } from '../core/scope-authority'
-import type { ScopeClaim } from '../core/scope-authority'
+import type { IScopeClaim } from '../core/scope-authority'
 import { useLanesStore } from '../stores/lanes'
 import { useProjectRegisterStore } from '../stores/project-register'
 import { useWorkspacesStore } from '../stores/workspaces'
@@ -115,7 +115,7 @@ function forgetProjectScope(): void {
 
 // The Runs, the Tickets they execute, and the caps that bound them.
 // An answer for a Project the surface has left writes nothing.
-async function loadExecution(claim: ScopeClaim, target: number): Promise<void> {
+async function loadExecution(claim: IScopeClaim, target: number): Promise<void> {
   if (!transport) {
     return
   }
@@ -158,13 +158,13 @@ function laneWorkspacePath(laneId: number): string | null {
 // What one Lane is carrying: the identity of the Ticket it holds, the
 // Run occupying it now — the executing one, the only status that holds
 // an execution open — and every Run of that Ticket newest first.
-interface LaneExecution {
+interface ILaneExecution {
   ticket: string
   current: RunRecord | null
   attempts: RunRecord[]
 }
 
-const laneExecution = computed<Record<number, LaneExecution>>(() =>
+const laneExecution = computed<Record<number, ILaneExecution>>(() =>
   Object.fromEntries(
     lanes.lanes
       .filter((lane) => lane.ticket_id !== null)

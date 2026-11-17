@@ -10,7 +10,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import HerdrSettingsView from '../views/HerdrSettingsView.vue'
 import { useHerdrSettingsStore } from './herdr-settings'
@@ -100,7 +100,7 @@ function harness() {
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query: queryWithUpdates, command }
 }
 

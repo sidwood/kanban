@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { MutationContext, PlanRecord, PlanVersionRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   adoptScope,
   emptyScope,
@@ -13,7 +13,7 @@ import {
   releaseScope,
   scopeHolds,
 } from '../core/scope-authority'
-import type { ScopeClaim } from '../core/scope-authority'
+import type { IScopeClaim } from '../core/scope-authority'
 
 // A fresh idempotency key per logical request, so a retried transport
 // cannot apply one intent twice.
@@ -21,7 +21,7 @@ function mutationFor(optimisticVersion: number): MutationContext {
   return { optimistic_version: optimisticVersion, idempotency_key: crypto.randomUUID() }
 }
 
-export interface PlanGraph {
+export interface IPlanGraph {
   spec_numbers: number[]
   edges: { from_spec: number; to_spec: number }[]
 }
@@ -57,7 +57,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
       if (!plan) return null
       return state.projectId === null || plan.project_id === state.projectId ? plan : null
     },
-    displayed(state): PlanGraph | null {
+    displayed(state): IPlanGraph | null {
       if (state.selectedVersion !== null) {
         const frozen = state.versions.find((version) => version.number === state.selectedVersion)
         return frozen
@@ -69,7 +69,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
     },
   },
   actions: {
-    async refresh(transport: ShellTransport, projectId: number): Promise<void> {
+    async refresh(transport: IShellTransport, projectId: number): Promise<void> {
       const claim = adoptScope(this, projectScopeKey(projectId))
       this.projectId = projectId
       try {
@@ -100,7 +100,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
       this.selectedPlanId = null
       this.selectedVersion = null
     },
-    async open(transport: ShellTransport, planId: number): Promise<void> {
+    async open(transport: IShellTransport, planId: number): Promise<void> {
       const projectClaim = issueCommand(this)
       const claim = adoptScope(this.planScope, `plan:${planId}`)
       this.selectedPlanId = planId
@@ -140,7 +140,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
     showDraft(): void {
       this.selectedVersion = null
     },
-    async create(transport: ShellTransport, projectId: number): Promise<void> {
+    async create(transport: IShellTransport, projectId: number): Promise<void> {
       if (this.projectId !== null && this.projectId !== projectId) {
         this.error = `Project ${projectId} is not the Project on display.`
         return
@@ -168,7 +168,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
       if (!scopeHolds(this, projectClaim) || !scopeHolds(this.planScope, selectionClaim)) return
       await this.open(transport, created.id)
     },
-    async addSpec(transport: ShellTransport, specNumber: number): Promise<void> {
+    async addSpec(transport: IShellTransport, specNumber: number): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanSpecAdd({
           mutation: mutationFor(plan.version),
@@ -177,7 +177,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async removeSpec(transport: ShellTransport, specNumber: number): Promise<void> {
+    async removeSpec(transport: IShellTransport, specNumber: number): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanSpecRemove({
           mutation: mutationFor(plan.version),
@@ -188,7 +188,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
     },
     // The edges stay put: order and dependency are separate facts.
     async moveSpec(
-      transport: ShellTransport,
+      transport: IShellTransport,
       specNumber: number,
       position: number,
     ): Promise<void> {
@@ -201,7 +201,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async addEdge(transport: ShellTransport, fromSpec: number, toSpec: number): Promise<void> {
+    async addEdge(transport: IShellTransport, fromSpec: number, toSpec: number): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanEdgeAdd({
           mutation: mutationFor(plan.version),
@@ -211,7 +211,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async removeEdge(transport: ShellTransport, fromSpec: number, toSpec: number): Promise<void> {
+    async removeEdge(transport: IShellTransport, fromSpec: number, toSpec: number): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanEdgeRemove({
           mutation: mutationFor(plan.version),
@@ -221,7 +221,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async activate(transport: ShellTransport): Promise<void> {
+    async activate(transport: IShellTransport): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanActivate({
           mutation: mutationFor(plan.version),
@@ -229,7 +229,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async replan(transport: ShellTransport): Promise<void> {
+    async replan(transport: IShellTransport): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanReplan({
           mutation: mutationFor(plan.version),
@@ -237,7 +237,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async complete(transport: ShellTransport): Promise<void> {
+    async complete(transport: IShellTransport): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanComplete({
           mutation: mutationFor(plan.version),
@@ -245,7 +245,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async cancel(transport: ShellTransport): Promise<void> {
+    async cancel(transport: IShellTransport): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanCancel({
           mutation: mutationFor(plan.version),
@@ -253,7 +253,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
         }),
       )
     },
-    async archive(transport: ShellTransport): Promise<void> {
+    async archive(transport: IShellTransport): Promise<void> {
       await this.mutate(transport, (client, plan) =>
         client.commandPlanArchive({
           mutation: mutationFor(plan.version),
@@ -262,7 +262,7 @@ export const usePlanEditorStore = defineStore('plan-editor', {
       )
     },
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       command: (client: KanbanClient, plan: PlanRecord) => Promise<PlanRecord>,
     ): Promise<void> {
       const plan = this.openPlan
@@ -275,8 +275,8 @@ export const usePlanEditorStore = defineStore('plan-editor', {
       await this.submit(transport, planClaim, (client) => command(client, plan))
     },
     async submit(
-      transport: ShellTransport,
-      planClaim: ScopeClaim,
+      transport: IShellTransport,
+      planClaim: IScopeClaim,
       command: (client: KanbanClient) => Promise<PlanRecord>,
     ): Promise<void> {
       const projectClaim = issueCommand(this)

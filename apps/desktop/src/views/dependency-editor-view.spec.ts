@@ -8,7 +8,7 @@ import type {
   TicketReadinessResponse,
 } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import DependencyEditorView from './DependencyEditorView.vue'
 
 const coreProject = {
@@ -99,11 +99,11 @@ function harness() {
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations, answers }
 }
 
-async function mountView(transport: ShellTransport) {
+async function mountView(transport: IShellTransport) {
   const wrapper = mount(DependencyEditorView, {
     global: {
       plugins: [createPinia()],

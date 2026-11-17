@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ProjectRecord, RunRecord, TicketRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import HomeView from './HomeView.vue'
 import PlanningView from './PlanningView.vue'
 import ProfilesView from './ProfilesView.vue'
@@ -99,7 +99,7 @@ function harness(answers: Record<string, (request: Record<string, unknown>) => u
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, queries, commands }
 }
 
@@ -118,7 +118,7 @@ afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
-async function mountAt(component: unknown, path: string, transport: ShellTransport) {
+async function mountAt(component: unknown, path: string, transport: IShellTransport) {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(component as never, {

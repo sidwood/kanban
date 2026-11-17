@@ -7,7 +7,7 @@ import type {
   TicketReviewConfigResponse,
 } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import ReviewConfigEditor from './ReviewConfigEditor.vue'
 
@@ -67,7 +67,7 @@ function harness(config: TicketReviewConfigRecord | null, failure?: unknown) {
       return Promise.resolve({ config: current } satisfies TicketReviewConfigResponse)
     },
   }
-  return { transport: transport as ShellTransport, commands }
+  return { transport: transport as IShellTransport, commands }
 }
 
 async function mounted(config: TicketReviewConfigRecord | null, failure?: unknown) {

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { LoginLaunchState, ServiceStopWarning } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 export const useServiceLifecycleStore = defineStore('service-lifecycle', {
   state: () => ({
@@ -20,7 +20,7 @@ export const useServiceLifecycleStore = defineStore('service-lifecycle', {
     message: null as string | null,
   }),
   actions: {
-    bind(transport: ShellTransport) {
+    bind(transport: IShellTransport) {
       const generation = ++this.bindingGeneration
       this.connected = true
       this.invalidate()
@@ -54,7 +54,7 @@ export const useServiceLifecycleStore = defineStore('service-lifecycle', {
       if (this.instanceId !== null && this.instanceId !== instanceId) this.invalidate()
       this.instanceId = instanceId
     },
-    async refreshLogin(transport: ShellTransport) {
+    async refreshLogin(transport: IShellTransport) {
       if (!this.connected) return
       const generation = ++this.loginGeneration
       try {
@@ -69,7 +69,7 @@ export const useServiceLifecycleStore = defineStore('service-lifecycle', {
         this.error = asApiError(failure).message
       }
     },
-    async reviewStop(transport: ShellTransport) {
+    async reviewStop(transport: IShellTransport) {
       if (!this.connected) return
       const generation = ++this.warningGeneration
       this.reviewing = true
@@ -91,7 +91,7 @@ export const useServiceLifecycleStore = defineStore('service-lifecycle', {
       this.reviewing = false
       this.warning = null
     },
-    async confirmStop(transport: ShellTransport) {
+    async confirmStop(transport: IShellTransport) {
       if (!this.warning || this.busy) return
       const warning = this.warning
       this.loginGeneration++
@@ -116,7 +116,7 @@ export const useServiceLifecycleStore = defineStore('service-lifecycle', {
         }
       }
     },
-    async setLogin(transport: ShellTransport, enabled: boolean) {
+    async setLogin(transport: IShellTransport, enabled: boolean) {
       if (!this.login || this.busy) return
       const login = this.login
       this.loginGeneration++

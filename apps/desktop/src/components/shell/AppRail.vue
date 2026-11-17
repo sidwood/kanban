@@ -18,7 +18,7 @@ import { useShellStore } from '../../stores/shell'
 import ShellIcon from './ShellIcon.vue'
 import type { ShellIconName } from './ShellIcon.vue'
 
-interface RailItem {
+interface IRailItem {
   id: string
   label: string
   to: string
@@ -27,10 +27,10 @@ interface RailItem {
   badge: number | null
 }
 
-interface RailGroup {
+interface IRailGroup {
   id: string
   label: string
-  items: RailItem[]
+  items: IRailItem[]
 }
 
 const transport = inject(kanbanTransportKey)
@@ -41,7 +41,7 @@ const scope = useScopeStore()
 
 const open = computed(() => shell.railExpanded)
 
-const groups = computed<RailGroup[]>(() => {
+const groups = computed<IRailGroup[]>(() => {
   const path = route.path
   const workspacesRoute =
     scope.projectId === null ? '/workspaces' : `/projects/${scope.projectId}/workspaces`

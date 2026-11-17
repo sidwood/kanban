@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ProfileListResponse, ProfileRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import ProfilesView from '../views/ProfilesView.vue'
 import { useProfilesStore } from './profiles'
 
@@ -70,7 +70,7 @@ async function mounted(profiles: ProfileRecord[] = [profile()]) {
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   router.push('/settings/profiles')
   await router.isReady()
   const wrapper = mount(ProfilesView, {
@@ -234,7 +234,7 @@ describe('profiles store and view', () => {
       },
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const store = useProfilesStore()
 
     const failure = await store.define(refusing, {

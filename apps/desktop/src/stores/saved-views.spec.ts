@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { SavedViewRecord, ViewListResponse, ViewScope } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { ownedCopy, useSavedViewsStore } from './saved-views'
 
 // The generated defaults: one global view and one per Project, each
@@ -97,7 +97,7 @@ function harness(views: SavedViewRecord[]) {
       return Promise.resolve(updated)
     }),
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, queries, commands }
 }
 
@@ -123,7 +123,7 @@ describe('saved views store', () => {
       query: () => Promise.reject({ code: 'unavailable', message: 'the core is offline' }),
       command: vi.fn(),
       subscribe: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const views = useSavedViewsStore()
 
     await views.refresh(transport)

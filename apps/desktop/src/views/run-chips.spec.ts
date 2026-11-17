@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ProfileSnapshotRecord, RunRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useBoardStore } from '../stores/board'
 import { harness, ticket } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
@@ -102,7 +102,7 @@ describe('BoardView linear chips', () => {
     document.body.innerHTML = ''
   })
 
-  async function mountBoard(transport: ShellTransport) {
+  async function mountBoard(transport: IShellTransport) {
     await router.push('/projects/1/board')
     await router.isReady()
     const wrapper = mount(BoardView, {

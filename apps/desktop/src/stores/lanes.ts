@@ -7,7 +7,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { LaneRecord, MutationContext } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   adoptScope,
   emptyScope,
@@ -30,7 +30,7 @@ export const useLanesStore = defineStore('lanes', {
     error: null as string | null,
   }),
   actions: {
-    async load(transport: ShellTransport, projectId: number): Promise<void> {
+    async load(transport: IShellTransport, projectId: number): Promise<void> {
       const claim = adoptScope(this, projectScopeKey(projectId))
       this.projectId = projectId
       try {
@@ -53,7 +53,7 @@ export const useLanesStore = defineStore('lanes', {
       this.loaded = false
       this.error = null
     },
-    async create(transport: ShellTransport, projectId: number): Promise<void> {
+    async create(transport: IShellTransport, projectId: number): Promise<void> {
       await this.mutate(transport, projectId, (client) =>
         client.commandLaneCreate({
           mutation: mutationFor(0),
@@ -62,7 +62,7 @@ export const useLanesStore = defineStore('lanes', {
       )
     },
     async assignWorkspace(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
       laneId: number,
       workspaceId: number,
@@ -80,7 +80,7 @@ export const useLanesStore = defineStore('lanes', {
       )
     },
     async releaseWorkspace(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
       laneId: number,
     ): Promise<void> {
@@ -101,7 +101,7 @@ export const useLanesStore = defineStore('lanes', {
     // gets neither the refusal nor the reload: the answer belongs to
     // the scope that asked for it.
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
       command: (client: KanbanClient) => Promise<LaneRecord>,
     ): Promise<void> {

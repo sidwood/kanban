@@ -20,7 +20,7 @@ import type {
   TicketRecord,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 // The closed Ticket kind, priority, and Task subtype and mode
 // vocabularies the editor offers.
@@ -45,7 +45,7 @@ export const LINEAR_PRIORITIES: readonly { value: number; label: string }[] = [
   { value: 4, label: 'Low' },
 ]
 
-export interface IssueCreateDraft {
+export interface IIssueCreateDraft {
   title: string
   description: string
   priority: number
@@ -54,7 +54,7 @@ export interface IssueCreateDraft {
   milestoneId: number | null
 }
 
-export function blankIssueCreateDraft(): IssueCreateDraft {
+export function blankIssueCreateDraft(): IIssueCreateDraft {
   return {
     title: '',
     description: '',
@@ -66,20 +66,20 @@ export function blankIssueCreateDraft(): IssueCreateDraft {
 }
 
 // One criterion row the editor holds before its story links parse.
-export interface TicketCriterionDraft {
+export interface ITicketCriterionDraft {
   outcome: string
   stories: string
 }
 
 // The fields one edit carries: exactly the field the kind owns.
-export interface TicketEditFields {
+export interface ITicketEditFields {
   title?: string
   slice?: string
 }
 
 // The per-kind creation draft the form edits. Fields a kind does not
 // carry are ignored when its request is built.
-export interface TicketDraft {
+export interface ITicketDraft {
   kind: TicketKind
   priority: TicketPriority
   title: string
@@ -87,7 +87,7 @@ export interface TicketDraft {
   reporterEvidence: string
   specId: number | null
   slice: string
-  criteria: TicketCriterionDraft[]
+  criteria: ITicketCriterionDraft[]
   subtype: TaskSubtype
   mode: TaskMode
   completion: string[]
@@ -98,7 +98,7 @@ export interface TicketDraft {
 // A fresh draft: a normal-priority Bug, the lightest capture. The
 // Task fields default the first subtype and the human mode, ready
 // for the switch to a bounded kind.
-export function blankTicketDraft(): TicketDraft {
+export function blankTicketDraft(): ITicketDraft {
   return {
     kind: 'bug',
     priority: 'normal',
@@ -130,7 +130,7 @@ export function parseStoryLinks(stories: string): string[] {
 // version 0.
 export function ticketCreateRequestOf(
   projectId: number,
-  draft: TicketDraft,
+  draft: ITicketDraft,
   idempotencyKey: string,
 ): TicketCreateRequest {
   const request: TicketCreateRequest = {
@@ -185,8 +185,8 @@ const TICKET_PRIORITY_OF_LINEAR: Readonly<Record<number, TicketPriority>> = {
 export function storyCoverDraft(
   specId: number,
   story: string,
-  draft: IssueCreateDraft,
-): TicketDraft {
+  draft: IIssueCreateDraft,
+): ITicketDraft {
   return {
     ...blankTicketDraft(),
     kind: 'implementation',
@@ -205,7 +205,7 @@ export function storyCoverDraft(
 export function storyCoverFieldsRequest(
   identifier: string,
   landed: TicketRecord,
-  draft: IssueCreateDraft,
+  draft: IIssueCreateDraft,
 ): IssueSaveRequest {
   const request: IssueSaveRequest = {
     mutation: { optimistic_version: landed.version, idempotency_key: crypto.randomUUID() },
@@ -236,7 +236,7 @@ export const useTicketEditorStore = defineStore('ticket-editor', {
   actions: {
     // Load every Ticket of one Project, terminal lifecycle states
     // included.
-    async refresh(transport: ShellTransport, projectId: number): Promise<void> {
+    async refresh(transport: IShellTransport, projectId: number): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryTicketList({ project_id: projectId })
         this.tickets = response.tickets
@@ -247,9 +247,9 @@ export const useTicketEditorStore = defineStore('ticket-editor', {
       }
     },
     async createIssue(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
-      draft: IssueCreateDraft,
+      draft: IIssueCreateDraft,
       parentTicketId: number | null = null,
     ): Promise<boolean> {
       const request: IssueSaveRequest = {
@@ -284,10 +284,10 @@ export const useTicketEditorStore = defineStore('ticket-editor', {
       return true
     },
     async updateIssue(
-      transport: ShellTransport,
+      transport: IShellTransport,
       identifier: string,
       optimisticVersion: number,
-      draft: IssueCreateDraft,
+      draft: IIssueCreateDraft,
       existingLabels: readonly string[],
     ): Promise<boolean> {
       const request: IssueSaveRequest = {
@@ -323,9 +323,9 @@ export const useTicketEditorStore = defineStore('ticket-editor', {
     // Create one Ticket under its kind's schema. Reports whether the
     // Ticket landed; a refusal is reported and the list stands.
     async create(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
-      draft: TicketDraft,
+      draft: ITicketDraft,
     ): Promise<boolean> {
       const request = ticketCreateRequestOf(projectId, draft, crypto.randomUUID())
       let landed: TicketRecord
@@ -344,10 +344,10 @@ export const useTicketEditorStore = defineStore('ticket-editor', {
     // record was read at. Returns the landed record, or null with the
     // refusal, a stale version among them, reported.
     async edit(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       optimisticVersion: number,
-      fields: TicketEditFields,
+      fields: ITicketEditFields,
     ): Promise<TicketRecord | null> {
       try {
         const landed = await new KanbanClient(transport).commandTicketEdit({

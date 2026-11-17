@@ -9,7 +9,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import HomeView from './HomeView.vue'
 
 function project(overrides: Partial<ProjectRecord> = {}): ProjectRecord {
@@ -66,7 +66,7 @@ function harness(projects: ProjectRecord[] = [project()]) {
     command: vi.fn(),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query }
 }
 

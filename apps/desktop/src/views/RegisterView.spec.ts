@@ -9,7 +9,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useProjectRegisterStore } from '../stores/project-register'
 import RegisterView from './RegisterView.vue'
 
@@ -49,7 +49,7 @@ function harness(projects: ProjectRecord[], initiatives: InitiativeRecord[]) {
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query, command }
 }
 

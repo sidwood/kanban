@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { ProjectListResponse, ProjectRecord } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useProjectRegisterStore } from './project-register'
 
 function deferred<T>() {
@@ -58,7 +58,7 @@ function harness() {
       return command(name, request)
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   const listing = (...projects: ProjectRecord[]) =>
     query.mockImplementation(() =>
       Promise.resolve({ projects } satisfies ProjectListResponse),
@@ -78,7 +78,7 @@ describe('project register store', () => {
       query,
       command: vi.fn(),
       subscribe: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const projects = useProjectRegisterStore()
 
     const older = projects.refresh(transport)
@@ -106,7 +106,7 @@ describe('project register store', () => {
       query,
       command: vi.fn(),
       subscribe: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const projects = useProjectRegisterStore()
 
     const older = projects.refresh(transport)

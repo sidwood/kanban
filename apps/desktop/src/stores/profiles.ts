@@ -8,7 +8,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { ProfileRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 function mutationFor(optimisticVersion: number) {
   return { optimistic_version: optimisticVersion, idempotency_key: crypto.randomUUID() }
@@ -22,7 +22,7 @@ export const useProfilesStore = defineStore('profiles', {
   }),
   actions: {
     // Load every catalogue entry, retired ones included.
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryProfileList({})
         this.profiles = response.profiles
@@ -35,7 +35,7 @@ export const useProfilesStore = defineStore('profiles', {
     // Define one new named entry. Reports whether it landed; a
     // refusal is reported and the list stands.
     async define(
-      transport: ShellTransport,
+      transport: IShellTransport,
       draft: {
         name: string
         harness: string
@@ -64,7 +64,7 @@ export const useProfilesStore = defineStore('profiles', {
       return true
     },
     // Replace one entry's definition under its own name.
-    async update(transport: ShellTransport, profile: ProfileRecord): Promise<boolean> {
+    async update(transport: IShellTransport, profile: ProfileRecord): Promise<boolean> {
       // A cleared or blank fallback is omitted, exactly as define()
       // does, so clearing never sends a blank profile name.
       const fallback = profile.fallback?.trim() ?? ''
@@ -88,7 +88,7 @@ export const useProfilesStore = defineStore('profiles', {
     },
     // Retire one entry. Retirement is terminal and the entry stays
     // listed.
-    async retire(transport: ShellTransport, profile: ProfileRecord): Promise<boolean> {
+    async retire(transport: IShellTransport, profile: ProfileRecord): Promise<boolean> {
       try {
         await new KanbanClient(transport).commandProfileRetire({
           mutation: mutationFor(profile.version),

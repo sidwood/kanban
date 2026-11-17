@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { TicketListResponse, TicketRecord } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   blankIssueCreateDraft,
   blankTicketDraft,
@@ -50,7 +50,7 @@ function harness() {
       return command(name, request)
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations, query, command }
 }
 

@@ -15,25 +15,25 @@ import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
 import type { ShellPreferencesRecord, ShellPreferencesUpdateRequest } from '@kanban/contracts'
 import { harness } from '../test/shell-harness'
-import type { Harness } from '../test/shell-harness'
+import type { IHarness } from '../test/shell-harness'
 import { usePreferencesStore } from './preferences'
 
 /** Every arrangement write the core was asked for, in order. */
-function writes(shell: Harness): ShellPreferencesUpdateRequest[] {
+function writes(shell: IHarness): ShellPreferencesUpdateRequest[] {
   return shell.command.mock.calls
     .filter(([name]) => name === 'shell.preferences.update')
     .map(([, request]) => request as ShellPreferencesUpdateRequest)
 }
 
 /** Every arrangement read the core was asked for, in order. */
-function reads(shell: Harness): unknown[] {
+function reads(shell: IHarness): unknown[] {
   return shell.query.mock.calls.filter(([name]) => name === 'shell.preferences')
 }
 
 /** Another window's arrangement write, made straight through the
  * transport at the version the core holds. */
 function otherWindow(
-  shell: Harness,
+  shell: IHarness,
   version: number,
   record: Omit<ShellPreferencesUpdateRequest, 'mutation'>,
 ): Promise<unknown> {
@@ -47,7 +47,7 @@ function otherWindow(
  * can act again while that write is still on the wire. The answer is
  * worked out when it is released, which is when the core would have
  * judged it. */
-function holdFirstWrite(shell: Harness) {
+function holdFirstWrite(shell: IHarness) {
   const answer = shell.command.getMockImplementation() as (
     name: string,
     request: unknown,
@@ -69,7 +69,7 @@ function holdFirstWrite(shell: Harness) {
  * has committed, the window has not been told, and anything that
  * happens meanwhile happens after the commit whatever this window
  * believes. */
-function commitFirstWrite(shell: Harness) {
+function commitFirstWrite(shell: IHarness) {
   const answer = shell.command.getMockImplementation() as (
     name: string,
     request: unknown,
@@ -94,7 +94,7 @@ function commitFirstWrite(shell: Harness) {
  * when the query is made, which is what makes the answer older than
  * anything written after it. `issued` settles when that read reaches
  * the core, so a test can wait for it without polling. */
-function holdFirstRead(shell: Harness) {
+function holdFirstRead(shell: IHarness) {
   const answer = shell.query.getMockImplementation() as (
     name: string,
     request: unknown,

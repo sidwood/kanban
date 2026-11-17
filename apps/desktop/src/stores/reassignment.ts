@@ -19,11 +19,11 @@ import type {
   TicketRecord,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 // The replacement one reassignment states: the kind whose schema it
 // carries, its priority, and exactly the fields that kind owns.
-export interface TicketReplacementFields {
+export interface ITicketReplacementFields {
   kind: TicketKind
   priority: TicketPriority
   spec_id?: number
@@ -47,7 +47,7 @@ export const useReassignmentStore = defineStore('reassignment', {
   actions: {
     // Open the Ticket being replaced so the reassignment guards on its
     // current version.
-    async open(transport: ShellTransport, ticketId: number): Promise<void> {
+    async open(transport: IShellTransport, ticketId: number): Promise<void> {
       try {
         this.ticket = await new KanbanClient(transport).queryTicketGet({ ticket_id: ticketId })
         this.error = null
@@ -59,8 +59,8 @@ export const useReassignmentStore = defineStore('reassignment', {
     // its kind's schema, and the open Ticket becomes the replacement
     // the command returns.
     async reassign(
-      transport: ShellTransport,
-      replacement: TicketReplacementFields,
+      transport: IShellTransport,
+      replacement: ITicketReplacementFields,
     ): Promise<boolean> {
       const ticket = this.ticket
       if (ticket === null) {

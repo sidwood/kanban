@@ -30,11 +30,11 @@ export type ShellConnectionState = 'connected' | 'disconnected'
 
 // The transport the generated client runs on, plus the shell's
 // connection announcements.
-export interface ShellTransport extends KanbanTransport {
+export interface IShellTransport extends KanbanTransport {
   onConnectionChange(handler: (state: ShellConnectionState) => void): () => void
 }
 
-export const tauriTransport: ShellTransport = {
+export const tauriTransport: IShellTransport = {
   async query<Request, Response>(
     name: KanbanOperationName,
     request: Request,
@@ -95,4 +95,4 @@ function isApiError(value: unknown): value is ApiError {
 }
 
 // The injection key the app provides the transport under.
-export const kanbanTransportKey: InjectionKey<ShellTransport> = Symbol('kanban-transport')
+export const kanbanTransportKey: InjectionKey<IShellTransport> = Symbol('kanban-transport')

@@ -3,7 +3,7 @@ import { createPinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { HealthResponse, TimelineQueryResponse } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import router from '../router'
 import HomeView from './HomeView.vue'
 
@@ -24,7 +24,7 @@ function harness() {
       return () => undefined
     },
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return {
     transport,
     queries,
@@ -32,7 +32,7 @@ function harness() {
   }
 }
 
-function mountView(transport: ShellTransport) {
+function mountView(transport: IShellTransport) {
   return mount(HomeView, {
     global: {
       plugins: [createPinia(), router],

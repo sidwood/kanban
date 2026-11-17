@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { InitiativeRecord, ProjectRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useProjectRegisterStore } from '../stores/project-register'
 import AppRail from '../components/shell/AppRail.vue'
 import ProjectSettingsView from './ProjectSettingsView.vue'
@@ -81,7 +81,7 @@ function harness(options: { projects?: ProjectRecord[]; refuse?: string } = {}) 
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations }
 }
 
@@ -93,7 +93,7 @@ afterEach(() => {
 async function mountAt(
   component: unknown,
   path: string,
-  transport: ShellTransport,
+  transport: IShellTransport,
   pinia = createPinia(),
 ) {
   await router.push(path)
@@ -150,7 +150,7 @@ describe('Project settings', () => {
       command: () => Promise.resolve(current),
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const pinia = createPinia()
     setActivePinia(pinia)
     const wrapper = await mountAt(ProjectSettingsView, '/projects/1/settings', transport, pinia)
@@ -184,7 +184,7 @@ describe('Project settings', () => {
       },
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const wrapper = await mountAt(ProjectSettingsView, '/projects/1/settings', transport)
 
     await router.push('/projects/5/settings')
@@ -226,7 +226,7 @@ describe('Project settings', () => {
       },
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const wrapper = await mountAt(ProjectSettingsView, '/projects/1/settings', transport)
 
     await router.push('/projects/5/settings')

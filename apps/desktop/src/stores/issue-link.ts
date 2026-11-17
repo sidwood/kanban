@@ -14,7 +14,7 @@ import type { Router } from 'vue-router'
 import { KanbanClient } from '@kanban/contracts'
 import type { IssueRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useProjectRegisterStore } from './project-register'
 import { boardRouteFor } from './scope'
 
@@ -36,7 +36,7 @@ function until(settled: () => boolean): Promise<void> {
 /** The Project register once it has answered: a read in flight is
  * waited for, and a register never read, or whose last read failed,
  * is read now. Resolves to the read's refusal, if any. */
-async function readRegister(transport: ShellTransport): Promise<string | null> {
+async function readRegister(transport: IShellTransport): Promise<string | null> {
   const projects = useProjectRegisterStore()
   if (!projects.loading && (!projects.loaded || projects.error !== null)) {
     void projects.refresh(transport)
@@ -70,7 +70,7 @@ export const useIssueLinkStore = defineStore('issue-link', {
     /** Open the waiting key once the Project register has answered:
      * its issue's board with the drawer open, or the core's refusal
      * as the board's error. */
-    async openPending(transport: ShellTransport, router: Router): Promise<void> {
+    async openPending(transport: IShellTransport, router: Router): Promise<void> {
       const identifier = this.pending
       if (identifier === null) return
       this.pending = null

@@ -20,7 +20,7 @@ import AppButton from '../components/AppButton.vue'
 import AttemptHistory from '../components/AttemptHistory.vue'
 import BoardCard from '../components/board/BoardCard.vue'
 import BoardColumnsFlyout from '../components/board/BoardColumnsFlyout.vue'
-import type { ColumnPreference } from '../components/board/BoardColumnsFlyout.vue'
+import type { IColumnPreference } from '../components/board/BoardColumnsFlyout.vue'
 import BoardFiltersFlyout from '../components/board/BoardFiltersFlyout.vue'
 import BoardRegister from '../components/BoardRegister.vue'
 import ChevronIcon from '../components/ChevronIcon.vue'
@@ -83,10 +83,10 @@ import {
   statusSurfaceClass,
 } from './board-card'
 import { legacyStateToWorkflowName } from '../stores/issue-workflow'
-import type { BoardRegisterColumn, BoardRegisterRow } from './board-card'
+import type { IBoardRegisterColumn, IBoardRegisterRow } from './board-card'
 import { issuesNamedBy, refreshesBoard } from './board-events'
 import { linearChipsFor } from './linear-chips'
-import type { CardChip } from './board-chips'
+import type { ICardChip } from './board-chips'
 import {
   activeFilterCount,
   filterAxes,
@@ -322,7 +322,7 @@ const loadingColumns = computed(() =>
 
 // The Columns flyout.
 const columnsOpen = ref(false)
-const columnRows = computed<ColumnPreference[]>(() =>
+const columnRows = computed<IColumnPreference[]>(() =>
   BOARD_GROUPS.map((group) => {
     // A group is one control over the columns it actually shows: the
     // group itself while it is aggregated, its state columns once it
@@ -426,7 +426,7 @@ async function saveViewAs(): Promise<void> {
 }
 
 // The register.
-const registerColumns = computed<readonly BoardRegisterColumn[]>(() =>
+const registerColumns = computed<readonly IBoardRegisterColumn[]>(() =>
   registerColumnsFor(layouts.value, hidden.value).map((column) => ({
     id: column,
     label: registerTableLabel(column),
@@ -448,7 +448,7 @@ function progressOf(card: BoardGlobalCard): string {
   return cardChips(card).find((chip) => chip.kind === 'progress')?.value ?? '—'
 }
 
-function registerRow(card: BoardGlobalCard): BoardRegisterRow {
+function registerRow(card: BoardGlobalCard): IBoardRegisterRow {
   const ticket = card.ticket
   return {
     ticket,
@@ -483,7 +483,7 @@ function movesFor(card: BoardGlobalCard): readonly { column: BoardColumnId; labe
     .map((column) => ({ column, label: boardColumnLabel(column) }))
 }
 
-const doneRows = computed<readonly BoardRegisterRow[]>(() =>
+const doneRows = computed<readonly IBoardRegisterRow[]>(() =>
   done.value === 'table'
     ? cards.value.filter((card) => columnOf(card) === 'done').map(registerRow)
     : [],
@@ -579,7 +579,7 @@ async function onDrop(target: BoardColumnId, event: DragEvent): Promise<void> {
   await applyMove(card.ticket.id, drop.state)
 }
 
-async function onRegisterMove(row: BoardRegisterRow, target: BoardColumnId): Promise<void> {
+async function onRegisterMove(row: IBoardRegisterRow, target: BoardColumnId): Promise<void> {
   if (moving.value) return
   const drop = dropFor(row.ticket.state, target, layouts.value)
   if (drop === undefined) return
@@ -630,7 +630,7 @@ function cardChrome(ticket: TicketRecord, column: BoardColumnId): string {
 // the Spec number and Lane the core resolved, what its readiness
 // projection holds back, the reviewers configured on it, the run
 // executing it, and how far its criteria have actually got.
-function cardChips(card: BoardGlobalCard): readonly CardChip[] {
+function cardChips(card: BoardGlobalCard): readonly ICardChip[] {
   const issue = issueOverlay.issueFor(card.ticket.id)
   return linearChipsFor(card.ticket, {
     issue,

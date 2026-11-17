@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { AttentionItemRecord, ProjectRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { destinationForAttentionItem } from '../stores/attention-navigation'
 import AttentionInboxView from './AttentionInboxView.vue'
 import HomeView from './HomeView.vue'
@@ -118,7 +118,7 @@ function harness() {
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, commands, queries }
 }
 
@@ -127,7 +127,7 @@ afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
-async function mountAt(component: unknown, path: string, transport: ShellTransport) {
+async function mountAt(component: unknown, path: string, transport: IShellTransport) {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(component as never, {

@@ -8,7 +8,7 @@ import type {
   ProjectListResponse,
 } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import router from '../router'
 import PlanningView from './PlanningView.vue'
@@ -126,11 +126,11 @@ function harness(answers: Record<string, unknown> = {}) {
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, ...state }
 }
 
-async function mountView(transport: ShellTransport, pinia = createPinia()) {
+async function mountView(transport: IShellTransport, pinia = createPinia()) {
   await router.push('/planning')
   await router.isReady()
   const wrapper = mount(PlanningView, {
@@ -293,7 +293,7 @@ describe('PlanningView diagnostics', () => {
       },
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
 
     const first = await mountView(transport, pinia)
     await first.find('[data-testid="plan-row-9"]').trigger('click')
@@ -345,7 +345,7 @@ describe('PlanningView diagnostics', () => {
             ? { plans: [draft] }
             : versions,
       )
-    }) as unknown as ShellTransport['query']
+    }) as unknown as IShellTransport['query']
     const wrapper = await mountView(harnessState.transport)
     await wrapper.find('[data-testid="plan-row-1"]').trigger('click')
     await flushPromises()

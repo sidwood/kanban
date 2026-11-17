@@ -7,7 +7,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { MutationContext, WorkspaceRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   adoptScope,
   emptyScope,
@@ -21,7 +21,7 @@ function mutationFor(optimisticVersion: number): MutationContext {
   return { optimistic_version: optimisticVersion, idempotency_key: crypto.randomUUID() }
 }
 
-export interface WorkspaceRegistrationDraft {
+export interface IWorkspaceRegistrationDraft {
   path: string
 }
 
@@ -34,7 +34,7 @@ export const useWorkspacesStore = defineStore('workspaces', {
     error: null as string | null,
   }),
   actions: {
-    async load(transport: ShellTransport, projectId: number): Promise<void> {
+    async load(transport: IShellTransport, projectId: number): Promise<void> {
       const claim = adoptScope(this, projectScopeKey(projectId))
       this.projectId = projectId
       try {
@@ -58,9 +58,9 @@ export const useWorkspacesStore = defineStore('workspaces', {
       this.error = null
     },
     async register(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
-      draft: WorkspaceRegistrationDraft,
+      draft: IWorkspaceRegistrationDraft,
     ): Promise<void> {
       await this.mutate(transport, projectId, (client) =>
         client.commandWorkspaceRegister({
@@ -70,7 +70,7 @@ export const useWorkspacesStore = defineStore('workspaces', {
         }),
       )
     },
-    async observe(transport: ShellTransport, projectId: number, workspaceId: number): Promise<void> {
+    async observe(transport: IShellTransport, projectId: number, workspaceId: number): Promise<void> {
       const record = this.workspaces.find((workspace) => workspace.id === workspaceId)
       if (!record) {
         throw new Error(`workspace ${workspaceId} is not loaded`)
@@ -88,7 +88,7 @@ export const useWorkspacesStore = defineStore('workspaces', {
     // gets neither the refusal nor the reload: the answer belongs to
     // the scope that asked for it.
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
       command: (client: KanbanClient) => Promise<WorkspaceRecord>,
     ): Promise<void> {

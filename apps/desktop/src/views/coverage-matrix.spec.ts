@@ -10,7 +10,7 @@ import type {
   SpecListResponse,
 } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import router from '../router'
 import PlanningView from './PlanningView.vue'
 
@@ -112,11 +112,11 @@ function harness() {
     command: () => Promise.resolve({}),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, reads }
 }
 
-async function mountView(transport: ShellTransport) {
+async function mountView(transport: IShellTransport) {
   await router.push('/planning')
   await router.isReady()
   const wrapper = mount(PlanningView, {
@@ -190,7 +190,7 @@ describe('PlanningView coverage matrix', () => {
       command: () => Promise.resolve({}),
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
 
     const wrapper = await mountView(empty)
 

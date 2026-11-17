@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { InitiativeListResponse, InitiativeRecord } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useInitiativesStore } from './initiatives'
 
 function record(overrides: Partial<InitiativeRecord> = {}): InitiativeRecord {
@@ -30,7 +30,7 @@ function harness() {
       return command(name, request)
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   const listing = (...initiatives: InitiativeRecord[]) =>
     query.mockImplementation(() =>
       Promise.resolve({ initiatives } satisfies InitiativeListResponse),

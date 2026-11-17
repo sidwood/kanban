@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AttentionItemRecord, AttentionState, AttentionListQuery, AttentionAcknowledgeRequest, AttentionListResponse } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import AttentionInboxView from './AttentionInboxView.vue'
 import HomeView from './HomeView.vue'
@@ -67,7 +67,7 @@ function harness(answerList?: (query: AttentionListQuery, current: AttentionItem
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   const wrapper = mount(AttentionInboxView, { global: {
     stubs: { RouterLink: true }, provide: { [kanbanTransportKey as symbol]: transport },
   } })
@@ -78,7 +78,7 @@ function harness(answerList?: (query: AttentionListQuery, current: AttentionItem
 /** A core whose inbox holds one item naming a Ticket graph: a real
  * subject kind nothing emits yet, and one this application holds no
  * object surface for. */
-function graphOnlyTransport(): ShellTransport {
+function graphOnlyTransport(): IShellTransport {
   const items: AttentionItemRecord[] = [{
     id: 'attention-graph', project_id: 1, kind: 'invalid_approval', subject_kind: 'graph',
     subject_id: '17', summary: 'A Ticket graph approval is no longer valid.',
@@ -95,7 +95,7 @@ function graphOnlyTransport(): ShellTransport {
     command: (name: string) => Promise.reject(new Error(`Unexpected command: ${name}`)),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
 }
 
 describe('attention-inbox', () => {

@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router'
 import { trapTabKey } from './focus-trap'
 import { kanbanTransportKey } from '../core/transport'
 import { usePaletteStore } from '../stores/palette'
-import type { PaletteItem } from '../stores/palette-navigation'
+import type { IPaletteItem } from '../stores/palette-navigation'
 import { useSearchStore } from '../stores/search'
 
 const transport = inject(kanbanTransportKey)
@@ -32,7 +32,7 @@ const query = computed({
 
 const items = computed(() => palette.items)
 
-function kindLabel(item: PaletteItem): string {
+function kindLabel(item: IPaletteItem): string {
   if (item.kind === 'navigation') return 'Go to'
   return item.kind.replace('_', ' ')
 }
@@ -69,7 +69,7 @@ async function chooseSelected(): Promise<void> {
   await router.push(item.route)
 }
 
-async function choose(item: PaletteItem): Promise<void> {
+async function choose(item: IPaletteItem): Promise<void> {
   palette.closePalette()
   await router.push(item.route)
 }

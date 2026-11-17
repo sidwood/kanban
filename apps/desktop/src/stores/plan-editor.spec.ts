@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { PlanGetResponse, PlanListResponse, PlanRecord } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { usePlanEditorStore } from './plan-editor'
 
 function deferred<T>() {
@@ -40,7 +40,7 @@ function harness() {
       return command(name, request)
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   const listing = (...plans: PlanRecord[]) =>
     query.mockImplementation((_name: string, request: unknown) => {
       const asked = request as { project_id: number }

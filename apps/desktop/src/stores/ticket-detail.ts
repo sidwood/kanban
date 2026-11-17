@@ -28,7 +28,7 @@ import type {
   WorkspaceRecord,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 /** The sections of the drawer, each standing on its own authoritative
  * reads: one section's failure says nothing about another's records. */
@@ -149,7 +149,7 @@ export const useTicketDetailStore = defineStore('ticket-detail', {
     /** Read everything the drawer shows for one Ticket. Each source is
      * settled on its own: one refusal costs its own section and leaves
      * every other section's authoritative records standing. */
-    async load(transport: ShellTransport, ticket: TicketRecord): Promise<void> {
+    async load(transport: IShellTransport, ticket: TicketRecord): Promise<void> {
       this.clear()
       this.ticketId = ticket.id
       const attempt = this.issued
@@ -242,7 +242,7 @@ export const useTicketDetailStore = defineStore('ticket-detail', {
      * carrying the findings a rejection resolves on.
      * Returns whether it landed; a refusal is reported. */
     async submitHumanVerdict(
-      transport: ShellTransport,
+      transport: IShellTransport,
       slotId: number,
       approve: boolean,
       summary: string,
@@ -285,7 +285,7 @@ export const useTicketDetailStore = defineStore('ticket-detail', {
     /** Read the review section again — after a landed verdict, say —
      * leaving every other section the drawer holds alone. */
     async refreshReview(
-      transport: ShellTransport,
+      transport: IShellTransport,
       ticketId: number,
       projectId: number,
       attempt: number,
@@ -305,7 +305,7 @@ export const useTicketDetailStore = defineStore('ticket-detail', {
     },
     /** Read the Ticket's runs again — after a recovery, say — leaving
      * everything else the drawer holds alone. */
-    async refreshRuns(transport: ShellTransport, projectId: number): Promise<void> {
+    async refreshRuns(transport: IShellTransport, projectId: number): Promise<void> {
       const attempt = this.issued
       const ticketId = this.ticketId
       const response = await new KanbanClient(transport).queryRunList({ project_id: projectId })

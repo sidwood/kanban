@@ -4,32 +4,32 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { IssueMilestoneRecord, IssueRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { issueDisplayKey } from '../views/board-card'
 
 const ISSUE_PAGE = 100
 const ISSUE_READS_AT_ONCE = 4
 
-export interface IssueReference {
+export interface IIssueReference {
   ticketId: number
   projectId: number
   projectCode: string
   number: number
 }
 
-interface OverlayCache {
+interface IOverlayCache {
   byTicketId: Record<number, IssueRecord>
   refreshesIssued: number
   clearedAt: number
   cachedAt: Record<number, number>
 }
 
-interface ReadSlots {
+interface IReadSlots {
   open: number
   waiting: Array<() => void>
 }
 
-const readSlots = new WeakMap<object, ReadSlots>()
+const readSlots = new WeakMap<object, IReadSlots>()
 
 async function oneIssueRead<T>(owner: object, read: () => Promise<T>): Promise<T> {
   let slots = readSlots.get(owner)
@@ -52,13 +52,13 @@ async function oneIssueRead<T>(owner: object, read: () => Promise<T>): Promise<T
   }
 }
 
-function olderThanCached(cache: OverlayCache, ticketId: number, issue: IssueRecord): boolean {
+function olderThanCached(cache: IOverlayCache, ticketId: number, issue: IssueRecord): boolean {
   const cached = cache.byTicketId[ticketId]
   return cached !== undefined && issue.version < cached.version
 }
 
 function cacheAnswer(
-  cache: OverlayCache,
+  cache: IOverlayCache,
   ticketId: number,
   issue: IssueRecord,
   generation: number,
@@ -114,7 +114,7 @@ export const useIssueOverlayStore = defineStore('issue-overlay', {
       this.cachedAt[issue.ticket_id] = ++this.refreshesIssued
     },
     async refreshForProject(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
       ticketIds: readonly number[],
     ): Promise<void> {
@@ -146,8 +146,8 @@ export const useIssueOverlayStore = defineStore('issue-overlay', {
       }
     },
     async refreshIssues(
-      transport: ShellTransport,
-      issues: readonly IssueReference[],
+      transport: IShellTransport,
+      issues: readonly IIssueReference[],
     ): Promise<void> {
       const generation = ++this.refreshesIssued
       this.loading = true
@@ -178,11 +178,11 @@ export const useIssueOverlayStore = defineStore('issue-overlay', {
         this.loading = false
       }
     },
-    readIssue(transport: ShellTransport, identifier: string): Promise<IssueRecord> {
+    readIssue(transport: IShellTransport, identifier: string): Promise<IssueRecord> {
       return oneIssueRead(this, () => new KanbanClient(transport).queryIssueGet({ identifier }))
     },
     async refreshOne(
-      transport: ShellTransport,
+      transport: IShellTransport,
       _projectId: number,
       projectCode: string,
       ticketId: number,

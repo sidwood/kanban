@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import type { SavedViewRecord, ViewListResponse } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useSavedViewsStore } from './saved-views'
 
 function defaults(): SavedViewRecord[] {
@@ -53,7 +53,7 @@ function harness(views: SavedViewRecord[]) {
       return Promise.resolve({ ...standing, ...body, version: standing.version + 1 })
     }),
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, commands }
 }
 

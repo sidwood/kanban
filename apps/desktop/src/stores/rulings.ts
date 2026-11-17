@@ -7,7 +7,7 @@ import type {
   TimelineEntityRef,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 export const useRulingsStore = defineStore('rulings', {
   state: () => ({
@@ -20,7 +20,7 @@ export const useRulingsStore = defineStore('rulings', {
   }),
   actions: {
     async load(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectId: number,
       entity?: TimelineEntityRef | null,
     ): Promise<void> {
@@ -28,7 +28,7 @@ export const useRulingsStore = defineStore('rulings', {
       this.entity = entity ?? null
       await this.refresh(transport)
     },
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       if (this.projectId === 0) {
         return
       }

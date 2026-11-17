@@ -6,7 +6,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { SearchGlobalHit } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 export const useSearchStore = defineStore('search', {
   state: () => ({
@@ -29,7 +29,7 @@ export const useSearchStore = defineStore('search', {
       this.error = null
       this.issued += 1
     },
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       const issued = ++this.issued
       const query = this.query.trim()
       if (!query) {

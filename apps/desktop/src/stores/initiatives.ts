@@ -6,7 +6,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { InitiativeRecord, MutationContext } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 // One mutation's context: a fresh idempotency key per logical
 // request, and the optimistic version the caller believes the
@@ -23,7 +23,7 @@ export const useInitiativesStore = defineStore('initiatives', {
   }),
   actions: {
     // Load every Initiative, archived included.
-    async refresh(transport: ShellTransport): Promise<void> {
+    async refresh(transport: IShellTransport): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryInitiativeList()
         this.initiatives = response.initiatives
@@ -35,13 +35,13 @@ export const useInitiativesStore = defineStore('initiatives', {
     },
     // Create an Initiative; a fresh aggregate is expected at
     // version 0.
-    async create(transport: ShellTransport, name: string): Promise<void> {
+    async create(transport: IShellTransport, name: string): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandInitiativeCreate({ mutation: mutationFor(0), name }),
       )
     },
     // Rename an active Initiative, carrying its current version.
-    async rename(transport: ShellTransport, id: number, name: string): Promise<void> {
+    async rename(transport: IShellTransport, id: number, name: string): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandInitiativeRename({
           mutation: mutationFor(this.versionOf(id)),
@@ -52,7 +52,7 @@ export const useInitiativesStore = defineStore('initiatives', {
     },
     // Archive an Initiative. Archiving is terminal and preserves
     // every recorded fact.
-    async archive(transport: ShellTransport, id: number): Promise<void> {
+    async archive(transport: IShellTransport, id: number): Promise<void> {
       await this.mutate(transport, (client) =>
         client.commandInitiativeArchive({
           mutation: mutationFor(this.versionOf(id)),
@@ -63,7 +63,7 @@ export const useInitiativesStore = defineStore('initiatives', {
     // Run one command; a refusal is reported, a success refreshes
     // the records.
     async mutate(
-      transport: ShellTransport,
+      transport: IShellTransport,
       command: (client: KanbanClient) => Promise<InitiativeRecord>,
     ): Promise<void> {
       try {

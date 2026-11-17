@@ -62,20 +62,20 @@ const CHIP_ORDER: readonly FilterAxis[] = [
   'attention',
 ]
 
-export interface FilterOption {
+export interface IFilterOption {
   value: string
   label: string
 }
 
-export interface FilterAxisModel {
+export interface IFilterAxisModel {
   axis: BoardFilterAxis
   label: string
-  options: readonly FilterOption[]
+  options: readonly IFilterOption[]
   /** The values the axis holds, as strings. */
   selected: readonly string[]
 }
 
-export interface FilterChip {
+export interface IFilterChip {
   axis: FilterAxis
   value: string
   label: string
@@ -83,21 +83,21 @@ export interface FilterChip {
 }
 
 // The kinds the vocabulary names, and every state the board can show.
-const KIND_OPTIONS: readonly FilterOption[] = (
+const KIND_OPTIONS: readonly IFilterOption[] = (
   Object.entries(KIND_LABELS) as [TicketKind, string][]
 ).map(([value, label]) => ({ value, label: label.replace(' Ticket', '') }))
 
-const STATE_OPTIONS: readonly FilterOption[] = (
+const STATE_OPTIONS: readonly IFilterOption[] = (
   Object.entries(STATUS_LABELS) as [TicketState, string][]
 )
   .filter(([value]) => isOnBoard(value))
   .map(([value, label]) => ({ value, label }))
 
-const PRIORITY_OPTIONS: readonly FilterOption[] = (
+const PRIORITY_OPTIONS: readonly IFilterOption[] = (
   Object.entries(PRIORITY_LABELS) as [TicketPriority, string][]
 ).map(([value, label]) => ({ value, label }))
 
-function idOptions(entries: readonly { id: number; label: string }[] | undefined): FilterOption[] {
+function idOptions(entries: readonly { id: number; label: string }[] | undefined): IFilterOption[] {
   return (entries ?? []).map((entry) => ({ value: String(entry.id), label: entry.label }))
 }
 
@@ -105,7 +105,7 @@ function held(filter: BoardFilter, axis: FilterAxis): readonly string[] {
   return ((filter[axis] ?? []) as readonly (string | number)[]).map(String)
 }
 
-function optionsFor(axis: BoardFilterAxis, options: BoardFilterOptions | null): readonly FilterOption[] {
+function optionsFor(axis: BoardFilterAxis, options: BoardFilterOptions | null): readonly IFilterOption[] {
   switch (axis) {
     case 'initiatives':
       return idOptions(options?.initiatives)
@@ -133,7 +133,7 @@ function optionsFor(axis: BoardFilterAxis, options: BoardFilterOptions | null): 
 export function filterAxes(
   filter: BoardFilter,
   options: BoardFilterOptions | null,
-): readonly FilterAxisModel[] {
+): readonly IFilterAxisModel[] {
   return BOARD_FILTER_AXES.map((axis) => ({
     axis,
     label: AXIS_LABELS[axis],
@@ -200,8 +200,8 @@ export function filterChips(
   filter: BoardFilter,
   options: BoardFilterOptions | null,
   scope: BoardScope = 'all',
-): readonly FilterChip[] {
-  const chips: FilterChip[] = []
+): readonly IFilterChip[] {
+  const chips: IFilterChip[] = []
   for (const axis of CHIP_ORDER) {
     if (axis === 'projects' && scope !== 'all') continue
     for (const value of held(filter, axis)) {

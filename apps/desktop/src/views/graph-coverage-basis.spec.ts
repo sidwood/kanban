@@ -14,7 +14,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import PlanningView from './PlanningView.vue'
 
 const project: ProjectRecord = {
@@ -61,7 +61,7 @@ function matrix(version: number, uncovered: string[]): SpecCoverageMatrixRespons
   }
 }
 
-interface Options {
+interface IOptions {
   proposals: TicketGraphRecord[]
   /** The coverage of each Spec content version, by version number. */
   coverage: Record<number, SpecCoverageMatrixResponse>
@@ -70,7 +70,7 @@ interface Options {
   refuseVersion?: number
 }
 
-function harness(options: Options) {
+function harness(options: IOptions) {
   const queries: Array<{ name: string; request: Record<string, unknown> }> = []
   const transport = {
     query: (name: string, request: Record<string, unknown>) => {
@@ -105,7 +105,7 @@ function harness(options: Options) {
     command: () => Promise.resolve({}),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, queries }
 }
 
@@ -114,7 +114,7 @@ afterEach(() => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
 })
 
-async function mountPlanning(transport: ShellTransport, path = '/planning?project=4&spec=1') {
+async function mountPlanning(transport: IShellTransport, path = '/planning?project=4&spec=1') {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(PlanningView, {

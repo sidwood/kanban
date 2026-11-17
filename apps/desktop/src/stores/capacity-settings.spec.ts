@@ -10,7 +10,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import CapacitySettingsView from '../views/CapacitySettingsView.vue'
 import { useCapacityStore } from './capacity-settings'
 
@@ -96,7 +96,7 @@ function harness(storedCaps = unsetCaps()) {
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, query, command, readCaps: () => current }
 }
 
@@ -292,7 +292,7 @@ describe('capacity-settings', () => {
       }),
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const store = useCapacityStore()
     await store.refresh(refusing)
     const before = { ...stored }
@@ -347,7 +347,7 @@ describe('capacity-settings', () => {
       },
       subscribe: () => () => undefined,
       onConnectionChange: () => () => undefined,
-    } as unknown as ShellTransport
+    } as unknown as IShellTransport
     const store = useCapacityStore()
     await store.refresh(refusing)
 

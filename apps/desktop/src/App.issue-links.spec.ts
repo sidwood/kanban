@@ -9,13 +9,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CommentListItem, IssueRecord, TicketRecord } from '@kanban/contracts'
 import router from './router'
 import { issueLinkSourceKey } from './core/issue-links'
-import type { IssueLinkOpened, IssueLinkSource } from './core/issue-links'
+import type { IIssueLinkOpened, IIssueLinkSource } from './core/issue-links'
 import { kanbanTransportKey } from './core/transport'
-import type { ShellTransport } from './core/transport'
+import type { IShellTransport } from './core/transport'
 import { useConnectionStore } from './stores/connection'
 import { accessibleName, namesOf, roleOf } from './test/accessible'
 import { coreProject, edgeProject, harness, ticket } from './test/shell-harness'
-import type { HarnessOptions } from './test/shell-harness'
+import type { IHarnessOptions } from './test/shell-harness'
 import App from './App.vue'
 
 // CORE-12 on the Control plane board and EDGE-3 on the Edge one.
@@ -30,9 +30,9 @@ function tickets(): TicketRecord[] {
 // held until the WebView listens, then handed over; later links are
 // announced as they arrive.
 function shellLinks(launchedWith: string | null = null) {
-  const handlers: Array<(link: IssueLinkOpened) => void> = []
+  const handlers: Array<(link: IIssueLinkOpened) => void> = []
   let held = launchedWith
-  const source: IssueLinkSource = {
+  const source: IIssueLinkSource = {
     onIssueLink(handler) {
       handlers.push(handler)
       const identifier = held
@@ -53,7 +53,7 @@ function shellLinks(launchedWith: string | null = null) {
 
 const mounted: VueWrapper[] = []
 
-async function mountApp(transport: ShellTransport, links: IssueLinkSource, path = '/board') {
+async function mountApp(transport: IShellTransport, links: IIssueLinkSource, path = '/board') {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(App, {
@@ -71,7 +71,7 @@ async function mountApp(transport: ShellTransport, links: IssueLinkSource, path 
   return wrapper
 }
 
-function running(options: HarnessOptions = {}) {
+function running(options: IHarnessOptions = {}) {
   return harness({ tickets: tickets(), ...options })
 }
 

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { CommentListItem, IssueRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import IssueDetailPanel from './IssueDetailPanel.vue'
 
 const mounted: ReturnType<typeof mount>[] = []
@@ -31,7 +31,7 @@ function issue(overrides: Partial<IssueRecord> = {}): IssueRecord {
   }
 }
 
-function transport(comments: CommentListItem[]): ShellTransport {
+function transport(comments: CommentListItem[]): IShellTransport {
   let list = [...comments]
   return {
     query: ((name, request) => {
@@ -52,7 +52,7 @@ function transport(comments: CommentListItem[]): ShellTransport {
         })
       }
       return Promise.reject({ code: 'not_found', message: name })
-    }) as ShellTransport['query'],
+    }) as IShellTransport['query'],
     command: ((name, request) => {
       if (name === 'comment.create') {
         const body = request as {
@@ -83,8 +83,8 @@ function transport(comments: CommentListItem[]): ShellTransport {
         return Promise.resolve(body)
       }
       return Promise.reject({ code: 'not_found', message: name })
-    }) as ShellTransport['command'],
-    subscribe: (() => () => {}) as ShellTransport['subscribe'],
+    }) as IShellTransport['command'],
+    subscribe: (() => () => {}) as IShellTransport['subscribe'],
     onConnectionChange: () => () => {},
   }
 }

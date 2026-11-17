@@ -5,7 +5,7 @@ import type {
   TicketListResponse,
   TicketReadinessResponse,
 } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { useDependencyEditorStore } from './dependency-editor'
 
 const coreTicket = {
@@ -80,7 +80,7 @@ function harness() {
       return command(name, request)
     },
     subscribe: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, operations, query, command }
 }
 

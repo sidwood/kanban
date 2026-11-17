@@ -8,7 +8,7 @@ import type {
   TicketPriority,
   TicketRecord,
 } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 
 export const editorProject: ProjectRecord = {
   id: 4,
@@ -184,7 +184,7 @@ export function implementationTicket(overrides: Partial<TicketRecord> = {}): Tic
   }
 }
 
-export interface EditorHarnessOptions {
+export interface IEditorHarnessOptions {
   projects?: readonly ProjectRecord[]
   specs?: readonly SpecRecord[]
   tickets?: readonly TicketRecord[]
@@ -192,8 +192,8 @@ export interface EditorHarnessOptions {
   answer?: (name: string, request: unknown) => Promise<unknown> | undefined
 }
 
-export interface EditorHarness {
-  transport: ShellTransport
+export interface IEditorHarness {
+  transport: IShellTransport
   operations: Array<{ kind: 'query' | 'command'; name: string; request: unknown }>
   /** The Tickets the core holds; a command replaces the record it
    * lands, so a fresh read sees what was saved. */
@@ -201,8 +201,8 @@ export interface EditorHarness {
   requests: (name: string) => unknown[]
 }
 
-export function editorHarness(options: EditorHarnessOptions = {}): EditorHarness {
-  const operations: EditorHarness['operations'] = []
+export function editorHarness(options: IEditorHarnessOptions = {}): IEditorHarness {
+  const operations: IEditorHarness['operations'] = []
   const projects = options.projects ?? [editorProject]
   const specs = options.specs ?? [editorSpec]
   const tickets: TicketRecord[] = [...(options.tickets ?? [])]
@@ -422,7 +422,7 @@ export function editorHarness(options: EditorHarnessOptions = {}): EditorHarness
     command,
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
 
   return {
     transport,

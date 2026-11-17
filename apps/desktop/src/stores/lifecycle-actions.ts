@@ -15,11 +15,11 @@ import type {
   TicketState,
 } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { legacyStateToWorkflowName } from './issue-workflow'
 
 // The fields one edit carries: exactly the field the kind owns.
-export interface TicketEditFields {
+export interface ITicketEditFields {
   title?: string
   slice?: string
 }
@@ -37,7 +37,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
       this.error = null
     },
     // Open one Ticket so every action guards on its current version.
-    async open(transport: ShellTransport, ticketId: number): Promise<void> {
+    async open(transport: IShellTransport, ticketId: number): Promise<void> {
       try {
         this.ticket = await new KanbanClient(transport).queryTicketGet({ ticket_id: ticketId })
         this.error = null
@@ -49,7 +49,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
     // drag; an Implementation or Bug drag comes back refused with the
     // agent-owned explanation.
     async moveToWorkflowState(
-      transport: ShellTransport,
+      transport: IShellTransport,
       projectCode: string,
       stateName: string,
     ): Promise<boolean> {
@@ -75,14 +75,14 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
     },
     /** @deprecated use moveToWorkflowState; maps legacy column states. */
     async transition(
-      transport: ShellTransport,
+      transport: IShellTransport,
       to: TicketState,
       projectCode = 'CORE',
     ): Promise<boolean> {
       return this.moveToWorkflowState(transport, projectCode, legacyStateToWorkflowName(to))
     },
     // Set aside work that has not started executing.
-    async park(transport: ShellTransport): Promise<boolean> {
+    async park(transport: IShellTransport): Promise<boolean> {
       return this.act(transport, (client, ticketId, version) =>
         client.commandTicketPark({
           mutation: { optimistic_version: version, idempotency_key: crypto.randomUUID() },
@@ -91,7 +91,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
       )
     },
     // Return parked work to circulation.
-    async unpark(transport: ShellTransport): Promise<boolean> {
+    async unpark(transport: IShellTransport): Promise<boolean> {
       return this.act(transport, (client, ticketId, version) =>
         client.commandTicketUnpark({
           mutation: { optimistic_version: version, idempotency_key: crypto.randomUUID() },
@@ -100,7 +100,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
       )
     },
     // Hold qualified work until its activation.
-    async schedule(transport: ShellTransport): Promise<boolean> {
+    async schedule(transport: IShellTransport): Promise<boolean> {
       return this.act(transport, (client, ticketId, version) =>
         client.commandTicketSchedule({
           mutation: { optimistic_version: version, idempotency_key: crypto.randomUUID() },
@@ -109,7 +109,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
       )
     },
     // End the Ticket. Cancelled is terminal.
-    async cancel(transport: ShellTransport): Promise<boolean> {
+    async cancel(transport: IShellTransport): Promise<boolean> {
       return this.act(transport, (client, ticketId, version) =>
         client.commandTicketCancel({
           mutation: { optimistic_version: version, idempotency_key: crypto.randomUUID() },
@@ -119,7 +119,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
     },
     // Record one explicit review decision.
     async review(
-      transport: ShellTransport,
+      transport: IShellTransport,
       decision: TicketReviewDecision,
     ): Promise<boolean> {
       return this.act(transport, (client, ticketId, version) =>
@@ -131,7 +131,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
       )
     },
     // Prioritise the Ticket from the closed vocabulary.
-    async prioritise(transport: ShellTransport, priority: TicketPriority): Promise<boolean> {
+    async prioritise(transport: IShellTransport, priority: TicketPriority): Promise<boolean> {
       return this.act(transport, (client, ticketId, version) =>
         client.commandTicketPrioritise({
           mutation: { optimistic_version: version, idempotency_key: crypto.randomUUID() },
@@ -143,7 +143,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
     // Edit the title a Bug or Task carries or the slice description
     // an Implementation carries; exactly the field the kind owns is
     // sent.
-    async edit(transport: ShellTransport, fields: TicketEditFields): Promise<boolean> {
+    async edit(transport: IShellTransport, fields: ITicketEditFields): Promise<boolean> {
       return this.act(transport, (client, ticketId, version) =>
         client.commandTicketEdit({
           mutation: { optimistic_version: version, idempotency_key: crypto.randomUUID() },
@@ -157,7 +157,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
     // override, carrying the operator and reason its audit row
     // records.
     async override(
-      transport: ShellTransport,
+      transport: IShellTransport,
       to: TicketState,
       who: string,
       why: string,
@@ -175,7 +175,7 @@ export const useLifecycleActionsStore = defineStore('lifecycle-actions', {
     // Run one lifecycle command against the open Ticket's current
     // version, replacing it with the record the command returns.
     async act(
-      transport: ShellTransport,
+      transport: IShellTransport,
       command: (client: KanbanClient, ticketId: number, version: number) => Promise<TicketRecord>,
     ): Promise<boolean> {
       const ticket = this.ticket

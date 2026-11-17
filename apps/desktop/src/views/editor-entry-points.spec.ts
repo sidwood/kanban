@@ -20,7 +20,7 @@ import type {
 } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import { PALETTE_NAVIGATION } from '../stores/palette-navigation'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
@@ -41,7 +41,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-async function mountApp(transport: ShellTransport, path: string, pinia: Pinia) {
+async function mountApp(transport: IShellTransport, path: string, pinia: Pinia) {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(App, {
@@ -157,7 +157,7 @@ const matrix: SpecCoverageMatrixResponse = {
   ],
 }
 
-function planningHarness(): ShellTransport {
+function planningHarness(): IShellTransport {
   return {
     query: (name: string) => {
       if (name === 'project.list') return Promise.resolve({ projects: [project] })
@@ -185,7 +185,7 @@ function planningHarness(): ShellTransport {
     command: () => Promise.resolve({}),
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
 }
 
 describe('an uncovered Story', () => {
@@ -334,7 +334,7 @@ function coveringCore(options: { refusedFieldSaves?: number; holdCreates?: boole
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return { transport, commands, tickets, issueFields, heldCreates }
 }
 

@@ -12,7 +12,7 @@ import type { TicketKind } from '@kanban/contracts'
 export type TicketEditorMode = 'create' | 'edit'
 
 /** What one entry point points the editor at. */
-export interface TicketEditorRequest {
+export interface ITicketEditorRequest {
   mode: TicketEditorMode
   /** The Project the Ticket belongs to; null lets the dialog ask. */
   projectId: number | null
@@ -36,7 +36,7 @@ export interface TicketEditorRequest {
 export const useTicketDialogStore = defineStore('ticket-dialog', {
   state: () => ({
     /** Where the editor is pointed, or null while it is shut. */
-    editor: null as TicketEditorRequest | null,
+    editor: null as ITicketEditorRequest | null,
     /** The Project a quick capture belongs to while the small dialog
      * is open; null asks the operator which. */
     quickBugProjectId: null as number | null,

@@ -7,7 +7,7 @@
 // arrangement, and the core holds it (see `preferences.ts`).
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { usePreferencesStore } from './preferences'
 
 /** Below this width the rail keeps only its icons and the board
@@ -36,7 +36,7 @@ export const useShellStore = defineStore('shell', {
     },
     // The badge counts what the inbox would list by default: active
     // items nobody has acknowledged.
-    async refreshAttention(transport: ShellTransport): Promise<void> {
+    async refreshAttention(transport: IShellTransport): Promise<void> {
       try {
         const response = await new KanbanClient(transport).queryAttentionList({})
         this.attentionCount = response.items.filter(

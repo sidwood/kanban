@@ -11,7 +11,7 @@ import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { TicketGraphRecord } from '@kanban/contracts'
 import { asApiError } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import {
   adoptScope,
   emptyScope,
@@ -45,7 +45,7 @@ export const useGraphProposalsStore = defineStore('graph-proposals', {
   actions: {
     // Read one Spec's proposals, oldest first. A read another read or
     // clear() has superseded writes nothing.
-    async load(transport: ShellTransport, specId: number): Promise<void> {
+    async load(transport: IShellTransport, specId: number): Promise<void> {
       const claim = adoptScope(this, keyOf(specId))
       this.specId = specId
       this.refusal = null
@@ -69,7 +69,7 @@ export const useGraphProposalsStore = defineStore('graph-proposals', {
     // Spec does not own is never sent, and an approval answered after
     // the Spec changed reloads nothing. Reports whether it landed; a
     // refusal is reported and the proposal stands.
-    async approve(transport: ShellTransport, proposal: TicketGraphRecord): Promise<boolean> {
+    async approve(transport: IShellTransport, proposal: TicketGraphRecord): Promise<boolean> {
       if (this.specId === null || this.specId !== proposal.spec_id) {
         this.refusal = {
           proposalId: proposal.id,

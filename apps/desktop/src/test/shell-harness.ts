@@ -28,7 +28,7 @@ import type {
   WorkspaceRecord,
 } from '@kanban/contracts'
 import { legacyStateToWorkflowName } from '../stores/issue-workflow'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { ReviewCore } from './review-core'
 
 export const coreProject: ProjectRecord = {
@@ -210,7 +210,7 @@ export function healthy(): HealthResponse {
   }
 }
 
-export interface HarnessOptions {
+export interface IHarnessOptions {
   tickets?: readonly TicketRecord[]
   extras?: Partial<Record<number, Partial<BoardGlobalCard>>>
   projects?: readonly ProjectRecord[]
@@ -241,8 +241,8 @@ export interface HarnessOptions {
   override?: (name: string, request: unknown) => Promise<unknown> | undefined
 }
 
-export interface Harness {
-  transport: ShellTransport
+export interface IHarness {
+  transport: IShellTransport
   query: ReturnType<typeof vi.fn>
   command: ReturnType<typeof vi.fn>
   /** The views the harness serves; a view.update or view.create
@@ -323,7 +323,7 @@ export function issueOf(found: TicketRecord, identifier: string): IssueRecord {
   }
 }
 
-export function harness(options: HarnessOptions = {}): Harness {
+export function harness(options: IHarnessOptions = {}): IHarness {
   const tickets: TicketRecord[] = [...(options.tickets ?? [])]
   const extras = options.extras ?? {}
   const projects = options.projects ?? [coreProject, edgeProject]
@@ -700,7 +700,7 @@ export function harness(options: HarnessOptions = {}): Harness {
         if (index >= 0) connectionHandlers.splice(index, 1)
       }
     },
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   return {
     transport,
     query,

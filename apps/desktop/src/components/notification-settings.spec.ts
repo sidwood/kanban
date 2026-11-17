@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { NotificationSettingsUpdateRequest, NotificationPermissionRecord, NotificationDeliveryRecord, NotificationRetryRequest, ProjectRecord } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
-import type { ShellTransport } from '../core/transport'
+import type { IShellTransport } from '../core/transport'
 import { accessibleName, roleOf } from '../test/accessible'
 import NotificationSettings from './NotificationSettings.vue'
 
@@ -61,7 +61,7 @@ function harness(native: NotificationPermissionRecord = { state: 'granted', reas
     },
     subscribe: () => () => undefined,
     onConnectionChange: () => () => undefined,
-  } as unknown as ShellTransport
+  } as unknown as IShellTransport
   const wrapper = mount(NotificationSettings, { props: { projects: [project] }, global: { provide: { [kanbanTransportKey as symbol]: transport } } })
   mounted.push(wrapper)
   return { wrapper, operations, answers }

@@ -3,16 +3,16 @@
 // live projection the board renders. Task rows move by naming a
 // column; the agent-owned kinds say so instead of offering one.
 import StatusBadge from './StatusBadge.vue'
-import type { BoardRegisterColumn, BoardRegisterRow } from '../views/board-card'
+import type { IBoardRegisterColumn, IBoardRegisterRow } from '../views/board-card'
 
 defineProps<{
-  columns: readonly BoardRegisterColumn[]
+  columns: readonly IBoardRegisterColumn[]
   moving: boolean
 }>()
 
 const emit = defineEmits<{
-  select: [row: BoardRegisterRow]
-  move: [row: BoardRegisterRow, column: BoardRegisterRow['moves'][number]['column']]
+  select: [row: IBoardRegisterRow]
+  move: [row: IBoardRegisterRow, column: IBoardRegisterRow['moves'][number]['column']]
 }>()
 
 /**
@@ -20,7 +20,7 @@ const emit = defineEmits<{
  * sits in, so the control returns to its prompt rather than holding the
  * target it was just asked for.
  */
-function onMove(row: BoardRegisterRow, event: Event): void {
+function onMove(row: IBoardRegisterRow, event: Event): void {
   const select = event.target
   if (!(select instanceof HTMLSelectElement)) return
   const move = row.moves.find((entry) => entry.column === select.value)
@@ -29,7 +29,7 @@ function onMove(row: BoardRegisterRow, event: Event): void {
   emit('move', row, move.column)
 }
 
-function headings(column: BoardRegisterColumn): readonly string[] {
+function headings(column: IBoardRegisterColumn): readonly string[] {
   return column.showsStatus
     ? ['ID', 'Title', 'Kind', 'Proj', 'Spec', 'State', 'Priority', 'Progress', 'Movement']
     : ['ID', 'Title', 'Kind', 'Proj', 'Spec', 'Priority', 'Progress', 'Movement']

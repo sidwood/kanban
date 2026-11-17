@@ -4,10 +4,10 @@
 import { ref } from 'vue'
 import AppButton from './AppButton.vue'
 import ChevronIcon from './ChevronIcon.vue'
-import type { BoardRegisterRow } from '../views/board-card'
+import type { IBoardRegisterRow } from '../views/board-card'
 
 defineProps<{
-  rows: readonly BoardRegisterRow[]
+  rows: readonly IBoardRegisterRow[]
   dropActive: boolean
 }>()
 
@@ -21,7 +21,7 @@ defineExpose({
 })
 
 const emit = defineEmits<{
-  select: [row: BoardRegisterRow]
+  select: [row: IBoardRegisterRow]
   promote: []
   dragover: [event: DragEvent]
   dragleave: []

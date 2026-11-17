@@ -11,7 +11,7 @@ import {
   releaseScope,
   scopeHolds,
 } from '../core/scope-authority'
-import type { ScopeClaim } from '../core/scope-authority'
+import type { IScopeClaim } from '../core/scope-authority'
 import { useProjectRegisterStore } from '../stores/project-register'
 import { usePlanEditorStore } from '../stores/plan-editor'
 import { usePlanDiagnosticsStore } from '../stores/plan-diagnostics'
@@ -138,7 +138,7 @@ function forgetProjectScope(): void {
 }
 
 async function openProject(
-  claim: ScopeClaim,
+  claim: IScopeClaim,
   projectId: number,
   named: { plan: number | null; spec: number | null } = { plan: null, spec: null },
 ): Promise<void> {
@@ -153,7 +153,7 @@ async function openProject(
 }
 
 async function openLinked(
-  claim: ScopeClaim,
+  claim: IScopeClaim,
   named: { plan: number | null; spec: number | null },
 ): Promise<void> {
   if (!transport) return
@@ -177,9 +177,9 @@ async function openLinked(
 }
 
 async function loadTickets(
-  claim: ScopeClaim,
+  claim: IScopeClaim,
   projectId: number,
-  specClaim: ScopeClaim | null = null,
+  specClaim: IScopeClaim | null = null,
 ): Promise<void> {
   if (!transport) return
   try {
@@ -194,14 +194,14 @@ async function loadTickets(
   }
 }
 
-function takeSpecAuthority(specId: number): ScopeClaim {
+function takeSpecAuthority(specId: number): IScopeClaim {
   const claim = adoptScope(specScope, `planning-spec:${pickedProjectId.value}:${specId}`)
   graphs.clear()
   proposalCoverage.clear()
   return claim
 }
 
-async function loadGraphs(claim: ScopeClaim, specId: number): Promise<void> {
+async function loadGraphs(claim: IScopeClaim, specId: number): Promise<void> {
   if (!transport) return
   await graphs.load(transport, specId)
   if (!scopeHolds(specScope, claim) || graphs.specId !== specId) return

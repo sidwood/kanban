@@ -16,7 +16,7 @@ import {
   projection,
   ticket as record,
 } from '../test/shell-harness'
-import type { HarnessOptions } from '../test/shell-harness'
+import type { IHarnessOptions } from '../test/shell-harness'
 import BoardView from './BoardView.vue'
 import { orderCards, orderGlobalCards } from './board-ordering'
 
@@ -160,7 +160,7 @@ const mountedBoards: VueWrapper[] = []
 async function mountedBoard(
   tickets: TicketRecord[],
   sorting: ViewSorting = 'priority',
-  override?: HarnessOptions['override'],
+  override?: IHarnessOptions['override'],
 ) {
   const shell = harness({
     tickets,
@@ -185,7 +185,7 @@ async function mountedBoard(
 function issuesAt(
   tickets: readonly TicketRecord[],
   priorities: Readonly<Record<number, number>>,
-): HarnessOptions['override'] {
+): IHarnessOptions['override'] {
   return (name) =>
     name === 'issue.list'
       ? Promise.resolve({

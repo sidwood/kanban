@@ -389,6 +389,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "issue creator",
         sql: include_str!("../migrations/0067_issue_creator.sql"),
     },
+    Migration {
+        version: 68,
+        name: "append-only replace guards",
+        sql: include_str!("../migrations/0068_append_only_replace_guards.sql"),
+    },
 ];
 
 /// The version a fully migrated database reports: the last entry in
@@ -2153,6 +2158,10 @@ mod tests {
                 PendingMigration {
                     version: 67,
                     name: "issue creator",
+                },
+                PendingMigration {
+                    version: 68,
+                    name: "append-only replace guards",
                 },
             ]]
         );

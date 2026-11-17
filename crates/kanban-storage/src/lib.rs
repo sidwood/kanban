@@ -51,6 +51,8 @@ pub mod tip_binding;
 pub mod workspaces;
 
 #[cfg(test)]
+mod append_only_guards;
+#[cfg(test)]
 mod test_support;
 
 pub use backup::{

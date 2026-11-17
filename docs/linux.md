@@ -134,24 +134,27 @@ Dispatch capability IDs and run-scoped tools behave the same as on macOS.
 Build the Rust core and MCP adapter, then the web assets and Tauri shell:
 
 ```bash
-cargo build -p kanban-service -p kanban-mcp
 just dev
-# or: cargo build -p kanban-service -p kanban-mcp && pnpm --filter desktop dev
 ```
 
-`just dev` builds the core and adapter before starting the desktop shell.
-`pnpm --filter desktop run build` produces the web bundle and Tauri binary
-only; it does not compile `kanban-service`.
+`just dev` builds the core and adapter before starting the desktop shell. It
+creates `temp/dev-data` in the checkout and starts the shell on that data
+directory: a debug shell never opens the installed one (`~/.local/share/Kanban`),
+and refuses to start a core when `KANBAN_DEV_DATA_DIR` is unset or not an
+absolute path. `pnpm --filter desktop run build` produces the web bundle and
+Tauri binary only; it does not compile `kanban-service`.
 
-Launch on a desktop session with WebKitGTK (if you are not using `just dev`):
+To launch the debug shell on a desktop session with WebKitGTK without
+`just dev`, name a data directory of your own:
 
 ```bash
 cargo build -p kanban-service -p kanban-mcp
-pnpm --filter desktop dev
+KANBAN_DEV_DATA_DIR=/absolute/path/to/dev-data pnpm --filter desktop dev
 ```
 
-The shell starts `kanban-service` on demand against the managed data directory
-and connects over the Unix socket.
+The shell starts `kanban-service` on demand against that data directory and
+connects over the Unix socket. An installed (release) build ignores the
+variable and uses the managed data directory.
 
 ## Repository gates
 

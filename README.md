@@ -17,7 +17,19 @@ Requires Rust, Node.js, pnpm, `just`, and `pre-commit` on `PATH`.
 - `just verify-contracts` — regenerate contracts and fail on drift,
   including a generated file nobody committed.
 - `just build` — debug builds of the core and the desktop app.
-- `just dev` — run the core and the desktop app.
+- `just dev` — run the core and the desktop app on this checkout's own
+  data directory (see below).
+
+A development session never opens the installed application's data
+directory. `just dev` creates `temp/dev-data` in the checkout (`temp/` is
+ignored) and passes its absolute path to the shell as
+`KANBAN_DEV_DATA_DIR`. The debug shell serves that directory, so a
+session's database, socket (`temp/dev-data/core.sock`), and logs live
+there. A debug shell started without the variable, or with a path that is
+not absolute, refuses to start a Core and says so; to run it outside
+`just dev`, set the variable to an absolute directory of your own. A
+release build ignores the variable completely and serves the installed
+data directory as before.
 
 ## Linear issue operator MCP
 
@@ -54,7 +66,8 @@ While the service is running, configure a local MCP client to launch the
 ```
 
 Use the absolute managed socket path (normally under
-`~/Library/Application Support/Kanban/`) and the numeric capability ID
+`~/Library/Application Support/Kanban/`; for a `just dev` session,
+`temp/dev-data/core.sock` in the checkout) and the numeric capability ID
 returned by dispatch. The run must already be acknowledged and executing.
 This ID selects a grant; it is not an installation credential.
 

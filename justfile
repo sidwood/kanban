@@ -3,6 +3,10 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# Where this checkout's development session keeps its data. It is never
+# the installed application's data directory, and temp/ is ignored.
+dev_data_dir := justfile_directory() / "temp" / "dev-data"
+
 # List the available recipes.
 default:
     @just --list
@@ -59,6 +63,7 @@ check: need-rust need-web
     just check-spelling
     just check-workflows
     just check-packaging
+    just check-dev-session
     pnpm -r run lint
     pnpm -r run typecheck
     pnpm -r run test
@@ -140,10 +145,13 @@ check-ci-matrix:
     scripts/check_ci_matrix.sh
 
 # Run the core and the desktop app for development. The shell starts
-# the core on demand; quitting the window leaves it running.
+# the core on demand, on this checkout's own data directory, and
+# quitting the window leaves it running.
 dev: need-rust need-web
     #!/usr/bin/env bash
     set -euo pipefail
+    mkdir -p "{{dev_data_dir}}"
+    export KANBAN_DEV_DATA_DIR="{{dev_data_dir}}"
     cargo build -p kanban-service -p kanban-mcp
     pnpm --filter desktop dev
 
@@ -151,6 +159,11 @@ dev: need-rust need-web
 # product's own stop path with warnings lands in KAN-T63.
 stop-core:
     pkill -x kanban-service || true
+
+# Prove the development recipes keep a session to its own data
+# directory.
+check-dev-session:
+    python3 -m unittest scripts.test_dev_session -v
 
 # Personal macOS artifacts; native packaging is deliberately outside CI.
 [positional-arguments]

@@ -2832,8 +2832,11 @@ pub fn run(launch_link: Option<String>) -> tauri::Result<()> {
         launch_link,
     )
     .setup(|app| {
-        issue_link::register_scheme(app.handle());
+        // First: a development build with no data directory of its own
+        // refuses here, before it registers a scheme handler or can
+        // start a core.
         let socket_path = managed_socket_path()?;
+        issue_link::register_scheme(app.handle());
         let shell = Arc::new(Shell::default());
         app.manage(shell.clone());
         let supervisor = app.handle().clone();
@@ -2917,12 +2920,59 @@ fn supervise(socket_path: PathBuf, shell: Arc<Shell>, app: AppHandle) {
     }
 }
 
+/// The variable a development session names its own data directory
+/// in. Only debug builds read it.
+pub const DEV_DATA_DIR_VARIABLE: &str = "KANBAN_DEV_DATA_DIR";
+
+/// The data directory the shell's core serves.
+///
+/// An installed (release) build serves the user's application data
+/// directory and ignores [`DEV_DATA_DIR_VARIABLE`] completely. A debug
+/// build is a development session and the installed directory is the
+/// developer's real one, so it serves only the directory the variable
+/// names, and refuses to choose one when the variable is unset or not
+/// an absolute path.
+pub fn managed_data_dir() -> Result<PathBuf, String> {
+    #[cfg(debug_assertions)]
+    {
+        development_data_dir(std::env::var_os(DEV_DATA_DIR_VARIABLE))
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        installed_data_dir()
+    }
+}
+
+#[cfg(debug_assertions)]
+fn development_data_dir(variable: Option<std::ffi::OsString>) -> Result<PathBuf, String> {
+    let Some(value) = variable else {
+        return Err(format!(
+            "{DEV_DATA_DIR_VARIABLE} is not set: a development build never opens the \
+             installed application's data directory. Set {DEV_DATA_DIR_VARIABLE} to an \
+             absolute path for this session's data, as `just dev` does."
+        ));
+    };
+    let directory = PathBuf::from(value);
+    if directory.is_absolute() {
+        Ok(directory)
+    } else {
+        Err(format!(
+            "{DEV_DATA_DIR_VARIABLE} must be an absolute path, but it is {}",
+            directory.display()
+        ))
+    }
+}
+
+#[cfg(not(debug_assertions))]
+fn installed_data_dir() -> Result<PathBuf, String> {
+    dirs::data_dir()
+        .map(|dir| dir.join("Kanban"))
+        .ok_or_else(|| "the home directory is unknown".to_owned())
+}
+
 /// The socket the core serves inside managed application data.
 fn managed_socket_path() -> Result<PathBuf, Box<dyn std::error::Error>> {
-    let data_dir = dirs::data_dir()
-        .map(|dir| dir.join("Kanban"))
-        .ok_or("the home directory is unknown")?;
-    Ok(data_dir.join(kanban_transport::SOCKET_FILE_NAME))
+    Ok(managed_data_dir()?.join(kanban_transport::SOCKET_FILE_NAME))
 }
 
 /// True when a core is already serving `socket_path`.

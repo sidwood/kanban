@@ -22,6 +22,11 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 name = "core-binary-probe"
 path = "examples/core_binary_probe.rs"
 
+# Release-profile probe for data-directory resolution tests.
+[[example]]
+name = "data-dir-probe"
+path = "examples/data_dir_probe.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

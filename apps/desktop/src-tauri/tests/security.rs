@@ -1,4 +1,4 @@
-//! Static guards for the WebView's least privilege (DR-SS-09): the
+//! Static guards for the WebView's least privilege: the
 //! committed configuration must never grow database, arbitrary
 //! network, shell, filesystem, or secret capability, and must keep a
 //! restrictive CSP.
@@ -157,7 +157,7 @@ fn the_shell_links_no_capability_plugins() {
     }
 }
 
-/// Production dependencies the thin shell must never link (KAN-T73-AC1).
+/// Production dependencies the thin shell must never link.
 const FORBIDDEN_DEPS: &[&str] = &[
     "kanban-service",
     "kanban-storage",

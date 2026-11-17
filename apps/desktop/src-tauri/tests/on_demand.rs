@@ -90,7 +90,7 @@ fn a_missing_core_is_started_on_demand_and_serves() {
         "the spawned core serves its socket"
     );
     // The shell dropping the child is the UI-quit stand-in: the core
-    // must keep serving (DR-RB-02).
+    // must keep serving.
     drop(spawned);
     assert!(
         UnixStream::connect(&socket_path).is_ok(),

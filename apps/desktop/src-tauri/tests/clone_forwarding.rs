@@ -3,7 +3,7 @@
 //! handlers forward the generated request through the core's guarded
 //! command path unchanged, unknown request fields are refused at the
 //! invoke boundary before anything reaches the core, and no
-//! uncatalogued clone command is reachable (KAN-T115, KAN-S6-US4).
+//! uncatalogued clone command is reachable.
 
 use std::sync::{Arc, Mutex};
 

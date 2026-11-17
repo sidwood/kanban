@@ -2983,7 +2983,7 @@ pub fn socket_serving(socket_path: &Path) -> bool {
 /// Make sure exactly one core is serving `socket_path`: reuse a live
 /// core, otherwise spawn one detached and wait for it to serve. The
 /// child is returned for reaping, never for killing — quitting the
-/// UI must leave the core running (DR-RB-02).
+/// UI must leave the core running.
 pub fn ensure_core_running(socket_path: &Path) -> Result<Option<Child>, String> {
     if socket_serving(socket_path) {
         return Ok(None);

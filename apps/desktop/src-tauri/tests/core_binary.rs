@@ -1,6 +1,6 @@
 //! Configuration-specific guards for `KANBAN_CORE_BIN`: debug and test
 //! builds honour the override; release builds resolve only the trusted
-//! packaged core beside the shell (DR-SS-09).
+//! packaged core beside the shell.
 
 mod common;
 

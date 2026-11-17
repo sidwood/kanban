@@ -1552,6 +1552,31 @@ describe('the emergency recovery confirmation', () => {
     expect(state.command.mock.calls).toEqual([])
   })
 
+  it('offers every state except the one the Ticket stands in', async () => {
+    const state = harness({ tickets: [implementation({ state: 'active' })] })
+    await openDrawer(state)
+    await click('drawer-recover')
+
+    const options = [
+      ...(document.querySelector('[data-testid="recovery-to"]') as HTMLSelectElement).options,
+    ].map((option) => option.textContent?.trim())
+    expect(options).toEqual([
+      'Pick a state',
+      'Draft',
+      'Parked',
+      'Blocked',
+      'Scheduled',
+      'Ready',
+      'In Review',
+      'Approved',
+      'Landing',
+      'Done',
+      'Cancelled',
+      'Superseded',
+      'Duplicate',
+    ])
+  })
+
   it('keeps Submit disabled, and sends nothing, until state, operator and reason are all set', async () => {
     const state = harness({ tickets: [implementation({ state: 'active' })] })
     await openDrawer(state)

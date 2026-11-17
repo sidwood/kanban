@@ -1,16 +1,17 @@
-//! The Ticket lifecycle rules (CONTEXT.md, DR-LC-01 to DR-LC-10): the
+//! The Ticket lifecycle rules (CONTEXT.md): the
 //! canonical state order is enforced as a closed transition table, the
 //! kinds carry their own gates — a Bug is sealed into draft until its
-//! qualification is complete (DR-TK-09), and no Ticket becomes ready
+//! qualification is complete, and no Ticket becomes ready
 //! or starts work while a computed readiness still holds it back
-//! (DR-DE-03) — ownership separates the actors (humans drag Task
-//! Tickets only, DR-LC-07; Implementation and Bug transitions are
-//! agent-owned, DR-LC-08), the human actions park, unpark, schedule,
+//! — ownership separates the actors (humans drag Task
+//! Tickets only; Implementation and Bug transitions are agent-owned),
+//! the human actions park, unpark, schedule,
 //! cancel, and review decisions are named commands rather than drags
-//! (DR-LC-09), and recovery moves a Ticket through one audited
+//!and recovery moves a Ticket through one audited
 //! emergency override that names its operator and its reason, never an
-//! unrestricted drag (DR-LC-10). Readiness arrives as a value: this
-//! module reads the projection KAN-T20 computes and never mutates it.
+//! unrestricted drag. Readiness arrives as a value: this
+//! module reads the projection another module computes and never
+//! mutates it.
 
 use std::fmt;
 
@@ -19,7 +20,7 @@ use crate::ticket::{Ticket, TicketKind, TicketState};
 
 /// Who is moving a Ticket through its lifecycle. The transport is the
 /// operator's own surface, so a drag arriving there is a human's; the
-/// dispatch and MCP surfaces speak for agents (DR-LC-07, DR-LC-08).
+/// dispatch and MCP surfaces speak for agents.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Actor {
     /// The operator, through the desktop or an operator command.
@@ -28,8 +29,8 @@ pub enum Actor {
     Agent,
 }
 
-/// One explicit human review decision (DR-LC-09): the review flows
-/// that stage findings are KAN-S10's; this is the decision the
+/// One explicit human review decision: the review flows
+/// that stage findings have their own flow; this is the decision the
 /// lifecycle records.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReviewDecision {
@@ -49,7 +50,7 @@ impl ReviewDecision {
     }
 }
 
-/// The named human lifecycle commands (DR-LC-09). Each names one
+/// The named human lifecycle commands. Each names one
 /// lifecycle movement; none is a drag, so none answers the ownership
 /// rule a drag answers — a human may park, unpark, schedule, cancel,
 /// and review-decide every kind.
@@ -61,13 +62,13 @@ pub enum HumanCommand {
     Unpark,
     /// Hold qualified work until its activation.
     Schedule,
-    /// End the Ticket. Cancelled is terminal (DR-LC-02).
+    /// End the Ticket. Cancelled is terminal.
     Cancel,
     /// Record one explicit review decision.
     Review(ReviewDecision),
 }
 
-/// The audited justification one emergency override carries (DR-LC-10):
+/// The audited justification one emergency override carries:
 /// who ran it and why. Assembled whole and refused blank, because the
 /// audit row is only an audit when both parts name something.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,32 +110,29 @@ impl OverrideJustification {
 /// exactly as it stood.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LifecycleError {
-    /// The canonical lifecycle holds no edge between these states
-    /// (DR-LC-01).
+    /// The canonical lifecycle holds no edge between these states.
     Illegal {
         /// The state the Ticket holds.
         from: TicketState,
         /// The state the move named.
         to: TicketState,
     },
-    /// Cancelled and superseded are terminal (DR-LC-02); neither
+    /// Cancelled and superseded are terminal; neither
     /// accepts a further move.
     Terminal,
     /// Done is final; landed work accepts no further movement.
     Complete,
-    /// A Bug is sealed into draft until its qualification is complete
-    /// (DR-TK-09).
+    /// A Bug is sealed into draft until its qualification is complete.
     UnqualifiedBug,
     /// The move enters ready or starts work while a computed readiness
-    /// still holds the Ticket back (DR-DE-03). The value counts the
+    /// still holds the Ticket back. The value counts the
     /// dependencies and external blockers holding it.
     NotReady {
         /// How many unresolved dependencies or blockers hold the
         /// Ticket.
         waiting_on: usize,
     },
-    /// A human dragged a kind whose transitions are agent-owned
-    /// (DR-LC-08).
+    /// A human dragged a kind whose transitions are agent-owned.
     AgentOwned {
         /// The kind that owns its own transitions.
         kind: TicketKind,
@@ -186,9 +184,9 @@ impl fmt::Display for LifecycleError {
 impl std::error::Error for LifecycleError {}
 
 /// Every state a Ticket may move to from `state` along the canonical
-/// lifecycle (DR-LC-01). Terminal states and done hold no edges, and
+/// lifecycle. Terminal states and done hold no edges, and
 /// cancelled and superseded are reached only by their own acts — the
-/// cancel command and reassignment (DR-DE-07) — never by a drag.
+/// cancel command and reassignment — never by a drag.
 pub fn legal_targets(state: TicketState) -> &'static [TicketState] {
     use TicketState as State;
     match state {
@@ -211,14 +209,14 @@ pub fn legal_targets(state: TicketState) -> &'static [TicketState] {
 }
 
 /// Whether a human may drag this kind through its transitions
-/// (DR-LC-07, DR-LC-08): Task Tickets answer a drag; Implementation
+///Task Tickets answer a drag; Implementation
 /// and Bug transitions belong to the agents that execute them.
 pub fn human_may_drag(kind: TicketKind) -> bool {
     matches!(kind, TicketKind::Task)
 }
 
-/// Every state a human drag would move this Ticket to now (DR-LC-06
-/// to DR-LC-08): the canonical lifecycle's targets, less the ones
+/// Every state a human drag would move this Ticket to now: the
+/// canonical lifecycle's targets, less the ones
 /// this Ticket's own gates would refuse — an unqualified Bug's seal,
 /// and a readiness projection still holding it back. A kind whose
 /// transitions the agents own answers no drag, so it offers nothing,
@@ -236,8 +234,8 @@ pub fn human_drag_targets(ticket: &Ticket, readiness: &Readiness) -> Vec<TicketS
         .collect()
 }
 
-/// Move a Ticket to `to` as `actor` dragged it (DR-LC-06 to
-/// DR-LC-08): a human drag answers the ownership rule first, then
+/// Move a Ticket to `to` as `actor` dragged it: a human drag answers
+/// the ownership rule first, then
 /// every actor answers the same transition table and the same
 /// kind-specific gates.
 pub fn apply_drag(
@@ -257,7 +255,7 @@ pub fn apply_drag(
     move_along(ticket, to, readiness)
 }
 
-/// Apply one named human command (DR-LC-09). The commands are not
+/// Apply one named human command. The commands are not
 /// drags: they serve every kind, and each maps onto the transition
 /// table except cancel, which ends any Ticket that has not landed.
 pub fn apply_command(
@@ -275,7 +273,7 @@ pub fn apply_command(
         // Cancel is its own act: it ends the Ticket from any open
         // state, exempt from the Bug's draft seal, because a
         // quick-captured Bug must be cancellable the moment it is
-        // captured (DR-TK-08).
+        // captured.
         HumanCommand::Cancel => {
             ticket.transition_state(TicketState::Cancelled);
             Ok(())
@@ -305,7 +303,7 @@ pub fn apply_command(
     }
 }
 
-/// Apply the audited emergency override (DR-LC-10): recovery moves the
+/// Apply the audited emergency override: recovery moves the
 /// Ticket to any named state, past the transition table, the kind
 /// gates, and the readiness gates alike, on the strength of the
 /// justification the audit row carries. The drag surface never widens;
@@ -345,7 +343,7 @@ fn move_along(
     Ok(())
 }
 
-/// The kind-specific gates every legal move answers (DR-LC-06): a Bug
+/// The kind-specific gates every legal move answers: a Bug
 /// is sealed into draft until its qualification is complete, and no
 /// Ticket becomes ready — or starts work from ready — while a computed
 /// readiness still holds it back. A review rejection returns work that
@@ -944,7 +942,7 @@ mod lifecycle_transitions {
         }
 
         // Cancel is the one way out of draft an unqualified Bug keeps:
-        // quick capture must stay reversible (DR-TK-08).
+        // quick capture must stay reversible.
         let mut captured = bug(false, TicketState::Draft);
         apply_command(&mut captured, HumanCommand::Cancel, &clear())
             .expect("a captured Bug cancels without qualifying");

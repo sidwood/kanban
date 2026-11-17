@@ -1,8 +1,8 @@
 //! Dispatch Requests: the durable, atomic claim on execution
-//! (CONTEXT.md, DR-EP-08, DR-HB-14). A request is queued while
+//! (CONTEXT.md). A request is queued while
 //! capacity is unavailable, claimed by exactly one concurrent
 //! claimant, and ordered deterministically by priority, readiness,
-//! and age. Capacity evaluation is KAN-T37's; this module only
+//! and age. Capacity evaluation is pure and has its own module; this only
 //! decides what a claim does with that answer. Nothing here launches
 //! an implementation agent.
 
@@ -102,7 +102,7 @@ impl DispatchStatus {
 
 /// One durable Dispatch Request. The profile families are snapshotted
 /// at enqueue so a later catalogue change cannot rewrite the capacity
-/// dimensions a queued request will draw (DR-EP-05). Priority and
+/// dimensions a queued request will draw. Priority and
 /// readiness are snapshotted too, so queue order stays the order the
 /// request entered with.
 #[derive(Debug, Clone, PartialEq, Eq)]

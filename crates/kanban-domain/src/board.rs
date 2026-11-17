@@ -1,30 +1,30 @@
-//! The board group projection (CONTEXT.md, DR-LC-02 to DR-LC-05): the
+//! The board group projection (CONTEXT.md): the
 //! fixed Board Groups are a pure projection over lifecycle state —
 //! Draft, Backlog, Current, Review, Staged, Done — with Backlog
 //! holding parked, blocked, scheduled, and ready, Staged holding
 //! approved and landing, and the terminal states reaching no group at
-//! all. Card ordering stays a presentation rule (DR-LC-11): priority
+//! all. Card ordering stays a presentation rule: priority
 //! and readiness decide it, never manual ordering, so nothing here
 //! orders anything. This module reads the lifecycle vocabulary and
 //! mutates nothing.
 
 use crate::ticket::TicketState;
 
-/// The fixed Board Groups (DR-LC-03): the board columns every surface
+/// The fixed Board Groups: the board columns every surface
 /// agrees on, in their fixed order. A group is the board's projection
 /// of lifecycle state, never a state itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BoardGroup {
     /// Captured work that has not qualified or circulated.
     Draft,
-    /// Work waiting in its before-active states (DR-LC-04): parked,
+    /// Work waiting in its before-active states: parked,
     /// blocked, scheduled, and ready.
     Backlog,
     /// Work executing in a Lane.
     Current,
     /// Work under review.
     Review,
-    /// Work past its review (DR-LC-05): approved and landing.
+    /// Work past its review: approved and landing.
     Staged,
     /// Landed work.
     Done,
@@ -82,7 +82,7 @@ impl BoardGroup {
     }
 }
 
-/// The columns a board can show (KAN-S5-US3): one per fixed group
+/// The columns a board can show: one per fixed group
 /// while its axis reads as a single column, and one per state the two
 /// multi-state groups open into. Collapsing a column to its rail
 /// addresses exactly these, so the vocabulary is closed here rather
@@ -178,10 +178,10 @@ impl BoardColumn {
     }
 }
 
-/// The group a lifecycle state projects onto (DR-LC-04, DR-LC-05):
+/// The group a lifecycle state projects onto:
 /// every state reaches exactly one group except the terminal states,
 /// which reach none — cancelled and superseded never appear on the
-/// active board (DR-LC-02).
+/// active board.
 pub fn board_group_for(state: TicketState) -> Option<BoardGroup> {
     if state.is_terminal() {
         return None;

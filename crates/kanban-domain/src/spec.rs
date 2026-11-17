@@ -1,14 +1,14 @@
 //! The Spec entity: the lightweight PRD for one behaviour area
 //! (CONTEXT.md). A Spec belongs to its Project and, once planned, to
-//! one Plan at a time (DR-PS-06); it carries the nine PRD sections
-//! (DR-PS-07) in content versions that move draft, approved,
-//! superseded (DR-PS-08). Approved versions are immutable: a material
+//! one Plan at a time; it carries the nine PRD sections
+//! in content versions that move draft, approved,
+//! superseded. Approved versions are immutable: a material
 //! change mints a new version instead of editing one, and supersession
 //! is always an explicit act that keeps the superseded version
-//! queryable for the Tickets pinned to it (DR-PS-09, DR-PS-10,
-//! DR-PS-11). Spec execution — a Spec's progress through its Plan —
+//! queryable for the Tickets pinned to it. Spec execution — a Spec's
+//! progress through its Plan —
 //! is tracked separately from content: unplanned, planned, blocked,
-//! ready, active, integration review, complete, cancelled (DR-PS-12).
+//! ready, active, integration review, complete, cancelled.
 
 use std::fmt;
 
@@ -46,7 +46,7 @@ pub enum SpecError {
     /// Only a draft version can be approved.
     ApproveRequiresDraft,
     /// Another version is still approved; supersede it first, because
-    /// supersession is explicit (DR-PS-11).
+    /// supersession is explicit.
     ApproveBlockedByApproved {
         /// The version that must be superseded first.
         approved: u64,
@@ -63,8 +63,7 @@ pub enum SpecError {
     },
     /// Only an unplanned Spec joins a Plan.
     RequiresUnplanned,
-    /// The Spec already belongs to a Plan; one Plan at a time
-    /// (DR-PS-06).
+    /// The Spec already belongs to a Plan; one Plan at a time.
     AlreadyPlanned {
         /// The Plan the Spec already belongs to.
         plan: PlanId,
@@ -121,7 +120,7 @@ impl fmt::Display for SpecError {
 impl std::error::Error for SpecError {}
 
 /// The lightweight PRD one Spec carries: the nine sections of
-/// CONTEXT.md (DR-PS-07). Every section is free text; the name alone
+/// CONTEXT.md. Every section is free text; the name alone
 /// is required, because a draft starts rough and the rest fills in as
 /// thinking does.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -139,7 +138,7 @@ pub struct SpecContent {
 
 impl SpecContent {
     /// Assemble the nine sections, refusing an empty name. The arity
-    /// is the PRD's, fixed by CONTEXT.md (DR-PS-07), not a design
+    /// is the PRD's, fixed by CONTEXT.md, not a design
     /// choice to refactor away.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -169,7 +168,7 @@ impl SpecContent {
     }
 
     /// Rehydrate stored content exactly as it was recorded. The arity
-    /// is the PRD's, fixed by CONTEXT.md (DR-PS-07).
+    /// is the PRD's, fixed by CONTEXT.md.
     #[allow(clippy::too_many_arguments)]
     pub fn restore(
         name: impl Into<String>,
@@ -263,15 +262,15 @@ impl SpecContent {
     }
 }
 
-/// The closed lifecycle vocabulary for one content version (DR-PS-08).
+/// The closed lifecycle vocabulary for one content version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpecContentState {
     /// Editable working content.
     Draft,
-    /// Immutable, operative content (DR-PS-09).
+    /// Immutable, operative content.
     Approved,
     /// Explicitly retired; immutable forever, and still queryable for
-    /// the Tickets pinned to it (DR-PS-11).
+    /// the Tickets pinned to it.
     Superseded,
 }
 
@@ -340,7 +339,7 @@ impl SpecVersion {
     }
 }
 
-/// The closed Spec execution vocabulary (DR-PS-12): a Spec's progress
+/// The closed Spec execution vocabulary: a Spec's progress
 /// through its Plan, tracked separately from every content version so
 /// progress never rewrites documents.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -427,7 +426,7 @@ impl SpecExecutionState {
 
 /// What one content update did: edited the working draft in place, or
 /// minted a new version because the current content was no draft to
-/// edit (DR-PS-10).
+/// edit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ContentChange {
     /// The working draft's content was replaced.
@@ -538,7 +537,7 @@ impl Spec {
     }
 
     /// One version by number — the lookup a Ticket's pin resolves
-    /// through, superseded versions included (DR-PS-11).
+    /// through, superseded versions included.
     pub fn pinned_version(&self, number: u64) -> Option<&SpecVersion> {
         self.versions.iter().find(|held| held.number() == number)
     }
@@ -585,7 +584,7 @@ impl Spec {
         self.execution
     }
 
-    /// The Plan this Spec belongs to, once planned (DR-PS-06).
+    /// The Plan this Spec belongs to, once planned.
     pub fn plan(&self) -> Option<PlanId> {
         self.plan
     }
@@ -598,7 +597,7 @@ impl Spec {
     /// Replace the working content. While the newest version is a
     /// draft this edits it in place; once content has moved on —
     /// approved or superseded — the material change mints a new draft
-    /// version beside the frozen ones (DR-PS-10).
+    /// version beside the frozen ones.
     pub fn update_content(&mut self, content: SpecContent) -> Result<ContentChange, SpecError> {
         content.validate()?;
         let change = match self.versions.last() {
@@ -622,8 +621,8 @@ impl Spec {
         Ok(change)
     }
 
-    /// Approve the working draft into immutable, operative content
-    /// (DR-PS-09). Refused while another version is still approved:
+    /// Approve the working draft into immutable, operative content.
+    /// Refused while another version is still approved:
     /// retiring operative content is the explicit supersession the
     /// operator performs first.
     pub fn approve_version(&mut self) -> Result<u64, SpecError> {
@@ -646,7 +645,7 @@ impl Spec {
         Ok(number)
     }
 
-    /// Supersede one version explicitly (DR-PS-11). The superseded
+    /// Supersede one version explicitly. The superseded
     /// version keeps its content unchanged and stays queryable for
     /// the Tickets pinned to it.
     pub fn supersede_version(&mut self, number: u64) -> Result<(), SpecError> {
@@ -664,7 +663,7 @@ impl Spec {
     }
 
     /// Join a Plan: the one move into `planned`, and the moment the
-    /// Spec starts belonging to exactly one Plan (DR-PS-06).
+    /// Spec starts belonging to exactly one Plan.
     pub fn assign_to_plan(&mut self, plan: PlanId) -> Result<(), SpecError> {
         if let Some(existing) = self.plan {
             return Err(SpecError::AlreadyPlanned { plan: existing });
@@ -680,7 +679,7 @@ impl Spec {
 
     /// Leave `plan`: the binding clears and a Spec still on the
     /// execution track restarts at unplanned, free to join another
-    /// Plan later (DR-PS-06). Complete and cancelled execution stays
+    /// Plan later. Complete and cancelled execution stays
     /// as it ended — those states are terminal, so unbinding cannot
     /// restart the track, and the preserved state keeps the next join
     /// refused. Refused when the Spec does not belong to `plan` — a

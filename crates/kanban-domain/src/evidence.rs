@@ -1,5 +1,5 @@
 //! Evidence items: managed files by content hash or repository
-//! evidence by relative path and commit identity (KAN-S2-US4).
+//! evidence by relative path and commit identity.
 
 use std::fmt;
 

@@ -1,9 +1,9 @@
 //! Runs: one execution attempt of a Ticket in a Lane by an implementer
-//! or reviewer (CONTEXT.md, DR-EP-04). A run belongs to exactly one
+//! or reviewer (CONTEXT.md). A run belongs to exactly one
 //! claimed Dispatch Request and freezes two profile snapshots — the
 //! requested profile the assignment names and the effective profile
 //! actually used after the fallback policy — so a later catalogue
-//! change never rewrites what ran (DR-EP-05). Settlement vocabulary
+//! change never rewrites what ran. Settlement vocabulary
 //! arrives with authoritative submissions; this module owns the mint
 //! and its snapshots alone.
 
@@ -108,7 +108,7 @@ impl RunStatus {
 
 /// The frozen values of one profile a run records: the entry's name
 /// and its five decisions as they stood at the mint, so a later
-/// catalogue change cannot rewrite what ran (DR-EP-04, DR-EP-05).
+/// catalogue change cannot rewrite what ran.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileSnapshot {
     name: String,
@@ -238,7 +238,7 @@ pub fn resolve_effective<'a>(
     })
 }
 
-/// One run, frozen at its mint (CONTEXT.md, DR-EP-04).
+/// One run, frozen at its mint (CONTEXT.md).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Run {
     id: RunId,

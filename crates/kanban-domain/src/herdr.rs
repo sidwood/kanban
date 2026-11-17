@@ -1,13 +1,13 @@
 //! The Herdr session vocabulary: the session a Project's observation
-//! resolves to, named or default (CONTEXT.md, DR-PH-07).
+//! resolves to, named or default (CONTEXT.md).
 
 use crate::project::RegistrationError;
 use crate::project::anchored;
 
 /// The session a Project's Herdr binding resolves to: Herdr's default
-/// session when the Project names none, or exactly one named session
-/// (DR-PH-07). Absence is a first-class choice, not a missing value:
-/// commands and connectors pass no session selection for it (DR-HB-20).
+/// session when the Project names none, or exactly one named session.
+/// Absence is a first-class choice, not a missing value:
+/// commands and connectors pass no session selection for it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum HerdrSession {
     /// Herdr's own default session.

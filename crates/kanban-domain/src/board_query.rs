@@ -1,18 +1,18 @@
-//! The global board query's pure rules (DR-BP-01): the closed filter
+//! The global board query's pure rules: the closed filter
 //! vocabulary every axis of the global board draws from, the matching
 //! rule that composes those axes, and the deterministic card order the
-//! filtered projection keeps (DR-LC-11). The board itself owns no
+//! filtered projection keeps. The board itself owns no
 //! state here: a card arrives as one Ticket beside the facts its
 //! Project, Spec, Lane, and attention projection resolve, and the
 //! rules answer two questions — does this card pass the filter, and
 //! where does it sit among the others. Initiative, Project, Plan,
 //! Spec, kind, state, priority, Lane, execution profile, and attention
-//! state are the ten axes (DR-BP-01); every axis selects by set
+//! state are the ten axes; every axis selects by set
 //! membership, an empty set constrains nothing, and separate axes
 //! compose as an intersection, so a card the operator sees satisfies
 //! every selected axis at once. Attention state is the one vocabulary
 //! the board names before its feed exists: the classes are fixed here
-//! and the per-Ticket projection populates as KAN-S11 lands.
+//! and the per-Ticket projection fills in elsewhere.
 
 use crate::initiative::InitiativeId;
 use crate::lane::LaneId;
@@ -23,8 +23,8 @@ use crate::spec::SpecId;
 use crate::ticket::{Priority, Ticket, TicketKind, TicketState};
 
 /// Why one Ticket demands operator attention: the closed Attention
-/// Item classes from CONTEXT.md. Attention Items are a projection
-/// (KAN-S11); this vocabulary is the board's filter surface, complete
+/// Item classes from CONTEXT.md. Attention Items are a projection;
+/// this vocabulary is the board's filter surface, complete
 /// before the feed lands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AttentionState {
@@ -99,7 +99,7 @@ pub struct BoardCard<'a> {
     /// does.
     pub lane: Option<LaneId>,
     /// The attention classes currently raised on the Ticket; empty
-    /// until the attention projection lands (KAN-S11).
+    /// until the attention projection lands.
     pub attention: &'a [AttentionState],
 }
 
@@ -120,7 +120,7 @@ impl<'a> BoardCard<'a> {
     }
 }
 
-/// The global board's filter: one set per axis (DR-BP-01). An empty
+/// The global board's filter: one set per axis. An empty
 /// set leaves its axis unconstrained; a card passes the filter when it
 /// passes every non-empty axis, and within one axis when it holds any
 /// of the selected values.
@@ -197,7 +197,7 @@ pub fn admits(filter: &BoardFilter, card: &BoardCard) -> bool {
 }
 
 /// The canonical lifecycle position of one state: its place in the
-/// closed vocabulary (DR-LC-01), so ordering reads the same order
+/// closed vocabulary, so ordering reads the same order
 /// every state surface agrees on.
 fn readiness_position(state: TicketState) -> usize {
     TicketState::ALL
@@ -206,7 +206,7 @@ fn readiness_position(state: TicketState) -> usize {
         .expect("the closed vocabulary holds every state")
 }
 
-/// The deterministic order the filtered projection keeps (DR-LC-11):
+/// The deterministic order the filtered projection keeps:
 /// priority first (urgent before high before normal before low), then
 /// readiness — inside a group the card closer to landing sits higher —
 /// then the Project and the minted number as the global tiebreak, so

@@ -1,8 +1,8 @@
 //! The Lane entity: a durable execution slot, distinct from a
-//! Workspace (CONTEXT.md, DR-LW-01). A Lane holds at most one active
-//! Ticket (DR-LW-02); a non-seed Workspace belongs to at most one
-//! active Lane (DR-LW-03); the Seed Workspace is the Project's
-//! landing area and never an execution Lane (DR-LW-07). Occupancy is
+//! Workspace (CONTEXT.md). A Lane holds at most one active
+//! Ticket; a non-seed Workspace belongs to at most one
+//! active Lane; the Seed Workspace is the Project's
+//! landing area and never an execution Lane. Occupancy is
 //! explicit: assignment claims a slot, release frees it, and nothing
 //! here mutates a Workspace's observed git facts — the application
 //! layer mirrors an applied claim onto the Workspace record inside
@@ -40,7 +40,7 @@ impl fmt::Display for LaneId {
 /// Why a Lane assignment or release was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LaneError {
-    /// The Lane already holds another active Ticket (DR-LW-02).
+    /// The Lane already holds another active Ticket.
     LaneHoldsTicket { held: TicketId },
     /// The Lane holds no Ticket to release.
     LaneHoldsNoTicket,
@@ -49,7 +49,7 @@ pub enum LaneError {
     /// The Lane holds no Workspace to release.
     LaneHoldsNoWorkspace,
     /// The Workspace is the Project's Seed, which never executes in
-    /// a Lane (DR-LW-07).
+    /// a Lane.
     SeedWorkspace { path: String },
     /// A retired Workspace cannot host execution.
     RetiredWorkspace { path: String },
@@ -129,12 +129,12 @@ impl Lane {
         self.project_id
     }
 
-    /// The Workspace this Lane runs in, when claimed (DR-LW-03).
+    /// The Workspace this Lane runs in, when claimed.
     pub fn workspace_id(&self) -> Option<WorkspaceId> {
         self.workspace_id
     }
 
-    /// The Ticket this Lane holds, when one is active (DR-LW-02).
+    /// The Ticket this Lane holds, when one is active.
     pub fn ticket_id(&self) -> Option<TicketId> {
         self.ticket_id
     }
@@ -145,7 +145,7 @@ impl Lane {
     }
 
     /// Claim `workspace` as this Lane's execution Workspace. The Seed
-    /// is refused outright (DR-LW-07), a retired record cannot host
+    /// is refused outright, a retired record cannot host
     /// execution, and a Lane runs in at most one Workspace. Claiming
     /// the Workspace already held is a no-op.
     pub fn assign_workspace(&mut self, workspace: &Workspace) -> Result<(), LaneError> {
@@ -182,7 +182,7 @@ impl Lane {
     }
 
     /// Hold `ticket` as this Lane's active Ticket. A second, different
-    /// Ticket is refused (DR-LW-02); holding the Ticket already held
+    /// Ticket is refused; holding the Ticket already held
     /// is a no-op.
     pub fn assign_ticket(&mut self, ticket: TicketId) -> Result<(), LaneError> {
         match self.ticket_id {
@@ -208,7 +208,7 @@ impl Lane {
 }
 
 /// The Lane, if any, whose claim on a Workspace blocks `lane` from
-/// claiming it (DR-LW-03): a Workspace belongs to at most one active
+/// claiming it: a Workspace belongs to at most one active
 /// Lane, so any different current holder refuses the assignment.
 pub fn workspace_lane_conflict(holder: Option<LaneId>, lane: LaneId) -> Option<LaneId> {
     match holder {
@@ -406,7 +406,7 @@ mod lane_rules {
 
     #[test]
     fn a_lane_records_only_assignment_facts_never_git_state() {
-        // DR-LW-01: a Lane is a slot, not a Workspace. It holds
+        // A Lane is a slot, not a Workspace. It holds
         // identities, so restoring one carries no path, branch, or
         // health — only its claims and version.
         let mut lane = lane(1);

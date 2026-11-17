@@ -1,25 +1,25 @@
 //! The staged review configuration one Ticket assignment carries
-//! (CONTEXT.md, KAN-S10-US1): ordered stages of parallel review slots,
+//! (CONTEXT.md): ordered stages of parallel review slots,
 //! each slot required or optional and occupied by a human or by an
-//! Execution Profile named by reference (DR-EP-09). Separation
+//! Execution Profile named by reference. Separation
 //! validates at configuration time against the Ticket's implementer
-//! assignment: a model family never reviews its own work (DR-EP-13),
+//! assignment: a model family never reviews its own work,
 //! at least one reviewer uses a different harness family from the
-//! implementer (DR-EP-14), and human slots are exempt from both
+//! implementer, and human slots are exempt from both
 //! checks — neither compared against the implementer nor counted as
 //! satisfying the harness difference, because a human uses no harness
-//! family at all (DR-EP-15). Stage resolution, same-tip verdicts, and
-//! bounce collection are KAN-T48's; this module owns the shape and
+//! family at all. Stage resolution, same-tip verdicts, and
+//! bounce collection have their own module; this owns the shape and
 //! the separation rules alone.
 
 use std::fmt;
 
 use crate::profile::{ProfileCatalogue, ProfileName};
 
-/// The closed slot requirement vocabulary (DR-EP-09): every required
+/// The closed slot requirement vocabulary: every required
 /// slot in a stage must finish before the stage resolves, while an
-/// optional slot never blocks it. Resolution is KAN-T48's; the
-/// configuration carries the requirement alone.
+/// optional slot never blocks it. Resolution is another module's;
+/// the configuration carries the requirement alone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SlotRequirement {
     /// The stage cannot resolve without this slot finishing.
@@ -53,17 +53,16 @@ impl SlotRequirement {
 /// One slot's occupant: a human, or a catalogue profile named by
 /// reference. The reference keeps its name through every later
 /// catalogue change, exactly as a Ticket's implementer assignment
-/// does (DR-EP-05).
+/// does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReviewSlotAssignment {
-    /// A human reviews; exempt from harness and model separation
-    /// (DR-EP-15).
+    /// A human reviews; exempt from harness and model separation.
     Human,
     /// An agent reviews under the named Execution Profile.
     Profile(ProfileName),
 }
 
-/// One parallel review slot (DR-EP-09): its occupant assignment and
+/// One parallel review slot: its occupant assignment and
 /// whether the slot is required or optional.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReviewSlot {
@@ -113,10 +112,11 @@ impl ReviewSlot {
     }
 }
 
-/// One ordered stage of the review configuration (DR-EP-09): parallel
+/// One ordered stage of the review configuration: parallel
 /// slots that resolve together. The stage holds no requirement of its
 /// own — a stage with no required slot is legal, and what it means
-/// for the stage to resolve is KAN-T48's rule, never this shape's.
+/// for the stage to resolve is the resolution module's rule, never
+/// this shape's.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReviewStage {
     slots: Vec<ReviewSlot>,
@@ -155,12 +155,12 @@ pub enum ReviewConfigError {
     /// The implementer's named profile resolves to no catalogue
     /// entry, so separation has nothing to separate from.
     UnknownImplementer { name: String },
-    /// A reviewer profile shares the implementer's model family
-    /// (DR-EP-13): a model family never reviews its own work.
+    /// A reviewer profile shares the implementer's model family:
+    /// a model family never reviews its own work.
     SameModelFamily { profile: String, model: String },
     /// No reviewer uses a different harness family from the
-    /// implementer (DR-EP-14). Human slots never satisfy this: a
-    /// human uses no harness family at all (DR-EP-15).
+    /// implementer. Human slots never satisfy this: a
+    /// human uses no harness family at all.
     NoHarnessSeparation { harness: String },
 }
 
@@ -196,8 +196,8 @@ impl fmt::Display for ReviewConfigError {
 
 impl std::error::Error for ReviewConfigError {}
 
-/// The staged review configuration one Ticket assignment carries
-/// (DR-EP-09, KAN-S10-US1): an ordered list of stages, each stage
+/// The staged review configuration one Ticket assignment carries:
+/// an ordered list of stages, each stage
 /// holding parallel slots. The version counts applied changes: the
 /// first configuration lands at 1 and every later legal replacement
 /// bumps it, so a stored version is all a caller needs for optimistic
@@ -242,8 +242,8 @@ impl ReviewConfiguration {
         Ok(())
     }
 
-    /// Validate separation at configuration time (DR-EP-13 to
-    /// DR-EP-15) against the implementer assignment `implementer`
+    /// Validate separation at configuration time against the
+    /// implementer assignment `implementer`
     /// names and the catalogue it resolves in. Every agent slot must
     /// name an assignable entry whose model family differs from the
     /// implementer's, and at least one agent slot must name an entry
@@ -251,7 +251,7 @@ impl ReviewConfiguration {
     /// they are exempt from separation, and a human satisfies no
     /// harness requirement. The implementer's own entry may be
     /// retired — the assignment keeps its name, and the stored
-    /// definition still separates (DR-EP-05).
+    /// definition still separates.
     pub fn validate_separation(
         &self,
         implementer: &ProfileName,
@@ -265,7 +265,7 @@ impl ReviewConfiguration {
         let mut harness_separated = false;
         for stage in &self.stages {
             for slot in stage.slots() {
-                // A human slot joins neither check (DR-EP-15): it
+                // A human slot joins neither check: it
                 // carries no profile to compare and satisfies no
                 // harness requirement.
                 let Some(name) = slot.profile_name() else {
@@ -574,7 +574,7 @@ mod review_stages {
             ReviewConfigError::NoHarnessSeparation {
                 harness: "claude-code".to_owned(),
             },
-            "a human uses no harness family, so no slot separates (DR-EP-14, DR-EP-15)"
+            "a human uses no harness family, so no slot separates"
         );
     }
 
@@ -584,7 +584,7 @@ mod review_stages {
         // exemption holds both ways: the human is never compared
         // against the implementer, and removing the separating agent
         // while keeping the human refuses — exemption is not
-        // satisfaction (DR-EP-15).
+        // satisfaction.
         let beside = ReviewConfiguration::new(vec![ReviewStage::new(vec![
             ReviewSlot::human(SlotRequirement::Required),
             slot("outsider", SlotRequirement::Optional),

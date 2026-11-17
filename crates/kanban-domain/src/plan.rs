@@ -77,7 +77,7 @@ impl fmt::Display for SpecNumber {
 
 /// One dependency edge: `from` must land before `to` may begin. Edges
 /// are a separate relation from display order and are legal only
-/// between two Specs of the same Plan (DR-DE-01).
+/// between two Specs of the same Plan.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct DependencyEdge {
     from: SpecNumber,
@@ -154,7 +154,7 @@ pub enum PlanError {
     /// The edge does not exist.
     EdgeNotFound,
     /// Dependency edges are legal only within one Plan; an endpoint
-    /// of this edge is not a member here (DR-DE-01).
+    /// of this edge is not a member here.
     EdgeOutsideSinglePlan {
         /// The endpoint that must land first.
         from: SpecNumber,
@@ -238,7 +238,7 @@ impl PlanShape {
 /// One dependency cycle in a Plan's graph: a group of member Specs
 /// mutually reachable through the edges, so no execution order exists
 /// among them. The planning diagnostics expose each group as one
-/// blocking finding (DR-PS-18).
+/// blocking finding.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct DependencyCycle {
     specs: Vec<SpecNumber>,
@@ -409,7 +409,7 @@ impl PlanVersion {
 
     /// Every dependency cycle the frozen graph holds, exactly as it
     /// froze: a version's rings stay diagnostics forever, because the
-    /// frozen shape never changes (DR-PS-04, DR-PS-18).
+    /// frozen shape never changes.
     pub fn cycles(&self) -> Vec<DependencyCycle> {
         cycles_in(&self.order, &self.edges)
     }
@@ -502,7 +502,7 @@ impl Plan {
 
     /// Every dependency cycle the working graph holds: the rings the
     /// planning diagnostics expose as blocking, because a ring admits
-    /// no execution order (DR-PS-18).
+    /// no execution order.
     pub fn cycles(&self) -> Vec<DependencyCycle> {
         cycles_in(&self.order, &self.edges)
     }
@@ -585,7 +585,7 @@ impl Plan {
 
     /// Add a dependency edge: `from` must land before `to`. Both
     /// endpoints must be members of this one Plan; an edge reaching
-    /// outside it is rejected in the domain layer (DR-DE-01).
+    /// outside it is rejected in the domain layer.
     pub fn add_edge(&mut self, from: SpecNumber, to: SpecNumber) -> Result<(), PlanError> {
         self.require_draft()?;
         if from == to {
@@ -880,7 +880,7 @@ mod plan_graph {
         let version = plan.version();
 
         // Spec 9 belongs to another Plan, or to no Plan at all: either
-        // way the edge leaves this one (DR-DE-01).
+        // way the edge leaves this one.
         assert_eq!(
             plan.add_edge(spec(1), spec(9)),
             Err(PlanError::EdgeOutsideSinglePlan {

@@ -1,10 +1,10 @@
 //! Capacity: the global defaults and stricter per-Project caps that
 //! constrain active runs by harness, model family, and usage pool,
-//! plus a per-Project maximum active Lane count (CONTEXT.md,
-//! DR-EP-06, DR-EP-07). Evaluation is pure: it reads the active
+//! plus a per-Project maximum active Lane count (CONTEXT.md).
+//! Evaluation is pure: it reads the active
 //! runs, the global defaults, the Project's caps, and the Project's
 //! active Lane count as values, and answers whether one more run
-//! fits. Dispatch consumes the evaluation (KAN-T42); nothing here
+//! fits. Dispatch consumes the evaluation; nothing here
 //! claims a slot or queues a request.
 
 use std::fmt;
@@ -51,7 +51,7 @@ impl std::error::Error for CapacityError {}
 
 /// The global capacity defaults: the maximum active runs one harness,
 /// model family, or usage pool may carry across every Project
-/// (DR-EP-06). Each dimension is a real quota the Operator pays for,
+///Each dimension is a real quota the Operator pays for,
 /// so a limit of zero is refused rather than silently grounding all
 /// dispatch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,7 +107,7 @@ impl GlobalCapacity {
     }
 }
 
-/// The stricter caps one Project may impose (DR-EP-07): lower
+/// The stricter caps one Project may impose: lower
 /// ceilings on the same three dimensions as the global defaults,
 /// plus a maximum active Lane count the globals carry no counterpart
 /// for. An absent cap constrains nothing, and a set cap never
@@ -317,7 +317,7 @@ impl fmt::Display for CapacityRefusal {
 
 impl std::error::Error for CapacityRefusal {}
 
-/// Whether one more run fits (DR-EP-06, DR-EP-07). Pure: nothing is
+/// Whether one more run fits. Pure: nothing is
 /// claimed, queued, or recorded. Dimensions are judged in the fixed
 /// order harness, model family, usage pool, Lanes; within a run
 /// dimension the global quota — which spans every Project — refuses

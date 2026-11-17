@@ -3,8 +3,7 @@
 //! schema is closed — a profile carries exactly those five decisions —
 //! names are unique and immutable per entry, and references name
 //! entries rather than inlining values, so a catalogue change never
-//! rewrites what a past assignment named (DR-EP-01, DR-EP-02,
-//! DR-EP-05).
+//! rewrites what a past assignment named.
 
 use std::fmt;
 
@@ -102,7 +101,7 @@ pub enum ProfileState {
     Retired,
 }
 
-/// The closed definition one profile carries (DR-EP-02): the harness
+/// The closed definition one profile carries: the harness
 /// family, the model family, the effort, the usage pool, and the
 /// fallback policy as the profile another entry names — never
 /// inlined values.
@@ -274,7 +273,7 @@ impl ExecutionProfile {
 /// across every entry, retired ones included, and every fallback
 /// resolves to an active entry without looping. Assignments ask the
 /// catalogue whether a name is assignable; a retired entry keeps the
-/// names past assignments already carry (DR-EP-05).
+/// names past assignments already carry.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ProfileCatalogue {
     entries: Vec<ExecutionProfile>,

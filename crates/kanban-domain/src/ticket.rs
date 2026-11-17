@@ -1,26 +1,26 @@
 //! The Ticket entity: one independently grabbable unit of work
-//! (CONTEXT.md). Every Ticket belongs to exactly one Project (DR-TK-01)
+//! (CONTEXT.md). Every Ticket belongs to exactly one Project
 //! and is named by the number that Project minted for it. Kinds carry
 //! different obligations: an Implementation Ticket is a small vertical
 //! slice delivering the behaviour of exactly one Spec, named end to end
 //! by its slice description and claiming that Spec's User Stories
-//! through story-linked criteria (DR-TK-02, DR-TK-04); a Bug records
-//! incorrect behaviour and may attach to one Spec or stand alone
-//! (DR-TK-03), captured quickly with title, actual behaviour, and
-//! reporter evidence (DR-TK-08) and staying draft until a complete
-//! qualification exists (DR-TK-09), carrying vendor-neutral External
-//! References, Occurrence Snapshots, and Evidence Items while it waits
-//! (DR-TK-10); a Task is bounded non-story work with the same optional
+//! through story-linked criteria; a Bug records
+//! incorrect behaviour and may attach to one Spec or stand alone,
+//! captured quickly with title, actual behaviour, and
+//! reporter evidence and staying draft until a complete
+//! qualification exists, carrying vendor-neutral External
+//! References, Occurrence Snapshots, and Evidence Items while it waits;
+//! a Task is bounded non-story work with the same optional
 //! attachment, named by one subtype of the closed set and a
 //! human-or-agent mode, bounded by completion criteria instead of
 //! story-linked criteria, and carrying optional schedule or due-date
-//! timing stored for KAN-S11 (DR-TK-06, DR-TK-07). Every kind carries
-//! the closed priority vocabulary urgent, high, normal, low (DR-LC-12)
-//! and the Bug's severity the closed critical, high, medium, low
-//! (DR-LC-13); every kind starts its lifecycle in draft (DR-LC-01).
-//! The lifecycle's transitions and readiness rules land in KAN-T21,
-//! dependencies in KAN-T20, reassignment in KAN-T22, and graph
-//! approval pinning in KAN-T23; this module owns the shape a Ticket
+//! timing stored for recurring activation. Every kind carries
+//! the closed priority vocabulary urgent, high, normal, low
+//! and the Bug's severity the closed critical, high, medium, low;
+//! every kind starts its lifecycle in draft.
+//! The lifecycle's transitions and readiness rules, dependencies,
+//! reassignment, and graph approval pinning each have their own
+//! module; this module owns the shape a Ticket
 //! is created with, the Bug's capture and qualification rules, and
 //! the Task's bounds.
 
@@ -102,7 +102,7 @@ impl fmt::Display for TicketNumber {
     }
 }
 
-/// The closed Ticket kind vocabulary (DR-TK-01): the three
+/// The closed Ticket kind vocabulary: the three
 /// obligations a Ticket is created under.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TicketKind {
@@ -136,7 +136,7 @@ impl TicketKind {
     }
 }
 
-/// The closed priority vocabulary (DR-LC-12): urgent, high, normal,
+/// The closed priority vocabulary: urgent, high, normal,
 /// low. Priority drives deterministic card ordering; there is no
 /// manual ordering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -201,8 +201,8 @@ impl Priority {
     }
 }
 
-/// The closed Bug severity vocabulary (DR-LC-13): critical, high,
-/// medium, low. Severity is set by qualification alone (DR-TK-09): a
+/// The closed Bug severity vocabulary: critical, high,
+/// medium, low. Severity is set by qualification alone: a
 /// quick-captured Bug carries none until it is qualified.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Severity {
@@ -240,10 +240,10 @@ impl Severity {
     }
 }
 
-/// The closed Ticket lifecycle vocabulary (DR-LC-01): the canonical
+/// The closed Ticket lifecycle vocabulary: the canonical
 /// states in order, with the terminal states after them. A Ticket is
 /// created into draft; the transitions between states and their
-/// ownership rules are KAN-T21.
+/// ownership rules are the lifecycle module's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TicketState {
     /// Newly created; not yet qualified or planned.
@@ -293,7 +293,7 @@ impl TicketState {
     ];
 
     /// Whether this state accepts no further lifecycle movement.
-    /// Cancelled, superseded, and duplicate are terminal (DR-LC-02).
+    /// Cancelled, superseded, and duplicate are terminal.
     pub fn is_terminal(self) -> bool {
         matches!(self, Self::Cancelled | Self::Superseded | Self::Duplicate)
     }
@@ -327,7 +327,7 @@ impl TicketState {
     }
 }
 
-/// The closed Task subtype vocabulary (DR-TK-06, CONTEXT.md): the
+/// The closed Task subtype vocabulary (CONTEXT.md): the
 /// seven bounded flavours of non-story work a Task names exactly one
 /// of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -383,9 +383,9 @@ impl TaskSubtype {
     }
 }
 
-/// The closed Task mode vocabulary (KAN-S4-US4): whether a human or
+/// The closed Task mode vocabulary: whether a human or
 /// an agent executes the bounded work. Transition ownership follows
-/// the mode's kind rules in KAN-T21, not this value.
+/// the mode's kind rules, not this value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TaskMode {
     /// Sid executes the work.
@@ -415,7 +415,7 @@ impl TaskMode {
     }
 }
 
-/// One Task completion criterion (DR-TK-07): the observable outcome
+/// One Task completion criterion: the observable outcome
 /// that bounds the Task. Completion criteria state outcomes alone — a
 /// Task never claims a User Story through story-linked criteria, so
 /// this value carries no story links at all.
@@ -440,11 +440,12 @@ impl CompletionCriterion {
     }
 }
 
-/// One Task's optional timing (KAN-S4-US4): a one-time activation —
-/// the schedule a Task stores for KAN-S11's activation behaviour —
+/// One Task's optional timing: a one-time activation —
+/// the schedule a Task stores for its activation behaviour —
 /// and a due date. Both are RFC 3339 instants, normalised to the UTC
-/// shape storage keeps; both may sit absent. Activation semantics are
-/// KAN-T53 and KAN-T54; this value stores validated timing only.
+/// shape storage keeps; both may sit absent. Activation semantics and
+/// occurrence minting have their own modules; this value stores
+/// validated timing only.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct TaskTiming {
     scheduled_for: Option<String>,
@@ -500,11 +501,11 @@ pub enum TicketError {
     /// A text field holds nothing but whitespace. The value names the
     /// field.
     Blank(&'static str),
-    /// An Implementation Ticket attaches to exactly one Spec
-    /// (DR-TK-02); it cannot be created unattached.
+    /// An Implementation Ticket attaches to exactly one Spec;
+    /// it cannot be created unattached.
     UnattachedSpec,
     /// An Implementation Ticket claims User Stories through
-    /// story-linked criteria (DR-TK-04); an empty claim list delivers
+    /// story-linked criteria; an empty claim list delivers
     /// nothing owned.
     Unclaimed,
     /// A criterion linked a User Story of another Spec. An
@@ -514,28 +515,27 @@ pub enum TicketError {
         /// The story that named another Spec.
         story: UserStoryRef,
     },
-    /// Only a Bug Ticket carries qualification and Bug facts
-    /// (DR-TK-05); another kind accepts neither.
+    /// Only a Bug Ticket carries qualification and Bug facts;
+    /// another kind accepts neither.
     NotABug,
     /// An External Reference named no URI. The reference is the
-    /// vendor-neutral carrier for every outside link a Bug holds
-    /// (DR-TK-10).
+    /// vendor-neutral carrier for every outside link a Bug holds.
     InvalidReference,
     /// An Occurrence Snapshot named no RFC 3339 moment, or stated no
-    /// observation (DR-TK-10).
+    /// observation.
     InvalidSnapshot {
         /// Why the snapshot was refused.
         reason: SnapshotError,
     },
     /// A Bug named an Evidence Item by an identity no attachment can
-    /// hold; storage-assigned identities start at one (DR-TK-10).
+    /// hold; storage-assigned identities start at one.
     InvalidEvidenceId,
-    /// A Task names one subtype of the closed set (DR-TK-06); work
+    /// A Task names one subtype of the closed set; work
     /// without a subtype is unbounded.
     UnspecifiedSubtype,
-    /// A Task names its human-or-agent mode (KAN-S4-US4).
+    /// A Task names its human-or-agent mode.
     UnstatedMode,
-    /// A Task is bounded by completion criteria (DR-TK-07); an empty
+    /// A Task is bounded by completion criteria; an empty
     /// list bounds nothing.
     Unbounded,
     /// A Task timing field was not a valid RFC 3339 instant. The
@@ -547,12 +547,12 @@ pub enum TicketError {
         value: String,
     },
     /// A Ticket pins once: to the Spec content version its approved
-    /// graph named (DR-DE-06).
+    /// graph named.
     AlreadyPinned,
     /// A pinned Ticket stays with the Spec and version it was
-    /// approved against (DR-DE-06); it moves between Specs no more.
+    /// approved against; it moves between Specs no more.
     Pinned,
-    /// Only a draft Ticket moves between Specs (DR-DE-05); execution
+    /// Only a draft Ticket moves between Specs; execution
     /// past draft pins the Ticket where it stands.
     MoveRequiresDraft,
     /// A terminal Ticket — cancelled or superseded — accepts no
@@ -564,8 +564,8 @@ pub enum TicketError {
     /// Only an Implementation Ticket carries a slice description to
     /// edit; the other kinds are named by their titles.
     NotSliced,
-    /// Only an Implementation Ticket carries story-linked criteria
-    /// (DR-TK-04); no other kind replaces them on a move.
+    /// Only an Implementation Ticket carries story-linked criteria;
+    /// no other kind replaces them on a move.
     NotAnImplementation,
 }
 
@@ -655,8 +655,8 @@ impl fmt::Display for TicketError {
 
 impl std::error::Error for TicketError {}
 
-/// One Implementation Ticket's kind-specific schema (DR-TK-02,
-/// DR-TK-04): the one Spec the slice delivers, the slice description
+/// One Implementation Ticket's kind-specific schema: the one Spec
+/// the slice delivers, the slice description
 /// naming the behaviour delivered end to end, and the story-linked
 /// criteria claiming that Spec's User Stories.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -703,7 +703,7 @@ impl ImplementationTicket {
     }
 }
 
-/// One vendor-neutral External Reference a Bug may carry (DR-TK-10):
+/// One vendor-neutral External Reference a Bug may carry:
 /// a URI naming an outside link — a tracker item, a chat message, a
 /// dashboard — with an optional label. No vendor owns a field here;
 /// provenance that names one arrives with a later slice, never this
@@ -766,7 +766,7 @@ fn is_uri(text: &str) -> bool {
         && !text.chars().any(char::is_whitespace)
 }
 
-/// One Occurrence Snapshot a Bug may carry (DR-TK-10): the RFC 3339
+/// One Occurrence Snapshot a Bug may carry: the RFC 3339
 /// moment one occurrence was observed and what was seen then. Time
 /// arrives as a value; the domain owns no clock.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -811,8 +811,8 @@ impl OccurrenceSnapshot {
     }
 }
 
-/// The vendor-neutral provenance collections one Bug carries
-/// (DR-TK-10): External References, Occurrence Snapshots, and the
+/// The vendor-neutral provenance collections one Bug carries:
+/// External References, Occurrence Snapshots, and the
 /// identities of the Evidence Items attached to it. Quick capture
 /// needs none of them; they gather while the Bug waits for
 /// qualification.
@@ -861,11 +861,11 @@ impl BugFacts {
     }
 }
 
-/// One complete Bug qualification (DR-TK-09): the ten facts a Bug
+/// One complete Bug qualification: the ten facts a Bug
 /// needs before it may leave draft. Every text field must state
 /// something, the criteria must be present and story-linked, and the
-/// verification steps must be present; severity arrives only here
-/// (DR-LC-13). Assembled whole, never piecemeal — qualification is
+/// verification steps must be present; severity arrives only here.
+/// Assembled whole, never piecemeal — qualification is
 /// one act, not ten edits.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BugQualification {
@@ -954,7 +954,7 @@ impl BugQualification {
         &self.environment
     }
 
-    /// The severity qualification assigned (DR-LC-13).
+    /// The severity qualification assigned.
     pub fn severity(&self) -> Severity {
         self.severity
     }
@@ -985,7 +985,7 @@ impl BugQualification {
     }
 }
 
-/// One Bug Ticket's schema (DR-TK-03, DR-TK-08, DR-TK-09, DR-TK-10):
+/// One Bug Ticket's schema:
 /// the quick-capture facts it is created with — title, actual
 /// behaviour, and reporter evidence — an optional Spec attachment,
 /// the vendor-neutral collections it carries while it waits, and the
@@ -1041,7 +1041,7 @@ impl BugTicket {
         &self.reporter_evidence
     }
 
-    /// The qualification, once one exists (DR-TK-09).
+    /// The qualification, once one exists.
     pub fn qualification(&self) -> Option<&BugQualification> {
         self.qualification.as_ref()
     }
@@ -1052,12 +1052,12 @@ impl BugTicket {
     }
 
     /// The severity qualification assigned, or `None` until the Bug
-    /// is qualified (DR-LC-13).
+    /// is qualified.
     pub fn severity(&self) -> Option<Severity> {
         self.qualification.as_ref().map(|record| record.severity())
     }
 
-    /// The vendor-neutral collections this Bug carries (DR-TK-10).
+    /// The vendor-neutral collections this Bug carries.
     pub fn facts(&self) -> &BugFacts {
         &self.facts
     }
@@ -1069,11 +1069,11 @@ impl BugTicket {
     }
 }
 
-/// One Task Ticket's creation schema (DR-TK-06, DR-TK-07): a title,
+/// One Task Ticket's creation schema: a title,
 /// an optional Spec attachment, one subtype of the closed set, a
 /// human-or-agent mode, the completion criteria that bound the work —
 /// never story-linked criteria — and optional schedule or due-date
-/// timing stored for KAN-S11.
+/// timing stored for recurring activation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskTicket {
     title: String,
@@ -1141,7 +1141,7 @@ impl TaskTicket {
     }
 }
 
-/// The kind-specific schema one Ticket carries (KAN-S4-US1): each kind
+/// The kind-specific schema one Ticket carries: each kind
 /// holds exactly its own obligations, so a field that names no kind —
 /// a Bug's qualification evidence, a Task's completion criteria —
 /// arrives with the slice that owns it, never here early.
@@ -1192,7 +1192,7 @@ impl TicketBody {
         }))
     }
 
-    /// Assemble a Bug body from its quick-capture facts (DR-TK-08),
+    /// Assemble a Bug body from its quick-capture facts,
     /// refusing a blank title, actual behaviour, or reporter evidence.
     /// Nothing else is required: the Spec attachment, the Bug facts,
     /// and the qualification all arrive later.
@@ -1227,7 +1227,7 @@ impl TicketBody {
     /// Assemble a Task body, refusing a blank title, a missing
     /// subtype or mode, and an empty completion list. Completion
     /// criteria state outcomes alone; a Task never carries
-    /// story-linked criteria (DR-TK-07).
+    /// story-linked criteria.
     pub fn task(
         title: impl Into<String>,
         spec: Option<SpecId>,
@@ -1265,8 +1265,7 @@ impl TicketBody {
     }
 
     /// The Spec this Ticket attaches to: exactly one for an
-    /// Implementation, zero or one for a Bug or Task (DR-TK-02,
-    /// DR-TK-03).
+    /// Implementation, zero or one for a Bug or Task.
     pub fn spec(&self) -> Option<SpecId> {
         match self {
             Self::Implementation(implementation) => Some(implementation.spec()),
@@ -1279,9 +1278,9 @@ impl TicketBody {
 /// One Ticket aggregate: the Project it belongs to, the number that
 /// Project minted for it, its priority, its lifecycle state, the
 /// kind-specific body, the Execution Profile its assignment names by
-/// reference (DR-EP-03), the Spec content version an approved graph
-/// pinned it to (DR-DE-06), and, when reassignment created it as a
-/// replacement, the predecessor it references (DR-DE-07). The version
+/// reference, the Spec content version an approved graph
+/// pinned it to, and, when reassignment created it as a
+/// replacement, the predecessor it references. The version
 /// counts applied changes: creation lands at 1 and every later legal
 /// change bumps it, so a stored version is all a caller needs for
 /// optimistic checks.
@@ -1332,7 +1331,7 @@ impl Ticket {
         }
     }
 
-    /// A replacement Ticket (DR-DE-07): created into draft, at
+    /// A replacement Ticket: created into draft, at
     /// version 1, referencing `predecessor`, the Ticket this one
     /// replaces. The reference is one-directional and immutable — set
     /// here, carried forever — and the supersession of the
@@ -1401,7 +1400,7 @@ impl Ticket {
     }
 
     /// The Ticket this one replaced, when reassignment created it as a
-    /// replacement (DR-DE-07); an ordinary Ticket references nothing.
+    /// replacement; an ordinary Ticket references nothing.
     pub fn predecessor(&self) -> Option<TicketId> {
         self.predecessor
     }
@@ -1417,7 +1416,7 @@ impl Ticket {
         self.body.kind()
     }
 
-    /// The Ticket's priority (DR-LC-12).
+    /// The Ticket's priority.
     pub fn priority(&self) -> Priority {
         self.priority
     }
@@ -1431,7 +1430,7 @@ impl Ticket {
         self.priority_reassigned
     }
 
-    /// The lifecycle state (DR-LC-01).
+    /// The lifecycle state.
     pub fn state(&self) -> TicketState {
         self.state
     }
@@ -1465,8 +1464,7 @@ impl Ticket {
     }
 
     /// The Implementation's story-linked criteria; empty for every
-    /// other kind. A Task claims no User Story through these
-    /// (DR-TK-07).
+    /// other kind. A Task claims no User Story through these.
     pub fn criteria(&self) -> &[AcceptanceCriterion] {
         match &self.body {
             TicketBody::Implementation(implementation) => implementation.criteria(),
@@ -1496,15 +1494,15 @@ impl Ticket {
         }
     }
 
-    /// Qualify this Bug with one complete qualification (DR-TK-09),
+    /// Qualify this Bug with one complete qualification,
     /// replacing any earlier one. Refused for every other kind; a
     /// refusal changes nothing. The applied change bumps the version.
     pub fn qualify(&mut self, qualification: BugQualification) -> Result<(), TicketError> {
         self.with_bug(|bug| bug.qualification = Some(qualification))
     }
 
-    /// Replace the vendor-neutral collections this Bug carries
-    /// (DR-TK-10). Refused for every other kind; a refusal changes
+    /// Replace the vendor-neutral collections this Bug carries.
+    /// Refused for every other kind; a refusal changes
     /// nothing. The applied change bumps the version.
     pub fn record_bug_facts(&mut self, facts: BugFacts) -> Result<(), TicketError> {
         self.with_bug(|bug| bug.facts = facts)
@@ -1563,7 +1561,7 @@ impl Ticket {
 
     /// The Execution Profile this Ticket's assignment names, if it
     /// carries one. The reference keeps its name through every later
-    /// catalogue change (DR-EP-05).
+    /// catalogue change.
     pub fn profile(&self) -> Option<&ProfileName> {
         self.profile.as_ref()
     }
@@ -1582,13 +1580,13 @@ impl Ticket {
     }
 
     /// The Spec content version an approved Ticket graph pinned this
-    /// Ticket to, if one did (DR-DE-06).
+    /// Ticket to, if one did.
     pub fn pinned_version(&self) -> Option<u64> {
         self.pin
     }
 
     /// Pin this Ticket to the Spec content version `version` its
-    /// approved graph named (DR-DE-06). A Ticket pins once — a second
+    /// approved graph named. A Ticket pins once — a second
     /// graph approval names no Ticket of an already-pinned graph —
     /// and a terminal Ticket accepts no further changes. The applied
     /// change bumps the version.
@@ -1605,7 +1603,7 @@ impl Ticket {
     }
 
     /// Move this Ticket's Spec attachment to `spec`, the Spec whose
-    /// minted number is `number` (DR-DE-05). Only a draft, unpinned
+    /// minted number is `number`. Only a draft, unpinned
     /// Ticket moves: a pinned Ticket stays with the version it was
     /// approved against, and execution past draft pins the Ticket
     /// where it stands. An Implementation keeps claiming the stories
@@ -1671,8 +1669,8 @@ impl Ticket {
     }
 
     /// Whether the kind-specific readiness facts are complete: a Bug
-    /// needs its full qualification before it may leave draft
-    /// (DR-TK-09); the other kinds are created complete. The lifecycle
+    /// needs its full qualification before it may leave draft;
+    /// the other kinds are created complete. The lifecycle
     /// rules read this; it never moves state itself.
     pub fn is_qualified(&self) -> bool {
         match &self.body {
@@ -1681,7 +1679,7 @@ impl Ticket {
         }
     }
 
-    /// Prioritise the Ticket (DR-LC-09, DR-LC-12). A terminal Ticket
+    /// Prioritise the Ticket. A terminal Ticket
     /// accepts no further changes; the applied change bumps the
     /// version.
     pub fn prioritise(&mut self, priority: Priority) -> Result<(), TicketError> {
@@ -1694,7 +1692,7 @@ impl Ticket {
         Ok(())
     }
 
-    /// Edit the title of a Bug or Task Ticket (DR-LC-09), refusing a
+    /// Edit the title of a Bug or Task Ticket, refusing a
     /// blank title and an Implementation, which a slice description
     /// names instead. The applied change bumps the version.
     pub fn retitle(&mut self, title: impl Into<String>) -> Result<(), TicketError> {
@@ -1714,8 +1712,8 @@ impl Ticket {
         Ok(())
     }
 
-    /// Edit the slice description of an Implementation Ticket
-    /// (DR-LC-09), refusing a blank slice and every other kind, which
+    /// Edit the slice description of an Implementation Ticket,
+    /// refusing a blank slice and every other kind, which
     /// a title names instead. The applied change bumps the version.
     pub fn redescribe(&mut self, slice: impl Into<String>) -> Result<(), TicketError> {
         if self.state.is_terminal() {
@@ -2051,7 +2049,7 @@ mod ticket_kinds {
         assert_eq!(
             ticket.predecessor(),
             Some(TicketId::new(4)),
-            "a restored replacement keeps the Ticket it replaced (DR-DE-07)"
+            "a restored replacement keeps the Ticket it replaced"
         );
         assert_eq!(ticket.profile().map(|name| name.as_str()), Some("standard"));
         assert_eq!(ticket.version(), 7);
@@ -2370,7 +2368,7 @@ mod ticket_pinning {
                 .move_to_spec(SpecId::new(4), spec(4), None)
                 .unwrap_err(),
             TicketError::Pinned,
-            "approved Tickets stay pinned (DR-DE-06)"
+            "approved Tickets stay pinned"
         );
         assert_eq!(ticket.spec(), Some(SpecId::new(1)));
         assert_eq!(ticket.pinned_version(), Some(2));
@@ -2407,7 +2405,7 @@ mod ticket_pinning {
                 } else {
                     TicketError::MoveRequiresDraft
                 },
-                "`{}` is past the draft move (DR-DE-05)",
+                "`{}` is past the draft move",
                 executed.wire_name()
             );
             assert_eq!(ticket.spec(), Some(SpecId::new(1)));
@@ -2430,7 +2428,7 @@ mod ticket_pinning {
         assert_eq!(
             refused,
             TicketError::ForeignStory { story: story(1, 1) },
-            "the slice's criteria claim Spec 1's stories, not Spec 4's (DR-TK-04)"
+            "the slice's criteria claim Spec 1's stories, not Spec 4's"
         );
         assert_eq!(ticket.spec(), Some(SpecId::new(1)));
         assert_eq!(ticket.version(), 1, "the refusal changed nothing");
@@ -2493,7 +2491,7 @@ mod ticket_pinning {
         assert_eq!(
             ticket.move_to_spec(SpecId::new(4), spec(4), Some(Vec::new())),
             Err(TicketError::Unclaimed),
-            "a moved Implementation still carries story-linked criteria (DR-TK-04)"
+            "a moved Implementation still carries story-linked criteria"
         );
         assert_eq!(ticket.spec(), Some(SpecId::new(1)));
         assert_eq!(ticket.version(), 1, "the refusal changed nothing");
@@ -2510,7 +2508,7 @@ mod ticket_pinning {
         assert_eq!(
             ticket.move_to_spec(SpecId::new(4), spec(4), Some(criteria)),
             Err(TicketError::NotAnImplementation),
-            "only an Implementation carries story-linked criteria (DR-TK-04)"
+            "only an Implementation carries story-linked criteria"
         );
         assert_eq!(ticket.spec(), Some(SpecId::new(1)));
         assert_eq!(ticket.version(), 1, "the refusal changed nothing");
@@ -2602,14 +2600,11 @@ mod bug_qualification {
             "The landing log names the drop immediately after the merge."
         );
         assert_eq!(body.spec(), None, "a captured Bug may stand alone");
-        assert!(
-            !body.is_qualified(),
-            "capture requires no qualification (DR-TK-08)"
-        );
+        assert!(!body.is_qualified(), "capture requires no qualification");
         assert_eq!(
             body.severity(),
             None,
-            "severity arrives only with qualification (DR-LC-13)"
+            "severity arrives only with qualification"
         );
         assert_eq!(
             body.facts(),
@@ -2795,7 +2790,7 @@ mod bug_qualification {
         assert_eq!(
             missing_criteria,
             TicketError::Blank("Acceptance Criteria claim"),
-            "a Bug qualifies against its criteria (DR-TK-09)"
+            "a Bug qualifies against its criteria"
         );
 
         let missing_steps = BugQualification::new(
@@ -2837,7 +2832,7 @@ mod bug_qualification {
         assert_eq!(
             urgent.bug().expect("the Bug body is reachable").severity(),
             Some(Severity::Critical),
-            "qualification sets the severity (DR-LC-13)"
+            "qualification sets the severity"
         );
 
         // A later qualification replaces the whole record, severity
@@ -3240,7 +3235,7 @@ mod task_rules {
         assert_eq!(ticket.spec(), Some(SpecId::new(3)));
         assert!(
             ticket.criteria().is_empty(),
-            "a Task claims no User Story through story-linked criteria (DR-TK-07)"
+            "a Task claims no User Story through story-linked criteria"
         );
     }
 

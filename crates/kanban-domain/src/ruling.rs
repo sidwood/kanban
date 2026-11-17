@@ -1,5 +1,5 @@
 //! Immutable operator decisions recorded on the activity timeline
-//! (CONTEXT.md, DR-AE-03). Rulings are superseded explicitly and
+//! (CONTEXT.md). Rulings are superseded explicitly and
 //! never edited.
 
 use std::fmt;

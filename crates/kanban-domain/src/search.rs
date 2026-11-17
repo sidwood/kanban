@@ -1,4 +1,4 @@
-//! Global search matching and ordering (DR-BP-17): one read-only
+//! Global search matching and ordering: one read-only
 //! query over Initiatives, Projects, Plans, Specs, and Tickets by
 //! identifier and text. The domain owns what matches and the order
 //! hits return in; clients never re-rank.

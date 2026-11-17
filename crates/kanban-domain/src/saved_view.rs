@@ -1,13 +1,13 @@
-//! The Saved View entity (DR-BP-05, DR-BP-06): one named operator
+//! The Saved View entity: one named operator
 //! perspective over the board. A view owns its whole set of
 //! presentation decisions together — the ten-axis filter, the groups
 //! opened into their states, the columns hidden from the board, the
 //! Board or Register mode, the Done placement, and the sorting key —
 //! so restoring a view restores every one of them and writing one
 //! never drops the others. Sorting stays a choice between closed
-//! deterministic orders (DR-LC-11): no view, and nothing else, ever
+//! deterministic orders: no view, and nothing else, ever
 //! orders cards by hand. One global default view and one default per
-//! Project exist without being asked (DR-BP-06): they are generated
+//! Project exist without being asked: they are generated
 //! for every scope, and a scope whose default was removed generates
 //! it again on the next read.
 
@@ -102,7 +102,7 @@ impl fmt::Display for SavedViewId {
 }
 
 /// The scope a view belongs to: the whole board, or one Project's
-/// work (DR-BP-06). The global scope holds exactly one default view;
+/// work. The global scope holds exactly one default view;
 /// every Project holds exactly one of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ViewScope {
@@ -175,7 +175,7 @@ impl DonePlacement {
     }
 }
 
-/// The deterministic order a view reads cards in (DR-LC-11): which
+/// The deterministic order a view reads cards in: which
 /// key leads the order the board keeps. Both keys are closed and
 /// deterministic — priority first with readiness beneath it, or
 /// readiness first with priority beneath it — and the minted
@@ -264,7 +264,7 @@ impl SavedView {
         })
     }
 
-    /// The generated default view of one scope (DR-BP-06): the
+    /// The generated default view of one scope: the
     /// everyday perspective — nothing expanded, Draft hidden, the
     /// board mode, Done in its column, priority first — over the
     /// whole scope's work. A Project's default scopes the filter to

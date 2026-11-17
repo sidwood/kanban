@@ -1,12 +1,12 @@
-//! Execution admission (KAN-T138, KAN-S9-US2, DR-EP-08): the one
+//! Execution admission: the one
 //! eligibility decision every ordinary admission path — the claim,
 //! the acknowledgement, and the Coordinator loop that drives them —
 //! answers with the Ticket's current authoritative state before a
 //! Run, a Lane, a capability, or capacity changes. Queue order is a
-//! snapshot taken at enqueue (DR-EP-08); admission never is, so a
+//! snapshot taken at enqueue; admission never is, so a
 //! stale queue record admits nothing the Ticket no longer allows. A
 //! refusal is the whole outcome: nothing here infers an emergency
-//! override (DR-LC-10).
+//! override.
 
 use std::fmt;
 
@@ -48,24 +48,24 @@ fn article(word: &str) -> &'static str {
 pub enum AdmissionRefusal {
     /// The owning Project is archived, and archived is terminal.
     ArchivedProject,
-    /// Cancelled and superseded are terminal (DR-LC-02); neither
+    /// Cancelled and superseded are terminal; neither
     /// executes again.
     TerminalTicket {
         /// The terminal state the Ticket holds.
         state: TicketState,
     },
     /// An Implementation executes only through the approved Ticket
-    /// graph that pinned it (DR-PS-17, DR-DE-06).
+    /// graph that pinned it.
     GraphUnapproved,
     /// A Ticket of any kind that a proposed Ticket graph names waits
     /// for the same human gate: approval is what installs the
-    /// proposal's ordering and pins its members (DR-PS-17).
+    /// proposal's ordering and pins its members.
     AwaitingGraphApproval,
-    /// A human-mode Task is Sid's own work (KAN-S4-US4); dispatch
+    /// A human-mode Task is Sid's own work; dispatch
     /// mints no implementer authority over it.
     HumanTask,
     /// The lifecycle state admits no run of this role: scheduled work
-    /// waits for its activation (DR-SA-02), and draft, parked,
+    /// waits for its activation, and draft, parked,
     /// blocked, approved, landing, and done work is not executing.
     NotExecutable {
         /// The state the Ticket holds.
@@ -73,7 +73,7 @@ pub enum AdmissionRefusal {
         /// The role that asked.
         role: AdmissionRole,
     },
-    /// A computed readiness still holds the Ticket back (DR-DE-03).
+    /// A computed readiness still holds the Ticket back.
     NotReady {
         /// How many unresolved dependencies or blockers hold it.
         waiting_on: usize,
@@ -499,7 +499,7 @@ mod admission_rules {
         assert_eq!(
             admit(&human, AdmissionRole::Reviewer, &ready()),
             Ok(()),
-            "a reviewer evaluates the tip Sid submitted (KAN-S10)"
+            "a reviewer evaluates the tip Sid submitted"
         );
     }
 

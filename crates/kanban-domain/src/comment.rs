@@ -1,5 +1,5 @@
 //! The Comment aggregate: editable remarks with immutable revision
-//! history (CONTEXT.md, DR-AE-02).
+//! history (CONTEXT.md).
 
 use std::fmt;
 

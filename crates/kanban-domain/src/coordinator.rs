@@ -1,4 +1,4 @@
-//! Coordinator loop domain rules (KAN-S9-US2, DR-HB-15): workspace
+//! Coordinator loop domain rules: workspace
 //! selection under the reuse rules and the branch naming a Ticket's
 //! execution checkout carries.
 
@@ -16,7 +16,7 @@ pub fn execution_workspace_path(ticket_number: u64) -> String {
 
 /// Select the first reusable Workspace for `ticket_number`, in stable
 /// id order. A reusable Workspace is clean, unassigned, free of unique
-/// unlanded commits (DR-LW-06), not the Project Seed (DR-LW-07), and
+/// unlanded commits, not the Project Seed, and
 /// registered at the Ticket's execution path.
 pub fn select_reusable_workspace(
     workspaces: &[Workspace],

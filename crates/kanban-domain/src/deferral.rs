@@ -1,5 +1,5 @@
 //! Immutable records that a finding was deliberately not acted on
-//! (CONTEXT.md, DR-AE-03). Deferrals are superseded explicitly and
+//! (CONTEXT.md). Deferrals are superseded explicitly and
 //! never edited.
 
 use std::fmt;

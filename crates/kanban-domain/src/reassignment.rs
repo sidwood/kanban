@@ -1,15 +1,15 @@
-//! The reassignment rules (DR-DE-07, CONTEXT.md): reassignment
+//! The reassignment rules (CONTEXT.md): reassignment
 //! replaces a Ticket by creating a replacement Ticket that supersedes
 //! the original, so that history survives changed plans. The two
 //! halves belong to one act — the replacement is created into draft
 //! referencing its predecessor, a one-directional reference the
 //! reassignment act alone sets, and the original moves to superseded,
-//! the terminal state no drag and no named command reaches
-//! (DR-LC-01); only the audited emergency override may pass through
-//! supersession, as recovery (DR-LC-10). A superseded Ticket keeps
+//! the terminal state no drag and no named command reaches;
+//! only the audited emergency override may pass through
+//! supersession, as recovery. A superseded Ticket keeps
 //! every recorded fact — its row is never deleted, its number was
 //! minted from the Project's monotonic counter and is never reused
-//! (KAN-T8) — and its timeline history stays exactly as it stands.
+//! — and its timeline history stays exactly as it stands.
 
 use std::fmt;
 
@@ -19,13 +19,13 @@ use crate::ticket::{Ticket, TicketId, TicketState};
 /// exactly as they stood.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReassignmentError {
-    /// Cancelled and superseded are terminal (DR-LC-02); a terminal
+    /// Cancelled and superseded are terminal; a terminal
     /// Ticket is replaced by nothing.
     Terminal,
     /// Done is final; landed work is not reassigned.
     Complete,
     /// The replacement names another predecessor. A replacement
-    /// references the Ticket it replaces (DR-DE-07), so a pair that
+    /// references the Ticket it replaces, so a pair that
     /// does not agree replaces nothing.
     Detached,
 }
@@ -48,7 +48,7 @@ impl fmt::Display for ReassignmentError {
 
 impl std::error::Error for ReassignmentError {}
 
-/// Apply one reassignment (DR-DE-07): the replacement being minted
+/// Apply one reassignment: the replacement being minted
 /// names `predecessor` — the identity a `Ticket::replacement` lands
 /// referencing — and `original`, the Ticket that predecessor must be,
 /// moves to the terminal superseded state from any open state. The
@@ -143,7 +143,7 @@ mod reassignment_rules {
         assert_eq!(
             replacement.predecessor(),
             Some(original.id()),
-            "the replacement references its predecessor (DR-DE-07)"
+            "the replacement references its predecessor"
         );
         assert_eq!(replacement.version(), 1);
         assert_eq!(replacement.kind(), original.kind());
@@ -246,7 +246,7 @@ mod reassignment_rules {
     fn no_drag_or_named_command_reaches_superseded() {
         // Supersession is the reassignment act alone: the transition
         // table holds no edge into superseded from any state, so no
-        // drag and no named command lands there (DR-LC-01).
+        // drag and no named command lands there.
         use crate::lifecycle::{HumanCommand, legal_targets};
         for state in TicketState::ALL {
             assert!(

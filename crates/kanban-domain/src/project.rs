@@ -121,7 +121,7 @@ impl NumberKind {
     }
 
     /// The rendered identifier of one minted number, for example
-    /// `CORE-P1` (DR-PH-06).
+    /// `CORE-P1`.
     pub fn render(self, code: &ProjectCode, number: u64) -> String {
         format!("{}-{}{}", code, self.prefix(), number)
     }
@@ -282,14 +282,13 @@ impl ProjectRegistration {
     }
 
     /// The named Herdr session, if the Project selected one; absence
-    /// selects Herdr's default session (DR-PH-07).
+    /// selects Herdr's default session.
     pub fn herdr_session(&self) -> Option<&str> {
         self.herdr_session.as_deref()
     }
 
     /// The session this Project's Herdr observation resolves inside:
-    /// the named session, or Herdr's default when none is named
-    /// (DR-HB-19).
+    /// the named session, or Herdr's default when none is named.
     pub fn effective_herdr_session(&self) -> HerdrSession {
         self.herdr_session
             .clone()
@@ -326,7 +325,7 @@ impl ProjectRegistration {
 
 /// The half of a registration an operator may correct after the fact.
 /// The code, the target repository, and the Seed Workspace are absent
-/// on purpose — the code is minted once (DR-PH-03), and the repository
+/// on purpose — the code is minted once, and the repository
 /// and the Seed anchor the Plans, Specs, Tickets, Workspaces, and
 /// landings a Project already holds, so re-pointing them would move
 /// recorded work rather than correct a fact about it.
@@ -343,7 +342,7 @@ impl ProjectSettings {
     /// Validate settings by exactly the rules registration applies to
     /// the same fields: every anchor carries text, the session name is
     /// one safe path segment, and a blank session name is absence,
-    /// which selects Herdr's default session (DR-PH-07).
+    /// which selects Herdr's default session.
     pub fn new(
         name: &str,
         default_branch: &str,
@@ -848,7 +847,7 @@ mod project_registration {
         assert_eq!(
             validated.effective_herdr_session(),
             HerdrSession::Default,
-            "absence selects Herdr's default session (DR-PH-07)"
+            "absence selects Herdr's default session"
         );
     }
 

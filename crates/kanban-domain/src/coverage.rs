@@ -1,10 +1,10 @@
 //! Story coverage: the rules that make a Ticket graph executable
 //! (CONTEXT.md). A User Story is the atomic unit of coverage; every
-//! Acceptance Criterion links to one or more stories (DR-PS-13), every
+//! Acceptance Criterion links to one or more stories, every
 //! story a Spec version claims must be covered before the Ticket graph
-//! for that version becomes executable (DR-PS-14), and technical
-//! commands stay Verification Steps, never criteria (DR-PS-15). These
-//! are the rules the graph approval gate enforces (KAN-S4, T23); this
+//! for that version becomes executable, and technical
+//! commands stay Verification Steps, never criteria. These
+//! are the rules the graph approval gate enforces; this
 //! module owns them, not the approval mechanics.
 
 use std::fmt;
@@ -104,7 +104,7 @@ impl UserStoryRef {
     }
 
     /// The rendered identity with the Project's code, for example
-    /// `CORE-S3-US6` (DR-PH-06).
+    /// `CORE-S3-US6`.
     pub fn render(self, code: &ProjectCode) -> String {
         format!("{}-{}", code, self.wire_name())
     }
@@ -153,11 +153,11 @@ pub enum CriterionError {
     /// A criterion states an observable outcome; whitespace states
     /// nothing.
     NoOutcome,
-    /// A criterion links to one or more User Stories (DR-PS-13); an
+    /// A criterion links to one or more User Stories; an
     /// unlinked criterion ships nothing owned.
     Unlinked,
     /// The outcome is a technical command, which belongs to a
-    /// Verification Step instead (DR-PS-15).
+    /// Verification Step instead.
     TechnicalCommand,
 }
 
@@ -186,9 +186,9 @@ impl std::error::Error for CriterionError {}
 /// One Acceptance Criterion: an observable outcome linked to the User
 /// Stories it delivers (CONTEXT.md). The identity a Ticket mints for
 /// its criteria — the `KAN-T<n>-AC<k>` of the planning corpus —
-/// belongs to the Ticket aggregate (KAN-S4); this value carries the
+/// belongs to the Ticket aggregate; this value carries the
 /// rule-bearing content alone. Creation and edit enforce the same
-/// links, so a criterion never exists unlinked (DR-PS-13).
+/// links, so a criterion never exists unlinked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AcceptanceCriterion {
     outcome: String,
@@ -197,8 +197,7 @@ pub struct AcceptanceCriterion {
 
 impl AcceptanceCriterion {
     /// Assemble a criterion, refusing an outcome that states nothing,
-    /// a link list that names no story, and a technical command
-    /// (DR-PS-13, DR-PS-15).
+    /// a link list that names no story, and a technical command.
     pub fn new(
         outcome: impl Into<String>,
         stories: Vec<UserStoryRef>,
@@ -250,7 +249,7 @@ impl AcceptanceCriterion {
 }
 
 /// The leading tokens that mark text as a technical command, the
-/// closed vocabulary of DR-PS-15. A criterion may mention any of
+/// closed vocabulary. A criterion may mention any of
 /// these in prose; only text shaped as the command itself — the token
 /// leading the text — is refused.
 const COMMAND_LEADS: &[&str] = &[
@@ -295,7 +294,7 @@ impl std::error::Error for VerificationStepError {}
 
 /// One Verification Step: the command or scripted procedure that
 /// demonstrates a criterion (CONTEXT.md). Commands live here, in
-/// Tickets, and never as criteria (DR-PS-15).
+/// Tickets, and never as criteria.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VerificationStep {
     command: String,
@@ -343,7 +342,7 @@ impl std::error::Error for ScopeError {}
 /// The User Stories one Spec version claims: every story its `US`
 /// bullets name, in first-appearance order. This is the scope a
 /// Ticket graph for that version must cover before it becomes
-/// executable (DR-PS-14).
+/// executable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoryScope {
     spec: SpecNumber,
@@ -418,7 +417,7 @@ impl StoryScope {
     }
 }
 
-/// Why a Ticket graph cannot become executable (DR-PS-14).
+/// Why a Ticket graph cannot become executable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExecutableRefusal {
     uncovered: Vec<UserStoryRef>,
@@ -448,9 +447,9 @@ impl fmt::Display for ExecutableRefusal {
 
 impl std::error::Error for ExecutableRefusal {}
 
-/// The executable gate (DR-PS-14): a Ticket graph cannot become
+/// The executable gate: a Ticket graph cannot become
 /// executable while any User Story in scope is uncovered. Graph
-/// approval consumes this gate (KAN-S4, T23); the criteria arrive
+/// approval consumes this gate; the criteria arrive
 /// already rule-valid, created and edited through
 /// [`AcceptanceCriterion`].
 pub fn enforce_executable(
@@ -671,7 +670,7 @@ mod criteria {
         assert_eq!(
             AcceptanceCriterion::new("An unlinked outcome.", Vec::new()).unwrap_err(),
             CriterionError::Unlinked,
-            "an unlinked criterion ships nothing owned (DR-PS-13)"
+            "an unlinked criterion ships nothing owned"
         );
     }
 
@@ -693,7 +692,7 @@ mod criteria {
         assert_eq!(
             error,
             CriterionError::Unlinked,
-            "an edit may not strip every link (DR-PS-13)"
+            "an edit may not strip every link"
         );
         assert_eq!(criterion.outcome(), "Relinked to a later story.");
         assert_eq!(
@@ -737,7 +736,7 @@ mod criteria {
             assert_eq!(
                 AcceptanceCriterion::new(outcome, vec![story(6)]).unwrap_err(),
                 CriterionError::TechnicalCommand,
-                "`{outcome}` is a Verification Step, never a criterion (DR-PS-15)"
+                "`{outcome}` is a Verification Step, never a criterion"
             );
         }
 
@@ -830,7 +829,7 @@ mod executable_gate {
         assert_eq!(
             refusal.uncovered(),
             [story(1, 2), story(1, 3)].as_slice(),
-            "every gap is listed in scope order (DR-PS-14)"
+            "every gap is listed in scope order"
         );
         assert_eq!(
             refusal.to_string(),
@@ -848,7 +847,7 @@ mod executable_gate {
             criterion(1, 3, "The gate refuses gaps."),
         ];
 
-        enforce_executable(&scope, &criteria).expect("every story is claimed (DR-PS-14)");
+        enforce_executable(&scope, &criteria).expect("every story is claimed");
     }
 
     #[test]

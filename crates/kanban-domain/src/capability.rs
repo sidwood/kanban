@@ -1,4 +1,4 @@
-//! Run-scoped capabilities (CONTEXT.md, DR-HB-17, DR-SS-14): the
+//! Run-scoped capabilities (CONTEXT.md): the
 //! minted token that bounds what one dispatched run's agent may do.
 //! A capability is minted with a won Dispatch Request claim, binds
 //! the Ticket, Lane, role, reviewer slot, and the permitted MCP
@@ -37,7 +37,7 @@ impl fmt::Display for CapabilityId {
 }
 
 /// The identity of one Review Slot, the reviewer position a reviewer
-/// capability binds. Opaque here; review stages are KAN-S10's.
+/// capability binds. Opaque here; review stages own their own rules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct ReviewerSlotId(u64);
 
@@ -203,7 +203,7 @@ impl fmt::Display for CapabilityRefusal {
 
 impl std::error::Error for CapabilityRefusal {}
 
-/// What a capability binds (DR-HB-17): the Ticket, the Lane the run
+/// What a capability binds: the Ticket, the Lane the run
 /// executes in, the run role, and — for a reviewer — the Review Slot
 /// occupied. Immutable from the mint on.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -326,7 +326,7 @@ impl McpOperations {
     }
 }
 
-/// One minted, run-scoped capability (DR-SS-14): narrower than
+/// One minted, run-scoped capability: narrower than
 /// operator authority, live until run settlement settles it, and
 /// never renewed — a later run mints its own fresh capability.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -427,7 +427,7 @@ impl Capability {
 
     /// Whether `operation` is permitted: the capability must still be
     /// live and the operation inside the minted set. A settled
-    /// capability refuses everything (DR-SS-14).
+    /// capability refuses everything.
     pub fn permits(&self, operation: &str) -> Result<(), CapabilityRefusal> {
         if !self.status.is_live() {
             return Err(CapabilityRefusal::Settled {

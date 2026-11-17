@@ -1,13 +1,13 @@
 //! The Ticket graph proposal: the record an agent's complete
 //! dependency graph of Tickets for one approved Spec version is held
 //! as while a human decides on it, and the approval gate that decides
-//! (CONTEXT.md, DR-PS-16, DR-PS-17). A proposal names the Spec
+//! (CONTEXT.md). A proposal names the Spec
 //! version it is proposed against, every Ticket the graph holds, and
 //! the dependency edges between them; it never mutates a Ticket on
 //! the way in. Approval is the last human gate before execution: the
-//! graph must be complete, granular, verifiable, and story-covered
-//! (DR-PS-17), and approving pins every Ticket in the graph to the
-//! Spec content version it was approved against (DR-DE-06). A
+//! graph must be complete, granular, verifiable, and story-covered,
+//! and approving pins every Ticket in the graph to the
+//! Spec content version it was approved against. A
 //! later-version graph's executable members are the Spec's active
 //! unpinned Tickets alone: attachments pinned to an earlier version
 //! and terminal ones stay visible as history, and their pins are
@@ -46,7 +46,7 @@ impl fmt::Display for GraphProposalId {
     }
 }
 
-/// The closed Ticket graph proposal lifecycle (DR-PS-16, DR-PS-17):
+/// The closed Ticket graph proposal lifecycle:
 /// a proposal is recorded against an approved Spec version, then the
 /// human gate approves it or it stands while the graph is repaired.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -89,8 +89,8 @@ impl fmt::Display for GraphProposalState {
 /// Why a Ticket graph proposal was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GraphProposalError {
-    /// A graph of no Tickets covers nothing and executes nothing
-    /// (DR-PS-16): the complete graph names at least one Ticket.
+    /// A graph of no Tickets covers nothing and executes nothing:
+    /// the complete graph names at least one Ticket.
     EmptyTicketSet,
     /// The graph named one Ticket twice. The set is a set; a repeat
     /// hides nothing.
@@ -105,13 +105,13 @@ pub enum GraphProposalError {
         ticket: TicketId,
     },
     /// An edge broke a dependency rule: a self-edge, a duplicate, or
-    /// an edge that would close a cycle (DR-DE-02).
+    /// an edge that would close a cycle.
     IllegalEdge {
         /// The refusal the dependency rule reported.
         reason: DependencyError,
     },
     /// An edge, joined with the dependencies the store already holds,
-    /// would close a cycle (DR-DE-02). Registered edges — inside the
+    /// would close a cycle. Registered edges — inside the
     /// graph's Tickets or crossing out of them across Specs and
     /// Projects — stand when the proposal is recorded, so the joined
     /// graph must already be acyclic; a proposal never silently
@@ -153,7 +153,7 @@ impl fmt::Display for GraphProposalError {
 
 impl std::error::Error for GraphProposalError {}
 
-/// One proposed Ticket graph (DR-PS-16): the complete dependency
+/// One proposed Ticket graph: the complete dependency
 /// graph of Tickets for one Spec version — the Tickets it holds, the
 /// edges between them, and the Spec version it is proposed against.
 /// The version counts applied changes: recording lands at 1 and
@@ -174,7 +174,7 @@ impl TicketGraphProposal {
     /// Record one graph against the Spec version it proposes for,
     /// refusing a Ticket set that names nothing or one Ticket twice,
     /// and every edge a dependency rule refuses or that names a
-    /// Ticket outside the set (DR-DE-02).
+    /// Ticket outside the set.
     pub fn new(
         id: GraphProposalId,
         spec: SpecId,
@@ -285,7 +285,7 @@ impl TicketGraphProposal {
         self.version
     }
 
-    /// Pass the human gate (DR-PS-17): the proposal moves from
+    /// Pass the human gate: the proposal moves from
     /// proposed to approved. The gate's rules are
     /// [`enforce_approvable`]'s; this move only records the decision,
     /// and refuses a graph that already passed the gate. The applied
@@ -300,7 +300,7 @@ impl TicketGraphProposal {
     }
 }
 
-/// Why the human gate refused to approve a Ticket graph (DR-PS-17).
+/// Why the human gate refused to approve a Ticket graph.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GraphApprovalRefusal {
     /// The graph names no Ticket: a graph of nothing is not complete.
@@ -323,14 +323,14 @@ pub enum GraphApprovalRefusal {
     },
     /// The graph named a terminal Ticket as a member: a cancelled or
     /// superseded attachment stays visible as history and never
-    /// executes again (DR-LC-02), so it is not an executable member
+    /// executes again, so it is not an executable member
     /// of a new graph.
     TerminalMember {
         /// The named Ticket that is cancelled or superseded.
         ticket: TicketId,
     },
     /// The graph named a Ticket an earlier approved graph already
-    /// pinned: a pin is never rewritten or inherited (DR-DE-06), so
+    /// pinned: a pin is never rewritten or inherited, so
     /// the Ticket is not an executable member of a new graph.
     AlreadyPinnedMember {
         /// The named Ticket that carries an earlier graph's pin.
@@ -348,14 +348,14 @@ pub enum GraphApprovalRefusal {
     },
     /// A Bug in the graph is not yet qualified, so the graph is not
     /// verifiable: an unqualified Bug carries no criteria and no
-    /// Verification Steps (DR-TK-09).
+    /// Verification Steps.
     NotVerifiable {
         /// The Bug that waits for its qualification.
         ticket: TicketId,
     },
     /// A User Story of the Spec version is claimed by no criterion of
     /// any Ticket in the graph, so the graph is not story-covered and
-    /// never becomes executable (DR-PS-14).
+    /// never becomes executable.
     Uncovered {
         /// Every uncovered story, in scope order.
         stories: Vec<UserStoryRef>,
@@ -364,7 +364,7 @@ pub enum GraphApprovalRefusal {
     /// no assignment against — a name no entry carries, or one a
     /// retired entry keeps out of the assignable catalogue — so the
     /// graph is not assignable and would dispatch against a broken
-    /// reference (KAN-S7-US4, DR-EP-03).
+    /// reference.
     NotAssignable {
         /// The Ticket whose assignment carries the reference.
         ticket: TicketId,
@@ -374,7 +374,7 @@ pub enum GraphApprovalRefusal {
     /// An edge of the graph, joined with the dependencies the store
     /// already holds — inside the graph's Tickets or crossing out of
     /// them across Specs and Projects — would close a cycle, and a
-    /// cyclic graph never executes (DR-DE-02).
+    /// cyclic graph never executes.
     CyclicWithRegistered {
         /// The refusal the dependency rule reported for the closing
         /// edge.
@@ -452,7 +452,7 @@ impl fmt::Display for GraphApprovalRefusal {
 impl std::error::Error for GraphApprovalRefusal {}
 
 /// Refuse proposal edges that would close a cycle once joined with
-/// the dependencies the store keeps past the install (DR-DE-02).
+/// the dependencies the store keeps past the install.
 /// `members` are the Tickets the proposing graph names: a registered
 /// edge between two of them is replaced when the graph is approved,
 /// so it joins nothing, while every edge crossing out of the
@@ -479,7 +479,7 @@ pub fn enforce_acyclic_with_registered(
     Ok(())
 }
 
-/// The human approval gate (DR-PS-17): a Ticket graph may be approved
+/// The human approval gate: a Ticket graph may be approved
 /// only when it is complete, granular, verifiable, story-covered, and
 /// acyclic against the registered dependencies.
 ///
@@ -487,22 +487,22 @@ pub fn enforce_acyclic_with_registered(
 ///   names is an executable member of a new graph for the Spec it
 ///   proposes for, and every active unpinned Ticket attached to that
 ///   Spec is in the graph. A Ticket pinned to an earlier version and
-///   a terminal one stay attached as history (DR-DE-06, DR-LC-02):
+///   a terminal one stay attached as history:
 ///   visible, never executable members of the new graph.
 /// - Granular: every Implementation Ticket in the graph claims at
 ///   least one User Story of the Spec version's scope — a small
-///   vertical slice delivers a claimed behaviour (DR-TK-04).
+///   vertical slice delivers a claimed behaviour.
 /// - Verifiable: every Bug in the graph is qualified, carrying its
-///   criteria and Verification Steps (DR-TK-09); criteria are
+///   criteria and Verification Steps; criteria are
 ///   verifiable by construction, because only observable outcomes
-///   linked to stories can exist (DR-PS-13, DR-PS-15).
+///   linked to stories can exist.
 /// - Story-covered: every User Story the version claims is covered by
-///   a criterion of at least one Ticket in the graph (DR-PS-14).
+///   a criterion of at least one Ticket in the graph.
 /// - Acyclic: the graph's edges, joined with the dependencies the
 ///   store keeps past the install — every registered edge crossing
 ///   out of the graph across Specs and Projects, but none between
 ///   the graph's own Tickets, which the install replaces — close no
-///   cycle (DR-DE-02); an approved graph is installed as the
+///   cycle; an approved graph is installed as the
 ///   executable graph, and a cyclic one never executes.
 ///
 /// `attached` carries every Ticket attached to the Spec and
@@ -573,13 +573,13 @@ pub fn enforce_approvable(
     Ok(())
 }
 
-/// The assignment gate (KAN-S7-US4): every profile reference the
+/// The assignment gate: every profile reference the
 /// Tickets' assignments carry must resolve to an entry the `catalogue`
 /// still offers assignment against. Assignments name profiles by
-/// reference and no catalogue change rewrites them (DR-EP-05), so an
+/// reference and no catalogue change rewrites them, so an
 /// entry retired after an assignment — or a name no entry ever
 /// carried — leaves the reference nothing to resolve to, and a graph
-/// holding it would dispatch against a broken assignment (DR-EP-03).
+/// holding it would dispatch against a broken assignment.
 /// A Ticket that carries no assignment names nothing and passes.
 ///
 /// `attached` carries the Tickets the graph approves, as stored; the
@@ -604,9 +604,9 @@ pub fn enforce_assignable(
 
 /// Refuse a Ticket that cannot be an executable member of a new
 /// Ticket graph: a terminal Ticket — cancelled or superseded — stays
-/// visible as history and never executes again (DR-LC-02), and a
+/// visible as history and never executes again, and a
 /// Ticket an earlier approved graph pinned keeps that pin, because a
-/// pin is never rewritten or inherited (DR-DE-06). Later-version
+/// pin is never rewritten or inherited. Later-version
 /// graphs and every change a reassignment delivers run on the active
 /// unpinned Tickets alone; recording names the same refusal the gate
 /// does, so an ineligible member never reaches the human gate.
@@ -633,15 +633,15 @@ fn eligible_member(ticket: &Ticket) -> bool {
 }
 
 /// Whether one attached Ticket's claims count toward the coverage
-/// matrix of the Spec content version `version` (DR-PS-18, Sid ruling
-/// 5). A Ticket pinned to `version` claims through its pin — and a pin
-/// is never rewritten or inherited (DR-DE-06) — so one version's
+/// matrix of the Spec content version `version`. A Ticket pinned to
+/// `version` claims through its pin — and a pin
+/// is never rewritten or inherited — so one version's
 /// matrix never borrows another version's Tickets, a reused story id
 /// included. When `current` names `version` as the Spec's operative
 /// read — the approved version, else the working content — the matrix
 /// measures executable coverage: a pinned Ticket counts while it stays
 /// open, and the active unpinned population a new graph completes over
-/// counts beside it (`eligible_member`, KAN-T116). A version that is
+/// counts beside it. A version that is
 /// not current is history: its pinned Tickets stay visible there
 /// whatever their state, because historical visibility is separate
 /// from executable eligibility.
@@ -655,8 +655,7 @@ pub fn claims_count_for_version(ticket: &Ticket, version: u64, current: bool) ->
 /// Every criterion the graph's Tickets claim, in graph order — the
 /// claims the story-covered gate accumulates. An Implementation
 /// claims through its criteria; a qualified Bug claims through its
-/// qualification's criteria (DR-TK-09); a Task claims nothing
-/// (DR-TK-07).
+/// qualification's criteria; a Task claims nothing.
 fn claimed_criteria_collected(held: &[&Ticket]) -> Vec<AcceptanceCriterion> {
     held.iter()
         .flat_map(|ticket| match ticket.bug() {
@@ -814,8 +813,7 @@ mod graph_rules {
         bug
     }
 
-    /// One stored Task attached to the Spec, claiming no story
-    /// (DR-TK-07).
+    /// One stored Task attached to the Spec, claiming no story.
     fn task(id: u64, spec_id: u64) -> Ticket {
         Ticket::new(
             ticket(id),
@@ -863,7 +861,7 @@ mod graph_rules {
             )
             .unwrap_err(),
             GraphProposalError::EmptyTicketSet,
-            "a graph of no Tickets is not the Spec's complete graph (DR-PS-16)"
+            "a graph of no Tickets is not the Spec's complete graph"
         );
     }
 
@@ -910,7 +908,7 @@ mod graph_rules {
                     to: ticket(1)
                 }
             },
-            "a proposed cycle is refused before any human sees it (DR-DE-02)"
+            "a proposed cycle is refused before any human sees it"
         );
         assert_eq!(
             recorded(
@@ -1012,7 +1010,7 @@ mod graph_rules {
             &scope(),
             &attached,
         )
-        .expect("every gate holds (DR-PS-17)");
+        .expect("every gate holds");
     }
 
     #[test]
@@ -1337,7 +1335,7 @@ mod graph_rules {
             )
             .unwrap_err(),
             GraphApprovalRefusal::NotGranular { ticket: ticket(1) },
-            "a slice of nothing this version claims is not granular (DR-TK-04)"
+            "a slice of nothing this version claims is not granular"
         );
     }
 
@@ -1365,7 +1363,7 @@ mod graph_rules {
             )
             .unwrap_err(),
             GraphApprovalRefusal::NotVerifiable { ticket: ticket(2) },
-            "an unqualified Bug carries no criteria and no Verification Steps (DR-TK-09)"
+            "an unqualified Bug carries no criteria and no Verification Steps"
         );
     }
 
@@ -1391,7 +1389,7 @@ mod graph_rules {
             GraphApprovalRefusal::Uncovered {
                 stories: vec![story(1, 2), story(1, 3)]
             },
-            "every gap is listed in scope order (DR-PS-14)"
+            "every gap is listed in scope order"
         );
         assert_eq!(refusal.uncovered(), [story(1, 2), story(1, 3)].as_slice());
         assert_eq!(
@@ -1419,7 +1417,7 @@ mod graph_rules {
             &scope(),
             &attached,
         )
-        .expect("a story needs one claim from any Ticket in the graph (DR-PS-14)");
+        .expect("a story needs one claim from any Ticket in the graph");
     }
 
     #[test]
@@ -1454,7 +1452,7 @@ mod graph_rules {
                 from: ticket(1),
                 to: ticket(2)
             }),
-            "an edge crossing out of the membership stands and cycles (DR-DE-02)"
+            "an edge crossing out of the membership stands and cycles"
         );
         // An edge the store already holds changes nothing and passes,
         // as does a graph of no edges.
@@ -1485,7 +1483,7 @@ mod graph_rules {
     fn a_longer_registered_cycle_is_refused_at_the_closing_edge() {
         // Tickets 1 and 2 sit in the graph; Ticket 9's edges cross out
         // of it — across Specs and Projects, the registered graph does
-        // not care (DR-DE-02) — and the chain 2 → 9 → 1 waits only on
+        // not care — and the chain 2 → 9 → 1 waits only on
         // the proposal's 1 → 2 to close.
         let mut registered = TicketDependencyGraph::new();
         registered
@@ -1541,7 +1539,7 @@ mod graph_rules {
                     to: ticket(2)
                 }
             },
-            "the human gate refuses a cyclic executable graph (DR-DE-02)"
+            "the human gate refuses a cyclic executable graph"
         );
         assert_eq!(
             refusal.to_string(),
@@ -1589,7 +1587,7 @@ mod graph_rules {
             .expect("the fixture edge lands");
 
         enforce_approvable(&proposal, &registered, &scope(), &attached)
-            .expect("an edge the store already holds is not a cycle (DR-DE-02)");
+            .expect("an edge the store already holds is not a cycle");
     }
 
     #[test]
@@ -1685,7 +1683,7 @@ mod graph_rules {
                 ticket: ticket(2),
                 name: "spare".to_owned()
             },
-            "a retired entry is out of the assignable catalogue (DR-EP-05)"
+            "a retired entry is out of the assignable catalogue"
         );
         assert_eq!(
             refusal.to_string(),

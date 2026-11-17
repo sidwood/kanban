@@ -1,16 +1,15 @@
-//! The Ticket dependency rules (CONTEXT.md, DR-DE-02, DR-DE-03,
-//! DR-DE-04): dependency edges may cross Specs and registered
-//! Projects, cycles are rejected, unregistered waiting work is
+//! The Ticket dependency rules (CONTEXT.md): dependency edges may
+//! cross Specs and registered Projects, cycles are rejected, unregistered waiting work is
 //! representable only as an explicit external blocker, and readiness
 //! is a computed projection over those edges — it never mutates
 //! state. Unlike a Plan's Spec edges, which are legal only inside one
-//! Plan (DR-DE-01), a Ticket edge carries no membership rule of its
+//! Plan, a Ticket edge carries no membership rule of its
 //! own here: an edge is legal between any two Tickets, and the
 //! application layer registers it only between two Tickets that
-//! exist, which is what makes a dependency "registered"
-//! (DR-DE-02). Unregistered waiting work has no edge form at all —
+//! exist, which is what makes a dependency "registered".
+//! Unregistered waiting work has no edge form at all —
 //! the type names a Ticket — so it can only be recorded as an
-//! [`ExternalBlocker`] (DR-DE-04).
+//! [`ExternalBlocker`].
 
 use std::fmt;
 
@@ -24,7 +23,7 @@ pub enum DependencyError {
     /// The edge already exists.
     DuplicateEdge,
     /// Adding the edge would close a cycle, and cycles are never
-    /// approved (DR-DE-02).
+    /// approved.
     Cycle {
         /// The endpoint that must land first.
         from: TicketId,
@@ -58,7 +57,7 @@ impl std::error::Error for DependencyError {}
 
 /// One dependency edge between Tickets: `from` must land before `to`
 /// may begin. The edge carries no Project or Spec of its own — it is
-/// legal across both (DR-DE-02) — so the identities alone name it.
+/// legal across both — so the identities alone name it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct TicketDependency {
     from: TicketId,
@@ -112,7 +111,7 @@ impl TicketDependencyGraph {
 
     /// Add an edge: `from` must land before `to` may begin. A
     /// self-edge, a duplicate, or an edge that would close a cycle is
-    /// refused (DR-DE-02).
+    /// refused.
     pub fn add(&mut self, from: TicketId, to: TicketId) -> Result<(), DependencyError> {
         if from == to {
             return Err(DependencyError::SelfEdge);
@@ -217,7 +216,7 @@ impl fmt::Display for ExternalBlockerId {
     }
 }
 
-/// A validated external blocker description (DR-DE-04): what the
+/// A validated external blocker description: what the
 /// Ticket is waiting on, held by no registered Ticket.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockerDescription(String);
@@ -240,7 +239,7 @@ impl BlockerDescription {
 }
 
 /// One explicit external blocker: the unregistered work a Ticket
-/// waits on, named in prose because no Ticket carries it (DR-DE-04).
+/// waits on, named in prose because no Ticket carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExternalBlocker {
     id: ExternalBlockerId,
@@ -304,14 +303,14 @@ pub enum ReadinessBlocker {
         /// The edge and the blocker's state.
         waiting: DependencyState,
     },
-    /// An explicit external blocker (DR-DE-04).
+    /// An explicit external blocker.
     External {
         /// The recorded blocker.
         blocker: ExternalBlocker,
     },
 }
 
-/// The computed readiness of one Ticket (DR-DE-03): the projection of
+/// The computed readiness of one Ticket: the projection of
 /// its dependencies and external blockers, and nothing else. It never
 /// mutates state; the lifecycle slice decides what a Ticket may do
 /// with it.
@@ -346,7 +345,7 @@ pub struct ReadinessInputs<'a> {
 }
 
 /// Compute one Ticket's readiness from its dependencies and external
-/// blockers (DR-DE-03). A dependency blocks until its blocker has
+/// blockers. A dependency blocks until its blocker has
 /// landed; an external blocker blocks until it is removed; with
 /// neither, the Ticket is ready.
 pub fn compute_readiness(inputs: ReadinessInputs<'_>) -> Readiness {
@@ -384,8 +383,8 @@ mod dependency_rules {
     fn edges_join_tickets_across_any_spec_and_project() {
         // Tickets 1 and 4 belong to one Project, 7 to another, and the
         // edges name different Specs of each. A Ticket edge carries
-        // no membership rule (DR-DE-02), unlike a Plan's Spec edges
-        // (DR-DE-01): the graph accepts both directions across the
+        // no membership rule, unlike a Plan's Spec edges:
+        // the graph accepts both directions across the
         // boundary.
         let mut graph = TicketDependencyGraph::new();
 

@@ -1,15 +1,15 @@
-//! The Schedule rules (CONTEXT.md, DR-SA-01 to DR-SA-06): a Schedule
+//! The Schedule rules (CONTEXT.md): a Schedule
 //! holds one-time activation or cron, the timezone it lives in, the
 //! Execution Profile eligible once it fires, and its next activation
-//! (DR-SA-01). Scheduled means qualified but unavailable until
-//! activation (DR-SA-02); a one-time activation makes the existing
-//! Ticket it holds ready through the lifecycle's own gates (DR-SA-03),
+//!Scheduled means qualified but unavailable until
+//! activation; a one-time activation makes the existing
+//! Ticket it holds ready through the lifecycle's own gates,
 //! and Implementation and Bug Tickets accept one-time schedules only
-//! (DR-SA-05). Recurring occurrence minting, missed-run policy, and
-//! DST visibility are KAN-T54's and KAN-T55's; this module owns the
+//!Recurring occurrence minting, missed-run policy, and
+//! DST visibility have their own modules; this module owns the
 //! carried shape and the one-time firing rule the core service's
 //! scheduler drives — including the overdue pass after a restart
-//! (DR-SA-06). Time arrives as values: the domain owns no clock, and
+//!Time arrives as values: the domain owns no clock, and
 //! `now` reaches these rules as a stored-shape instant.
 
 use std::fmt;
@@ -78,11 +78,11 @@ impl ScheduleState {
     }
 }
 
-/// The IANA zone name a Schedule lives in (DR-SA-01): `UTC`,
+/// The IANA zone name a Schedule lives in: `UTC`,
 /// `Europe/Amsterdam`, `America/Argentina/Buenos_Aires`. The domain
 /// validates the zone's name shape; resolving it to offsets and DST
-/// rules is the visibility slice KAN-T55 owns, so no offset lookup
-/// happens here.
+/// rules belongs to the timezone visibility slice, so no offset
+/// lookup happens here.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Timezone(String);
 
@@ -127,10 +127,10 @@ impl fmt::Display for Timezone {
 }
 
 /// The five-field cron expression a recurring Schedule carries
-/// (DR-SA-01): minute, hour, day of month, month, day of week. This
+///minute, hour, day of month, month, day of week. This
 /// slice validates the expression's shape alone; evaluating it — the
-/// next-activation computation and the occurrence minting — is
-/// KAN-T54's and KAN-T55's.
+/// next-activation computation and the occurrence minting — has its
+/// own module.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct CronExpression(String);
 
@@ -167,8 +167,9 @@ impl fmt::Display for CronExpression {
     }
 }
 
-/// What a Schedule waits on (DR-SA-01): one absolute activation
-/// instant, or a cron expression whose occurrences KAN-T54 mints.
+/// What a Schedule waits on: one absolute activation
+/// instant, or a cron expression whose occurrences the recurrence
+/// module mints.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ScheduleTrigger {
     /// Fire once at the stored UTC activation instant.
@@ -183,7 +184,7 @@ pub enum ScheduleTrigger {
     },
 }
 
-/// What one fired one-time activation did to its Ticket (DR-SA-03).
+/// What one fired one-time activation did to its Ticket.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Activation {
     /// The Ticket moved to ready.
@@ -195,10 +196,10 @@ pub enum Activation {
 
 /// One Schedule: the existing Ticket it holds, its trigger, its
 /// timezone, its eligible Execution Profile, and its next activation
-/// (DR-SA-01). For a one-time Schedule the next activation is the
+///For a one-time Schedule the next activation is the
 /// activation itself; for a recurring one it is the computed instant
-/// the caller supplies, because the computation is KAN-T55's pure
-/// function, not the constructor's.
+/// the caller supplies, because the computation is a pure function
+/// elsewhere, not the constructor's.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Schedule {
     id: Option<ScheduleId>,
@@ -213,7 +214,7 @@ pub struct Schedule {
 impl Schedule {
     /// Assemble one waiting one-time Schedule, normalising the
     /// activation instant to the stored UTC shape. Its next activation
-    /// is its activation (DR-SA-01).
+    /// is its activation.
     pub fn one_time(
         ticket: TicketId,
         activation: impl Into<String>,
@@ -238,7 +239,8 @@ impl Schedule {
 
     /// Assemble one waiting recurring Schedule around a five-field
     /// cron expression, carrying the next activation the caller
-    /// computed for it. Occurrence minting is KAN-T54's; the shape is
+    /// computed for it. Occurrence minting has its own module; the shape
+    /// is
     /// rule-valid now.
     pub fn recurring(
         ticket: TicketId,
@@ -288,7 +290,7 @@ impl Schedule {
         self.id
     }
 
-    /// The existing Ticket this Schedule holds (DR-SA-03).
+    /// The existing Ticket this Schedule holds.
     pub fn ticket(&self) -> TicketId {
         self.ticket
     }
@@ -327,7 +329,7 @@ impl Schedule {
     }
 
     /// Whether the Schedule's activation has come due at `now`
-    /// (DR-SA-02, DR-SA-06): a waiting Schedule is due from its
+    ///a waiting Schedule is due from its
     /// activation instant onward — an overdue Schedule stays due until
     /// it fires — and a fired one is due never again.
     pub fn is_due(&self, now: &str) -> bool {
@@ -339,11 +341,11 @@ impl Schedule {
 
     /// Fire the one-time activation: make the Ticket it holds ready
     /// through the lifecycle's own transition table and gates
-    /// (DR-SA-03), the way the core service's scheduler does
-    /// (DR-SA-06). Scheduled work becomes ready; work that already
+    ///the way the core service's scheduler does
+    ///Scheduled work becomes ready; work that already
     /// circulated spends the Schedule without moving; work a readiness
     /// still holds back refuses and waits for a later tick; recurring
-    /// Schedules mint occurrences in KAN-T54, never here.
+    /// Schedules mint occurrences elsewhere, never here.
     pub fn activate(
         &self,
         ticket: &mut Ticket,
@@ -369,7 +371,7 @@ impl Schedule {
     }
 }
 
-/// Whether `kind` of Ticket accepts `trigger` (DR-SA-05): every kind
+/// Whether `kind` of Ticket accepts `trigger`: every kind
 /// accepts one-time schedules; only a Task carries a recurring one,
 /// because recurring activations mint fresh Task occurrences.
 pub fn accepts(kind: TicketKind, trigger: &ScheduleTrigger) -> Result<(), ScheduleError> {
@@ -411,13 +413,13 @@ pub enum ScheduleError {
         /// The profile refusal.
         source: ProfileError,
     },
-    /// A recurring Schedule serves Task Tickets alone (DR-SA-05).
+    /// A recurring Schedule serves Task Tickets alone.
     RecurringNotSupported {
         /// The kind that accepts one-time schedules only.
         kind: TicketKind,
     },
     /// A recurring Schedule was asked for one-time activation;
-    /// occurrence minting is KAN-T54's.
+    /// occurrence minting is another module's.
     NotOneTime,
     /// A terminal Ticket accepts no activation.
     TerminalTicket,
@@ -659,7 +661,7 @@ mod schedule_rules {
         assert_eq!(
             schedule.next_activation(),
             ACTIVATION,
-            "a one-time schedule's next activation is its activation (DR-SA-01)"
+            "a one-time schedule's next activation is its activation"
         );
         assert_eq!(schedule.state(), ScheduleState::Waiting);
         assert_eq!(schedule.ticket(), TicketId::new(1));
@@ -825,7 +827,7 @@ mod schedule_rules {
 
         assert!(
             !schedule.is_due("2026-09-10T08:59:59.999Z"),
-            "before its activation the Ticket stays unavailable (DR-SA-02)"
+            "before its activation the Ticket stays unavailable"
         );
         assert!(
             schedule.is_due(ACTIVATION),
@@ -833,7 +835,7 @@ mod schedule_rules {
         );
         assert!(
             schedule.is_due("2026-09-11T00:00:00.000Z"),
-            "an overdue schedule stays due until it fires (DR-SA-06)"
+            "an overdue schedule stays due until it fires"
         );
 
         let fired = schedule.fired();
@@ -866,11 +868,15 @@ mod schedule_rules {
             .expect("a due one-time activation makes the Ticket ready");
 
         assert_eq!(outcome, Activation::BecameReady);
-        assert_eq!(chore.state(), TicketState::Ready, "DR-SA-03");
+        assert_eq!(
+            chore.state(),
+            TicketState::Ready,
+            "a due activation makes the Ticket ready"
+        );
         assert_eq!(chore.version(), 2, "the applied move counts");
 
         // One-time activation serves every kind: a qualified Bug the
-        // schedule command held (DR-SA-05) activates the same way.
+        // schedule command held activates the same way.
         let mut defect = ticket_of(qualified_bug_body(), TicketState::Scheduled);
         let outcome = schedule
             .activate(&mut defect, &clear())
@@ -952,7 +958,7 @@ mod schedule_rules {
             assert_eq!(
                 accepts(kind, &recurring).unwrap_err(),
                 ScheduleError::RecurringNotSupported { kind },
-                "DR-SA-05"
+                "Implementation and Bug Tickets reject recurring Schedules"
             );
         }
         assert_eq!(
@@ -978,7 +984,7 @@ mod schedule_rules {
         assert_eq!(
             recurring.activate(&mut chore, &clear()).unwrap_err(),
             ScheduleError::NotOneTime,
-            "recurring activations mint occurrences in KAN-T54"
+            "recurring activations do not fire directly; the recurrence module mints"
         );
         assert_eq!(
             ScheduleError::NotOneTime.to_string(),

@@ -1,12 +1,12 @@
-//! Guarded branch-clone rules (KAN-S6-US4). Creating and removing
+//! Guarded branch-clone rules. Creating and removing
 //! branch clones goes through the fleet's `git bc-add` family — the
-//! only sanctioned clone mechanism (DR-LW-09) — and Kanban refuses
+//! only sanctioned clone mechanism — and Kanban refuses
 //! conflicting paths, branches, and Lane assignments before anything
-//! is invoked (DR-LW-10). The rules here are pure: they decide, from
+//! is invoked. The rules here are pure: they decide, from
 //! registered Workspace facts and whatever filesystem facts a caller
 //! hands them as values, whether a guarded command may proceed, and
 //! they name the conflict when it may not. Paths arrive as the
-//! filesystem identities the application layer resolved (KAN-T122);
+//! filesystem identities the application layer resolved;
 //! no rule here reads a filesystem.
 
 use std::fmt;
@@ -41,7 +41,7 @@ impl WorkspaceCloneFacts {
 }
 
 /// Why a guarded clone command was refused. Every variant names the
-/// conflict it refused (DR-LW-10).
+/// conflict it refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CloneConflict {
     /// The target path is the Project's Seed Workspace path, which a
@@ -220,7 +220,7 @@ fn normalised_path_form(path: &str) -> String {
     }
 }
 
-/// Decide whether a guarded create may proceed (DR-LW-10). The path is
+/// Decide whether a guarded create may proceed. The path is
 /// judged first — against the Project's declared Seed path, then every
 /// registered Workspace, then the filesystem itself: `target_exists`
 /// arrives as a fact because the guard is pure and reads no disk, and
@@ -230,7 +230,7 @@ fn normalised_path_form(path: &str) -> String {
 /// every non-retired Workspace's observed checkout: a retired record
 /// keeps history, not a live execution slot, so it blocks no branch.
 /// Every path arrives as the filesystem identity the application
-/// layer resolved (KAN-T122): a case or symlink alias of the Seed
+/// layer resolved: a case or symlink alias of the Seed
 /// Workspace or a registered Workspace shares one identity with the
 /// path it aliases, a destination that does not exist yet arrives
 /// resolved through its parent with its leaf case-folded, and a
@@ -281,11 +281,11 @@ pub fn clone_create_conflict(
     })
 }
 
-/// Decide whether a guarded remove of `target` may proceed (DR-LW-10).
+/// Decide whether a guarded remove of `target` may proceed.
 /// The Seed is never a branch clone, and a Workspace an active Lane
 /// claims is never removed underneath it. A retired record blocks
 /// nothing: removal is the operator's explicit action and the record
-/// survives it (DR-LW-11).
+/// survives it.
 pub fn clone_remove_conflict(target: &WorkspaceCloneFacts) -> Option<CloneConflict> {
     if target.is_seed {
         return Some(CloneConflict::SeedWorkspace {

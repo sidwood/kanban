@@ -1,20 +1,20 @@
-//! Recovery resume custody (KAN-T142, KAN-S13-US1): whether one
+//! Recovery resume custody: whether one
 //! existing Run attempt may still be resumed under the authority it
 //! already holds. Resume continues a frozen attempt rather than
 //! starting a new one, so it is not ordinary execution admission
-//! (KAN-S9) and answers none of admission's queue, readiness, or
+//! and answers none of admission's queue, readiness, or
 //! graph questions — a Ticket that is merely blocked, parked, or
 //! unready still has an attempt worth reconnecting to. What it does
 //! answer is whether the work it would continue is still the work
 //! the operator wants: the terminal Ticket states and the archived
 //! Project are the same ones every other command refuses further
-//! change from (DR-LC-02, DR-AE-08), and an attempt that was
+//! change from, and an attempt that was
 //! superseded, already submitted, closed, or stripped of its
 //! authority has nothing left to resume.
 //!
 //! A refusal is the whole outcome. Nothing here moves a Ticket, and
 //! no resume summary stands in for the audited emergency override
-//! that alone reaches past a terminal state (DR-LC-10).
+//! that alone reaches past a terminal state.
 
 use std::fmt;
 
@@ -45,7 +45,7 @@ pub struct ResumeCustody {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResumeRefusal {
     ArchivedProject,
-    /// Cancelled and superseded are terminal (DR-LC-02); neither
+    /// Cancelled and superseded are terminal; neither
     /// resumes.
     TerminalTicket {
         state: TicketState,

@@ -1,11 +1,11 @@
-//! The operator's shell preferences (KAN-S5-US1, KAN-S5-US3): how the
+//! The operator's shell preferences: how the
 //! surface is arranged rather than what the work is — whether the
 //! navigation rail stands open, and which board columns are collapsed
 //! to their rail in each scope. These are per-operator data in the
 //! authoritative store, not browser state: the arrangement survives a
 //! reload, a new window, and a cleared browser origin, because the
 //! core holds it. A Saved View owns which columns are *hidden* and
-//! which groups are open (DR-BP-05); collapse is not a view's, so it
+//! which groups are open; collapse is not a view's, so it
 //! lives here beside the rail.
 //!
 //! The one rule the record carries is that both sets are canonical: a

@@ -1,5 +1,5 @@
 //! Workspace entities: registered working copies with observed git
-//! state and closed health vocabulary (KAN-S6-US1).
+//! state and closed health vocabulary.
 
 use std::fmt;
 
@@ -28,7 +28,7 @@ impl fmt::Display for WorkspaceId {
     }
 }
 
-/// The closed health vocabulary for a Workspace (DR-LW-04).
+/// The closed health vocabulary for a Workspace.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkspaceHealth {
     /// Clean, unassigned, present, and not retired.
@@ -43,7 +43,7 @@ pub enum WorkspaceHealth {
     Retired,
     /// Present, but the last git status read could not complete. The
     /// tree claims neither clean nor dirty; the observation itself
-    /// failed (KAN-T99).
+    /// failed.
     Unobserved,
 }
 
@@ -75,7 +75,7 @@ impl WorkspaceHealth {
 }
 
 /// What a Workspace's HEAD is attached to: a named branch, or the
-/// explicit detached state (DR-LW-05). Git reports a detached HEAD as
+/// explicit detached state. Git reports a detached HEAD as
 /// the literal `HEAD`; that string is an artifact, never a branch
 /// name, so it maps onto the closed detached state.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -440,7 +440,7 @@ impl Workspace {
         }
     }
 
-    /// Evaluate reuse from the recorded facts (DR-LW-06): the
+    /// Evaluate reuse from the recorded facts: the
     /// observed tree state, the Lane assignment, retirement, and the
     /// unlanded-commit guard. An undecided guard counts as unlanded
     /// work, so reuse stays refused until git proves the tree landed.
@@ -454,7 +454,7 @@ impl Workspace {
         })
     }
 
-    /// Mirror a Lane's claim onto the Workspace (DR-LW-03, DR-LW-04):
+    /// Mirror a Lane's claim onto the Workspace:
     /// the durable lane pointer moves and health recomputes from the
     /// recorded facts, so an observed Workspace becomes assigned the
     /// moment a Lane holds it. Git facts never change here; a Lane
@@ -761,8 +761,7 @@ mod workspace_health {
 }
 
 /// The inputs the reuse rule needs: the durable lifecycle flags, the
-/// observed tree state, and the unlanded-commit guard's verdict
-/// (DR-LW-06).
+/// observed tree state, and the unlanded-commit guard's verdict.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReuseInputs {
     /// Retirement removes a Workspace from reuse for good.
@@ -779,7 +778,7 @@ pub struct ReuseInputs {
 }
 
 /// The reuse verdict with every named condition evaluated and
-/// reported (DR-LW-06).
+/// reported.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReuseEvaluation {
     reusable: bool,
@@ -811,7 +810,7 @@ impl ReuseEvaluation {
     }
 }
 
-/// Evaluate reuse (DR-LW-06): a Workspace is reusable only when
+/// Evaluate reuse: a Workspace is reusable only when
 /// clean, unassigned, and free of unique unlanded commits. Each
 /// condition is evaluated whatever the others say, and a retired or
 /// missing record is never reusable.

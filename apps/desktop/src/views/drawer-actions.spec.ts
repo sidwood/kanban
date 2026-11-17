@@ -1121,6 +1121,15 @@ describe('the human review decision in the drawer', () => {
       'Human slot 72',
     )
     expect(issued(state, 'review.human.submit')).toEqual([])
+    expect(state.reviews.history(8).attempts).toEqual([])
+  })
+
+  it('offers no decision when the core holds no human slot waiting', async () => {
+    const state = harness({ tickets: [implementation()] })
+    await openDrawer(state)
+
+    expect(document.querySelector('[data-testid="drawer-review-decision"]')).toBeNull()
+    expect(document.querySelector('[data-testid="review-decision"]')).toBeNull()
   })
 
   it('Approve sends the review version, the review, the slot, the tip, and the summary', async () => {
@@ -1145,6 +1154,42 @@ describe('the human review decision in the drawer', () => {
     ])
     expect(document.querySelector('[data-testid="drawer-action-error"]')).toBeNull()
     expect(state.reviews.get(55).status).toBe('approved')
+  })
+
+  it('a review decision without a summary is never sent', async () => {
+    const state = harness({ tickets: [implementation()], reviews: [review] })
+    await openDrawer(state)
+
+    await click('drawer-review-decision')
+    expect(submitButton('review-decision-submit').disabled).toBe(true)
+    await submitForm('review-decision')
+    await forceClick('review-decision-submit')
+
+    expect(issued(state, 'review.human.submit')).toEqual([])
+    expect(document.querySelector('[data-testid="review-decision-incomplete"]')?.textContent).toContain(
+      'a summary',
+    )
+  })
+
+  it('a landed approval shows the new attempt and clears revalidation', async () => {
+    const solo: ReviewExecutionRecord = {
+      ...review,
+      stages: [{ index: 0, status: 'waiting', slots: [humanSlot(72)] }],
+    }
+    const state = harness({ tickets: [implementation()], reviews: [solo] })
+    await openDrawer(state)
+    expect(document.querySelector('[data-testid="drawer-review-attempt-1"]')).toBeNull()
+    expect(document.querySelector('[data-testid="drawer-review-revalidation"]')).toBeNull()
+
+    await click('drawer-review-decision')
+    await type('review-decision-summary', 'The slice holds; the gates are green.')
+    await click('review-decision-submit')
+
+    expect(document.querySelector('[data-testid="drawer-review-attempt-1"]')?.textContent).toContain(
+      'approved',
+    )
+    expect(document.querySelector('[data-testid="drawer-review-revalidation"]')).toBeNull()
+    expect(document.querySelector('[data-testid="drawer-action-error"]')).toBeNull()
   })
 
   it('after a verdict lands the issue panel reads the issue again and saves at the version it reads', async () => {
@@ -1305,6 +1350,59 @@ describe('the human review decision in the drawer', () => {
     ])
     expect(document.querySelector('[data-testid="drawer-action-error"]')).toBeNull()
     expect(state.reviews.get(55).status).toBe('rejected')
+  })
+
+  it('never sends a rejection that lacks a blocking in-scope finding', async () => {
+    const state = harness({ tickets: [implementation()], reviews: [review] })
+    await openDrawer(state)
+
+    await click('drawer-review-decision')
+    await type('review-decision-summary', 'This needs work.')
+    await click('review-decision-reject')
+    expect(submitButton('review-decision-submit').disabled).toBe(true)
+    await submitForm('review-decision')
+
+    await type('review-finding-severity', 'p3')
+    await type('review-finding-summary', 'A label reads oddly.')
+    await type('review-finding-evidence', 'The panel shows it.')
+    await type('review-finding-location', 'review panel')
+    await type('review-finding-resolution', 'Reword the label.')
+
+    expect(document.querySelector('[data-testid="review-decision-incomplete"]')?.textContent).toContain(
+      'in-scope P0 to P2 finding',
+    )
+    expect(submitButton('review-decision-submit').disabled).toBe(true)
+    await submitForm('review-decision')
+    await forceClick('review-decision-submit')
+    expect(issued(state, 'review.human.submit')).toEqual([])
+  })
+
+  it('a landed rejection shows the new attempt and the revalidation the gate needs', async () => {
+    const solo: ReviewExecutionRecord = {
+      ...review,
+      stages: [{ index: 0, status: 'waiting', slots: [humanSlot(72)] }],
+    }
+    const state = harness({ tickets: [implementation()], reviews: [solo] })
+    await openDrawer(state)
+    expect(document.querySelector('[data-testid="drawer-review-revalidation"]')).toBeNull()
+
+    await click('drawer-review-decision')
+    await type('review-decision-summary', 'The landing path is unguarded.')
+    await click('review-decision-reject')
+    await type('review-finding-severity', 'p1')
+    await type('review-finding-summary', 'Landing drops the integration branch.')
+    await type('review-finding-evidence', 'The landing log names the drop.')
+    await type('review-finding-location', 'crates/kanban-app/src/landing.rs:88')
+    await type('review-finding-resolution', 'Guard the branch before the merge.')
+    await click('review-decision-submit')
+
+    expect(document.querySelector('[data-testid="drawer-review-attempt-1"]')?.textContent).toContain(
+      'failed',
+    )
+    expect(document.querySelector('[data-testid="drawer-review-revalidation"]')?.textContent).toContain(
+      'revalidation',
+    )
+    expect(document.querySelector('[data-testid="drawer-action-error"]')).toBeNull()
   })
 
   it('offers no decision for a human slot in a stage the core has not reached', async () => {

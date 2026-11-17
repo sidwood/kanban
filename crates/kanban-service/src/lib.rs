@@ -1140,8 +1140,8 @@ mod tests {
     /// A pre-scheme row seeded in the durable store —
     /// aggregate and body, no operation — fails closed after a real
     /// core restart, on the real SQLite file, while the modern row
-    /// recorded beside it still replays (AC3) and the ambiguous row
-    /// survives every refusal for audit (AC1).
+    /// recorded beside it still replays and the ambiguous row
+    /// survives every refusal for audit.
     #[test]
     fn a_legacy_outcome_fails_closed_across_a_durable_restart() {
         use rusqlite::params;

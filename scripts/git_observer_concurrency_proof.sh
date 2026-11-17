@@ -2,8 +2,8 @@
 # Prove kanban-service git observer gates stay deterministic under the
 # reviewer's stress shape: eight parallel groups of five runs plus a
 # loaded two-hundred-iteration loop, all beside an unrelated Cargo
-# process that keeps re-acquiring the shared build lock (KAN-T31
-# bounce 2; hermetic per KAN-T96).
+# process that keeps re-acquiring the shared build lock. Every run
+# works in its own scratch directories.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"

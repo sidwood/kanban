@@ -1,4 +1,4 @@
-# Application-repository-owned CI gates (KAN-T102): pull requests and
+# Application-repository-owned CI gates: pull requests and
 # main run the repository gate `just check` — formatting, lint, tests,
 # contract regeneration, spelling, and diff checks — and nothing else.
 # There is deliberately no secret, publication, packaging, or planning
@@ -47,7 +47,7 @@ jobs:
       # The run commands below are the workflow command matrix. Keep
       # them single-line: scripts/check_ci_matrix.sh extracts and
       # re-runs them from a fresh checkout. `just check` needs no
-      # packaging (KAN-T64), Apple membership, or release credential.
+      # packaging, Apple membership, or release credential.
       # The runner image ships rustup without the format and lint
       # components; a Homebrew Rust has them and no rustup, so only
       # ensure them when rustup manages the toolchain. `just check`

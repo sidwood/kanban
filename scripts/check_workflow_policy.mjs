@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Prove the CI workflow keeps the least-privilege promises KAN-T102
-// made: immutable, documented action pins; read-only permissions; no
+// Prove the CI workflow keeps its least-privilege promises:
+// immutable, documented action pins; read-only permissions; no
 // secret, token, publication, privileged-event, or planning-artifact
 // path; and locked dependency installation.
 //
@@ -59,7 +59,8 @@ const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: '
 process.chdir(root)
 
 // The only third-party actions the CI is allowed to run. Publication
-// and artifact actions are deliberately absent: KAN-T103 owns previews.
+// and artifact actions are deliberately absent: previews belong to
+// another pipeline.
 const allowedActions = ['actions/checkout', 'actions/setup-node', 'pnpm/action-setup']
 
 // The only GitHub expressions the CI is allowed to evaluate, written in

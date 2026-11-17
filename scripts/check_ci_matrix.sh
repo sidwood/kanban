@@ -3,8 +3,8 @@
 # checkout: clone the repository, overlay the working tree so the tree
 # about to be committed is judged, assert no ignored temp/ planning
 # directory exists, then run every `run:` command from the workflow
-# verbatim and in order. This proves KAN-T102-AC6: the gates have no
-# hidden dependency on local planning artifacts.
+# verbatim and in order, proving the gates have no hidden dependency
+# on local planning artifacts.
 #
 # The workflow's `uses:` steps (checkout, pnpm, Node) only prepare
 # tools on GitHub; this script requires those tools on PATH instead

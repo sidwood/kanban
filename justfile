@@ -139,7 +139,7 @@ check-workflows: need-web
     scripts/check_workflow_policy.mjs
 
 # Re-run the CI workflow's command matrix from a fresh checkout with
-# no temp/ directory (the KAN-T102 proof). Heavy and recursive in
+# no temp/ directory (the fresh-checkout proof). Heavy and recursive in
 # `just check`, which it runs itself, so it is an on-demand audit.
 check-ci-matrix:
     scripts/check_ci_matrix.sh

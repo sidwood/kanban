@@ -133,6 +133,18 @@ describe('board cards', () => {
     }
   })
 
+  it('names each card by its title, adding the state where its column holds several', async () => {
+    const { wrapper } = await mounted()
+
+    const cards = wrapper.findAll('[data-testid^="kanban-card-"]')
+    expect(cards.map((card) => card.element.tagName)).toEqual(['ARTICLE', 'ARTICLE', 'ARTICLE'])
+    expect(cards.map((card) => card.attributes('aria-label'))).toEqual([
+      'Archive the old exports, Ready',
+      'Serve the lifecycle command surface',
+      'Clone guard misses a dirty tree, Approved',
+    ])
+  })
+
   it('shows Linear priority chips on every card', async () => {
     const { wrapper } = await mounted()
 
@@ -259,6 +271,21 @@ describe('board card priority and milestone chips', () => {
     expect(chip(wrapper, 'priority', 7).exists()).toBe(true)
     expect(chip(wrapper, 'spec', 7).exists()).toBe(false)
     expect(wrapper.get('[data-testid="kanban-card-7"]').text()).not.toContain('Milestone')
+  })
+})
+
+describe('board card labels', () => {
+  it('lists the labels in the order the issue gives them', async () => {
+    const { wrapper } = await mounted({
+      tickets: [ticket({ id: 7, number: 12 })],
+      override: answeringIssue(() =>
+        Promise.resolve(issueRecord({ labels: ['Queued', 'Alpha', 'Urgent fix'] })),
+      ),
+    })
+
+    expect(
+      wrapper.findAll('[data-testid="card-chips-7"] li').map((chip) => chip.text()),
+    ).toEqual(['PriorityMedium', 'StateReady', 'LabelQueued', 'LabelAlpha', 'LabelUrgent fix'])
   })
 })
 

@@ -147,13 +147,17 @@ check-ci-matrix:
 # Run the core and the desktop app for development. The shell starts
 # the core on demand, on this checkout's own data directory, and
 # quitting the window leaves it running; `just stop-core` stops it.
+# Each run serves the web app on a free port of its own, so two
+# checkouts can run at once: the port goes to Vite and to the shell in
+# one configuration override (scripts/dev_port.py).
 dev: need-rust need-web
     #!/usr/bin/env bash
     set -euo pipefail
     mkdir -p "{{dev_data_dir}}"
     export KANBAN_DEV_DATA_DIR="{{dev_data_dir}}"
     cargo build -p kanban-service -p kanban-mcp
-    pnpm --filter desktop dev
+    dev_config="$(python3 scripts/dev_port.py)"
+    pnpm --filter desktop exec tauri dev --config "$dev_config"
 
 # Stop the core this checkout's development session started: the one
 # serving its own data directory, through the core's own stop request.
@@ -162,10 +166,11 @@ stop-core:
     python3 scripts/stop_core.py "{{dev_data_dir}}"
 
 # Prove the development recipes keep a session to its own data
-# directory, and that stop-core stops only the core serving it.
+# directory and its own dev-server port, and that stop-core stops only
+# the core serving that directory.
 check-dev-session: need-rust
     cargo build --quiet -p kanban-fake-core --bin fake-core
-    python3 -m unittest scripts.test_dev_session scripts.test_stop_core -v
+    python3 -m unittest scripts.test_dev_session scripts.test_dev_port scripts.test_stop_core -v
 
 # Personal macOS artifacts; native packaging is deliberately outside CI.
 [positional-arguments]

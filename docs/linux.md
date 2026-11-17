@@ -144,12 +144,15 @@ and refuses to start a core when `KANBAN_DEV_DATA_DIR` is unset or not an
 absolute path. `pnpm --filter desktop run build` produces the web bundle and
 Tauri binary only; it does not compile `kanban-service`.
 
-To launch the debug shell on a desktop session with WebKitGTK without
-`just dev`, name a data directory of your own:
+`just dev` also gives each run a free dev-server port. To launch the debug
+shell on a desktop session with WebKitGTK without `just dev`, name a data
+directory of your own and take the same port override, from the repository
+root:
 
 ```bash
 cargo build -p kanban-service -p kanban-mcp
-KANBAN_DEV_DATA_DIR=/absolute/path/to/dev-data pnpm --filter desktop dev
+export KANBAN_DEV_DATA_DIR=/absolute/path/to/dev-data
+pnpm --filter desktop exec tauri dev --config "$(python3 scripts/dev_port.py)"
 ```
 
 The shell starts `kanban-service` on demand against that data directory and

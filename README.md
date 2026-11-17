@@ -18,7 +18,8 @@ Requires Rust, Node.js, pnpm, `just`, and `pre-commit` on `PATH`.
   including a generated file nobody committed.
 - `just build` — debug builds of the core and the desktop app.
 - `just dev` — run the core and the desktop app on this checkout's own
-  data directory (see below).
+  data directory (see below), with the web app served on a free port
+  chosen for that run, so two checkouts can run at once.
 - `just stop-core` — stop the core this checkout's `just dev` session
   started: the one serving `temp/dev-data`, asked through the core's own
   stop request. No other core is touched, and it succeeds when none runs.

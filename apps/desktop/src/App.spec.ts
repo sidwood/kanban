@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import router from './router'
 import { kanbanTransportKey } from './core/transport'
 import { ATTENTION_POLL_MS, useShellStore } from './stores/shell'
+import { accessibleName, namesOf, roleOf } from './test/accessible'
 import { harness, ticket } from './test/shell-harness'
 import App from './App.vue'
 
@@ -13,6 +14,12 @@ import App from './App.vue'
 // reacting to the shared router under the next test's feet.
 const mounted: VueWrapper[] = []
 let pinia: Pinia
+
+// What a screen reader gets from the primary rail.
+const railNavigation = (wrapper: VueWrapper): [string | null, string] => {
+  const rail = wrapper.get('[data-testid="app-rail"]').element
+  return [roleOf(rail), accessibleName(rail)]
+}
 
 async function mountApp(transport: ReturnType<typeof harness>['transport'], path = '/') {
   await router.push(path)
@@ -45,14 +52,29 @@ describe('the application shell', () => {
     const wrapper = await mountApp(harness({ tickets: [ticket()] }).transport)
 
     expect(router.currentRoute.value.path).toBe('/board')
-    expect(wrapper.find('[data-testid="app-rail"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="app-top-bar"]').exists()).toBe(true)
+    expect(railNavigation(wrapper)).toEqual(['navigation', 'Primary'])
+    expect(
+      namesOf(wrapper.get('[data-testid="app-top-bar"]').element.querySelectorAll('button, a')),
+    ).toEqual([
+      'Scope the board to a Project',
+      'Search tickets, specs and views',
+      'Service running. Open health.',
+      'Switch to the night theme',
+    ])
     expect(wrapper.find('[data-testid="brand"]').text()).toContain('Kanban')
-    expect(wrapper.find('[data-testid="kanban-board"]').exists()).toBe(true)
+    expect(
+      namesOf(wrapper.element.querySelectorAll('section[data-testid^="kanban-column-"]')),
+    ).toEqual([
+      'Backlog column, 1 ticket',
+      'Current column, 0 tickets',
+      'Review column, 0 tickets',
+      'Staged column, 0 tickets',
+      'Done column, 0 tickets',
+    ])
 
     await router.push('/attention')
     await flushPromises()
-    expect(wrapper.find('[data-testid="app-rail"]').exists()).toBe(true)
+    expect(railNavigation(wrapper)).toEqual(['navigation', 'Primary'])
     expect(wrapper.find('h1').text()).toContain('Attention')
   })
 
@@ -61,40 +83,41 @@ describe('the application shell', () => {
     const rail = wrapper.get('[data-testid="app-rail"]')
 
     expect(
-      rail.findAll('[data-testid^="rail-group-"]').map((group) => group.attributes('data-testid')),
-    ).toEqual(['rail-group-pipeline', 'rail-group-execution', 'rail-group-authoring'])
-    expect(rail.find('[data-testid="rail-group-pipeline"]').text()).toContain('Pipeline')
-    expect(rail.find('[data-testid="rail-group-execution"]').text()).toContain('Execution')
-    expect(rail.find('[data-testid="rail-group-authoring"]').text()).toContain('Authoring')
-    const links: Record<string, string> = {
-      boards: '/board',
-      attention: '/attention',
-      planning: '/planning',
-      activity: '/activity',
-      workspaces: '/workspaces',
-      profiles: '/settings/profiles',
-      projects: '/register',
-      initiatives: '/initiatives',
-      herdr: '/settings/herdr',
-      capacity: '/settings/capacity',
-      health: '/health',
-    }
-    for (const [id, href] of Object.entries(links)) {
-      expect(rail.get(`[data-testid="rail-link-${id}"]`).attributes('href'), id).toBe(href)
-    }
-    const groupOf = (id: string): string | undefined =>
-      rail
-        .findAll('[data-testid^="rail-group-"]')
-        .find((group) => group.find(`[data-testid="rail-link-${id}"]`).exists())
-        ?.attributes('data-testid')
-    expect(groupOf('boards')).toBe('rail-group-pipeline')
-    expect(groupOf('attention')).toBe('rail-group-pipeline')
-    expect(groupOf('activity')).toBe('rail-group-pipeline')
-    expect(groupOf('workspaces')).toBe('rail-group-execution')
-    expect(groupOf('profiles')).toBe('rail-group-execution')
-    expect(groupOf('planning')).toBe('rail-group-authoring')
-    expect(groupOf('projects')).toBe('rail-group-authoring')
-    expect(groupOf('initiatives')).toBe('rail-group-authoring')
+      [...rail.element.querySelectorAll('[data-testid^="rail-group-"]')].map((group) => ({
+        heading: group.querySelector('p')?.textContent?.trim(),
+        links: [...group.querySelectorAll('a')].map((link) => [
+          accessibleName(link),
+          link.getAttribute('href'),
+        ]),
+      })),
+    ).toEqual([
+      {
+        heading: 'Pipeline',
+        links: [
+          ['Boards', '/board'],
+          ['Attention inbox', '/attention'],
+          ['Activity', '/activity'],
+        ],
+      },
+      {
+        heading: 'Execution',
+        links: [
+          ['Workspaces & Lanes', '/workspaces'],
+          ['Execution profiles', '/settings/profiles'],
+          ['Herdr settings', '/settings/herdr'],
+          ['Capacity settings', '/settings/capacity'],
+          ['Health', '/health'],
+        ],
+      },
+      {
+        heading: 'Authoring',
+        links: [
+          ['Planning', '/planning'],
+          ['Projects', '/register'],
+          ['Initiatives', '/initiatives'],
+        ],
+      },
+    ])
   })
 
   it('carries none of the prototype scaffolding', async () => {
@@ -131,11 +154,15 @@ describe('the application shell', () => {
     const wrapper = await mountApp(shell.transport)
     expect(wrapper.get('[data-testid="app-shell"]').attributes('data-rail-open')).toBe('true')
 
+    const toggle = () => wrapper.get('[data-testid="rail-toggle"]').element
+    expect([roleOf(toggle()), accessibleName(toggle())]).toEqual(['button', 'Collapse sidebar'])
+
     await wrapper.get('[data-testid="rail-toggle"]').trigger('click')
     await flushPromises()
 
     expect(wrapper.get('[data-testid="app-shell"]').attributes('data-rail-open')).toBe('false')
     expect(wrapper.get('[data-testid="rail-toggle"]').attributes('aria-expanded')).toBe('false')
+    expect([roleOf(toggle()), accessibleName(toggle())]).toEqual(['button', 'Expand sidebar'])
 
     await wrapper.get('[data-testid="rail-toggle"]').trigger('click')
     await flushPromises()
@@ -196,7 +223,7 @@ describe('the application shell', () => {
       expect(shell.query.mock.calls.filter(([name]) => name === 'attention.list').length).toBe(
         before + 1,
       )
-      expect(wrapper.find('[data-testid="app-rail"]').exists()).toBe(true)
+      expect(railNavigation(wrapper)).toEqual(['navigation', 'Primary'])
     } finally {
       vi.useRealTimers()
     }
@@ -240,7 +267,8 @@ describe('the application shell', () => {
       }).transport,
     )
 
-    expect(wrapper.get('[data-testid="rail-attention-count"]').text()).toBe('1')
+    const badge = wrapper.get('[data-testid="rail-attention-count"]')
+    expect([badge.text(), accessibleName(badge.element)]).toEqual(['1', '1 waiting'])
   })
 
   it('scopes the board to one Project or every Project from the top bar', async () => {
@@ -249,8 +277,14 @@ describe('the application shell', () => {
 
     await wrapper.get('[data-testid="scope-menu"]').trigger('click')
     const menu = wrapper.get('[role="menu"][aria-label="Board scope"]')
-    expect(menu.text()).toContain('CORE')
-    expect(menu.text()).toContain('EDGE')
+    const options = [...menu.element.querySelectorAll('[role^="menuitem"]')]
+    expect(
+      options.map((option) => [accessibleName(option), option.getAttribute('aria-checked')]),
+    ).toEqual([
+      ['ALLAll projectsEvery Project', 'true'],
+      ['COREControl plane/repositories/kanban', 'false'],
+      ['EDGEEdge tooling/repositories/kanban', 'false'],
+    ])
     await menu.get('[data-testid="scope-option-2"]').trigger('click')
     await flushPromises()
 
@@ -281,7 +315,8 @@ describe('the application shell', () => {
 
     await wrapper.get('[data-testid="open-search"]').trigger('click')
 
-    expect(wrapper.find('[data-testid="command-palette"]').exists()).toBe(true)
+    const dialog = wrapper.get('[data-testid="command-palette"] [role="dialog"]').element
+    expect([roleOf(dialog), accessibleName(dialog)]).toEqual(['dialog', 'Command palette'])
   })
 
   it('shows the observed connection and never toggles it', async () => {
@@ -316,9 +351,17 @@ describe('the application shell', () => {
   it('switches the theme from the top bar and keeps it', async () => {
     const wrapper = await mountApp(harness().transport)
 
+    const toggle = () => wrapper.get('[data-testid="theme-toggle"]').element
+    expect([roleOf(toggle()), accessibleName(toggle())]).toEqual([
+      'button',
+      'Switch to the night theme',
+    ])
+
     await wrapper.get('[data-testid="theme-toggle"]').trigger('click')
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(localStorage.getItem('kanban.theme.v1')).toBe('dark')
+    expect(toggle().getAttribute('aria-pressed')).toBe('true')
+    expect(accessibleName(toggle())).toBe('Switch to the daylight theme')
 
     await wrapper.get('[data-testid="theme-toggle"]').trigger('click')
     expect(document.documentElement.classList.contains('dark')).toBe(false)
@@ -335,7 +378,8 @@ describe('the application shell', () => {
     expect(wrapper.find('[data-testid="ticket-dialog"]').exists()).toBe(false)
     await button.trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="ticket-dialog"]').exists()).toBe(true)
+    const dialog = wrapper.get('[data-testid="ticket-dialog"]').element
+    expect([roleOf(dialog), accessibleName(dialog)]).toEqual(['dialog', 'New issue'])
   })
 
   it('refreshes the project register when the core announces a project change', async () => {

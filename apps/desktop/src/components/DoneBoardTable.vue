@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The Done table the board demotes its Done column into: the same
 // rows, below the board, with the chevron that brings them back.
+import { ref } from 'vue'
 import AppButton from './AppButton.vue'
 import ChevronIcon from './ChevronIcon.vue'
 import type { BoardRegisterRow } from '../views/board-card'
@@ -9,6 +10,15 @@ defineProps<{
   rows: readonly BoardRegisterRow[]
   dropActive: boolean
 }>()
+
+const returnButton = ref<InstanceType<typeof AppButton> | null>(null)
+
+// Focus follows the control that moved here; the board asks for it.
+defineExpose({
+  focusReturn(): void {
+    returnButton.value?.$el.focus()
+  },
+})
 
 const emit = defineEmits<{
   select: [row: BoardRegisterRow]
@@ -42,6 +52,7 @@ const emit = defineEmits<{
           {{ rows.length }}
         </span>
         <AppButton
+          ref="returnButton"
           variant="secondary"
           size="sm"
           aria-label="Return Done to its column"

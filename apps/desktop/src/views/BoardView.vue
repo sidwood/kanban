@@ -491,18 +491,25 @@ const doneRows = computed<readonly BoardRegisterRow[]>(() =>
 )
 
 // Done relocation, with focus following the control that moved.
+const doneTable = ref<InstanceType<typeof DoneBoardTable> | null>(null)
+let moveDoneButton: HTMLElement | null = null
+
+// The button sits in a column loop, so its ref is a function: it holds
+// the one Done column's button, or nothing once that column is gone.
+function holdMoveDoneButton(instance: unknown): void {
+  moveDoneButton = (instance as { $el?: HTMLElement } | null)?.$el ?? null
+}
+
 async function pushDoneDown(): Promise<void> {
   revise({ done_placement: 'table' })
   await nextTick()
-  const target = document.querySelector<HTMLElement>('[data-testid="bring-done-back-to-board"]')
-  target?.focus()
+  doneTable.value?.focusReturn()
 }
 
 async function bringDoneBack(): Promise<void> {
   revise({ done_placement: 'column' })
   await nextTick()
-  const target = document.querySelector<HTMLElement>('[data-testid="move-done-below-board"]')
-  target?.focus()
+  moveDoneButton?.focus()
 }
 
 // The drag: every surface accepts the drop event while a Task drag
@@ -1427,6 +1434,7 @@ const columnWidthStyle = (collapsed: boolean): Record<string, string> =>
                         </span>
                         <AppButton
                           v-if="column.id === 'done' && done === 'column'"
+                          :ref="holdMoveDoneButton"
                           variant="ghost"
                           size="iconSm"
                           class="-my-1.5"
@@ -1515,6 +1523,7 @@ const columnWidthStyle = (collapsed: boolean): Record<string, string> =>
 
         <DoneBoardTable
           v-if="done === 'table' && !hidden.includes('done')"
+          ref="doneTable"
           :rows="doneRows"
           :drop-active="dropTarget === 'done' || dropHighlight('done')"
           @select="(row) => openTicket(row.ticket.id)"

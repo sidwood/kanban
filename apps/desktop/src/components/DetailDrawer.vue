@@ -143,9 +143,9 @@ onBeforeUnmount(() => {
                        the two together. -->
                   <span
                     v-if="number"
-                    class="mr-2 font-mono text-xl font-bold tracking-[0.02em] text-accent tabular-nums"
+                    class="mr-1 font-mono text-xl font-bold tracking-[0.02em] text-accent tabular-nums"
                     data-testid="record-number"
-                  >{{ number }} </span>{{ title }}
+                  >{{ number }}</span> {{ title }}
                 </h2>
                 <p
                   v-if="$slots.subtitle"

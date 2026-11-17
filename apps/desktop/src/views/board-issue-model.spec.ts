@@ -1,5 +1,5 @@
-// Stage 2 UI acceptance (U1–U8): Linear issue model on the board,
-// drawer, editor, and card interactions.
+// The Linear issue model across the board, drawer, editor, and card
+// interactions.
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
@@ -45,8 +45,8 @@ async function mountBoard(tickets: TicketRecord[]) {
   return wrapper
 }
 
-describe('Stage 2 UI (U1–U8)', () => {
-  it('U1 hides legacy kind badges and severity chips on cards', async () => {
+describe('Board issue model', () => {
+  it('hides legacy kind badges and severity chips on cards', async () => {
     const wrapper = await mountBoard([
       ticket({
         id: 3,
@@ -70,7 +70,7 @@ describe('Stage 2 UI (U1–U8)', () => {
     expect(wrapper.text()).not.toMatch(/Subtype/i)
   })
 
-  it('U2 shows issue detail panel instead of legacy execution sections', async () => {
+  it('shows the issue detail panel instead of legacy execution sections', async () => {
     const wrapper = await mountBoard([
       ticket({
         id: 8,
@@ -89,7 +89,7 @@ describe('Stage 2 UI (U1–U8)', () => {
     expect(document.querySelector('[data-testid="drawer-criteria"]')).toBeFalsy()
   })
 
-  it('U3 uses a date input and persists due date on the issue record', async () => {
+  it('uses a date input and persists the due date on the issue record', async () => {
     const { transport } = editorHarness()
     const wrapper = mount(TicketEditorDialog, {
       global: {
@@ -111,7 +111,7 @@ describe('Stage 2 UI (U1–U8)', () => {
     await flushPromises()
   })
 
-  it('U7 keeps rapid typing in title and description separate', async () => {
+  it('keeps rapid typing in title and description separate', async () => {
     const { transport } = editorHarness()
     const wrapper = mount(TicketEditorDialog, {
       global: {
@@ -138,7 +138,7 @@ describe('Stage 2 UI (U1–U8)', () => {
     expect(description.value).toBe('beta')
   })
 
-  it('U8 opens the drawer from a single card click', async () => {
+  it('opens the drawer from a single card click', async () => {
     const wrapper = await mountBoard([
       ticket({
         id: 8,

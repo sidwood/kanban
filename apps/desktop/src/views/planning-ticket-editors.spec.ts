@@ -1,5 +1,5 @@
-// The Ticket editor left `/planning/tickets` behind as a dialog
-// (KAN-T139-AC1), but the two per-Ticket execution surfaces that page
+// The Ticket editor left `/planning/tickets` behind as a dialog, but
+// the two per-Ticket execution surfaces that page
 // also carried are not Ticket editors and keep their home on the
 // planning surface: a Task's activation schedule and an assignment's
 // review stages, both reading the picked Project's Tickets.

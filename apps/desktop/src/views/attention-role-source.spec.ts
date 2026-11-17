@@ -1,5 +1,5 @@
-// A produced Role Attention source has an action (KAN-T140-AC2,
-// KAN-T140-AC6, KAN-S11-US4). Production emits a Role subject for an
+// A produced Role Attention source has an action. Production emits a
+// Role subject for an
 // observed role that stalled or settled without its required result,
 // and the only record this application holds of that role is its
 // Herdr telemetry on the Project's activity timeline — so that is

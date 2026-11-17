@@ -1,13 +1,12 @@
 <script setup lang="ts">
-// Workspaces & Lanes for one Project, composed into the shell
-// (KAN-T140-AC3): the Workspaces the core registered and observed with
-// the health it decided (KAN-S6-US1), the Lanes that claim them under
-// the assignment constraints, the Ticket each Lane holds, the Run
-// occupying it now and every attempt behind that Run (KAN-S6-US2), and
-// one read-only summary of the capacity that bounds the Project — the
-// only capacity surface this view carries (KAN-S7-US3). Presentation
-// only; health, reuse, and fallback truth are the core's, never
-// recomputed here.
+// Workspaces & Lanes for one Project, composed into the shell: the
+// Workspaces the core registered and observed with the health it
+// decided, the Lanes that claim them under the assignment constraints,
+// the Ticket each Lane holds, the Run occupying it now and every
+// attempt behind that Run, and one read-only summary of the capacity
+// that bounds the Project — the only capacity surface this view
+// carries. Presentation only; health, reuse, and fallback truth are
+// the core's, never recomputed here.
 import { computed, inject, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { KanbanClient } from '@kanban/contracts'
@@ -67,7 +66,7 @@ const linkedRunId = computed(() => {
 // Every load carries the scope it was issued in. Vue Router reuses
 // this component when a link changes only the Project parameter, so a
 // load for the Project the operator has left must never write over
-// the one they are in (KAN-T140-AC3, KAN-T145).
+// the one they are in.
 const scope = emptyScope()
 
 // Follow the exact Project the route names, at mount and every time a
@@ -204,8 +203,7 @@ const workspaceTones: Record<string, StatusTone> = {
 const activeLanes = computed(() => lanes.lanes.filter((lane) => lane.ticket_id !== null).length)
 
 // One capacity line: the Project's stricter ceiling when it imposes
-// one, else the global default, named for what it is (DR-EP-06,
-// DR-EP-07).
+// one, else the global default, named for what it is.
 function ceiling(field: 'max_active_per_harness' | 'max_active_per_model' | 'max_active_per_usage_pool') {
   const project = caps.value?.[field] ?? null
   if (project !== null) {

@@ -1,4 +1,4 @@
-// KAN-T30-AC1: the Done table lists completed work with the same
+// The Done table lists completed work with the same
 // filters and ordering as the board — terminal states stay off the
 // surface, and the deterministic order the columns scan is the order
 // the table scans.

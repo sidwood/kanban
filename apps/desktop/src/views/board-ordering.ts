@@ -1,11 +1,11 @@
-// Deterministic card ordering (DR-LC-11): priority and readiness
+// Deterministic card ordering: priority and readiness
 // decide where a card sits, the minted number breaks ties, and
 // nothing else does — there is no manual ordering, so card position
 // is never a decision. The ranks mirror the priority and lifecycle
 // vocabularies the domain owns; the number tiebreaker is the minted,
 // immutable identity every Ticket already carries, which is what
 // keeps relative order stable under reload. A Saved View chooses
-// which key leads (DR-BP-05); both orders stay deterministic.
+// which key leads; both orders stay deterministic.
 import type {
   BoardGlobalCard,
   TicketPriority,

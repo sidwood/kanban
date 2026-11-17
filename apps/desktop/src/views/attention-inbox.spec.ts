@@ -204,7 +204,7 @@ describe('attention-inbox', () => {
     ).toEqual(kinds.map((_, index) => ['Open the Ticket on its board', `/projects/1/board?ticket=${index + 1}`]))
     expect(wrapper.get('[data-testid="attention-source-attention-0"]').text()).toContain('ticket')
     // Opening a source is a read: the shell navigates and the item
-    // stays exactly as unacknowledged as it was (DR-SA-12).
+    // stays exactly as unacknowledged as it was.
     await wrapper.findAll('[data-testid="attention-open"]')[0]!.trigger('click')
     await flushPromises()
     expect(operations.filter((op) => op.kind === 'command')).toEqual([])

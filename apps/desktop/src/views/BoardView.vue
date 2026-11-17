@@ -3,14 +3,13 @@
 // presentation — typography, colours, themes, spacing, shadows, the
 // six fixed groups, the collapsible axes, the responsive layout, the
 // Board/Register switch, the Done table option, the detail drawer,
-// and the drag interaction language — speaking the Kanban domain
-// (KAN-T24-AC1, KAN-T24-AC2, KAN-T137). Every card is a real Ticket
-// from the core's board projection wearing the chip vocabulary the
-// application schema pins (KAN-T26-AC1 to KAN-T26-AC3), and a drag is
-// one ticket.transition the core judges; a refusal — an agent-owned
-// drag above all — surfaces as the core's own explanation
-// (KAN-T24-AC3). The board belongs to one scope at a time: changing
-// scope empties it before the next load settles (KAN-T125). The
+// and the drag interaction language — speaking the Kanban domain.
+// Every card is a real Ticket from the core's board projection wearing
+// the chip vocabulary the application schema pins, and a drag is one
+// ticket.transition the core judges; a refusal — an agent-owned drag
+// above all — surfaces as the core's own explanation. The board belongs
+// to one scope at a time: changing scope empties it before the next load
+// settles. The
 // presentation the operator arranges is the active Saved View's
 // working copy; Save writes it through, Reset lets it go.
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -142,9 +141,9 @@ const boardTitle = computed(() =>
   scope.value === 'all' ? 'All projects' : (project.value?.name ?? 'Board'),
 )
 
-// The presentation the active Saved View's working copy owns
-// (KAN-T28, DR-BP-05): every property comes from it, a change edits
-// the working copy, and Save writes the whole set through.
+// The presentation the active Saved View's working copy owns: every
+// property comes from it, a change edits the working copy, and Save
+// writes the whole set through.
 const owned = computed<ViewOwnedSet>(() => savedViews.workingFor(scopeKey.value))
 const drifted = computed(() => savedViews.isDrifted(scopeKey.value))
 const activeView = computed(() => savedViews.activeViewFor(scopeKey.value))
@@ -179,7 +178,7 @@ onMounted(() => {
   // The board on screen belongs to the route that mounted it. A
   // board the shared store still holds for another scope goes before
   // any prerequisite is awaited, so no previous scope's card is ever
-  // rendered — or dragged — under this route (KAN-T125-AC1).
+  // rendered — or dragged — under this route.
   if (board.scope !== scope.value) board.clear()
   void load()
 })
@@ -195,7 +194,7 @@ watch(scope, () => {
 // a reconnection after the shell lost it dates everything the boot
 // read — the Projects, the views, and the projection alike — so the
 // whole load runs again rather than waiting for the operator to
-// navigate (KAN-T137-AC2, KAN-T137-AC3).
+// navigate.
 const listening: Array<() => void> = []
 onMounted(() => {
   if (!transport) return
@@ -266,7 +265,7 @@ async function refreshIssueOverlay(named: readonly number[] | null): Promise<voi
 }
 
 // The projection this route's scope holds. A board the store still
-// carries for another scope renders nothing here (KAN-T125-AC1).
+// carries for another scope renders nothing here.
 const held = computed(() =>
   board.scope !== null && board.scope === scope.value ? board.cards : [],
 )
@@ -274,7 +273,7 @@ const settled = computed(() => board.loaded && board.scope === scope.value)
 
 // The cards, in the order the working view reads them: the core's
 // canonical order under Priority first, a stable re-key under
-// Readiness first (DR-LC-11).
+// Readiness first.
 const cards = computed(() => orderGlobalCards(held.value, owned.value.sorting))
 const draftCount = computed(() => cards.value.filter((card) => card.group === 'draft').length)
 const hidden = computed(() => resolveHiddenColumns(owned.value.hidden_columns, draftCount.value))
@@ -327,7 +326,7 @@ const columnRows = computed<ColumnPreference[]>(() =>
   BOARD_GROUPS.map((group) => {
     // A group is one control over the columns it actually shows: the
     // group itself while it is aggregated, its state columns once it
-    // opens (KAN-T137-AC3).
+    // opens.
     const columns = columnsOfGroup(group.id, layouts.value)
     const collapsedColumns = columns.filter((column) =>
       collapse.isCollapsed(scopeKey.value, column),
@@ -594,7 +593,7 @@ async function applyMove(ticketId: number, to: TicketState): Promise<void> {
   try {
     // A landed move changes filter membership and deterministic
     // order, both of which the core owns: the projection is read
-    // again rather than patched in place (KAN-T137-AC2, AC4).
+    // again rather than patched in place.
     if (await board.move(transport, ticketId, to)) await project_()
   } finally {
     moving.value = false
@@ -671,7 +670,7 @@ const drawerNumber = computed(() =>
 // The drawer reads one Ticket at a time. Every read carries the
 // generation it was issued under, so a read the operator has closed
 // or replaced writes nothing over the record now on show — content,
-// failure, and the loading state alike (KAN-T137-AC7).
+// failure, and the loading state alike.
 let drawerRequest = 0
 
 async function openTicket(ticketId: number): Promise<void> {
@@ -768,7 +767,7 @@ let openedByLink: number | null = null
 
 // The drawer follows the link: arriving with one opens it, changing
 // it moves the drawer to the Ticket it now names, and clearing it
-// closes the drawer (KAN-T137-AC7).
+// closes the drawer.
 watch(linkedTicketId, (ticketId) => void followLink(ticketId), { immediate: true })
 
 async function followLink(ticketId: number | null): Promise<void> {
@@ -821,7 +820,7 @@ async function drawerActed(record: TicketRecord): Promise<void> {
 // A human review verdict appends its audit against the Ticket without
 // moving the Ticket's own version, so the timeline is told to read
 // again rather than inferring the change from a version that did not
-// change (KAN-T139-AC5).
+// change.
 const drawerReviewTick = ref(0)
 
 async function drawerReviewed(ticketId: number): Promise<void> {
@@ -834,7 +833,7 @@ async function drawerReviewed(ticketId: number): Promise<void> {
 // The facts the drawer shows for the open Ticket; the Spec identity
 // is the number the projection resolved — a Ticket the board does
 // not hold states no Spec identity rather than one built from the
-// row id it carries (KAN-T126-AC2).
+// row id it carries.
 const drawerFacts = computed(() => {
   const ticket = drawerTicket.value
   if (!ticket) return []

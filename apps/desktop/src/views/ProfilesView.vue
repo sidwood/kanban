@@ -1,13 +1,12 @@
 <script setup lang="ts">
-// The Execution Profile catalogue, composed into the shell
-// (KAN-T140-AC4): the named entries with harness, model, effort, usage
-// pool, and fallback policy, defined, updated, and retired through the
-// commands (KAN-S7-US1, DR-EP-01, DR-EP-02). Each entry states two
-// separate truths about its fallback — the walk the catalogue plans
-// now, and the walk the core's own Runs recorded — because a catalogue
-// change never rewrites a Run's snapshot (DR-EP-05). Ordinary
+// The Execution Profile catalogue, composed into the shell: the named
+// entries with harness, model, effort, usage pool, and fallback policy,
+// defined, updated, and retired through the commands. Each entry
+// states two separate truths about its fallback — the walk the
+// catalogue plans now, and the walk the core's own Runs recorded —
+// because a catalogue change never rewrites a Run's snapshot. Ordinary
 // implementer assignment lives here too, and needs no review
-// configuration to come first (KAN-T140-AC5, DR-EP-03).
+// configuration to come first.
 import { computed, inject, onMounted, reactive, ref } from 'vue'
 import { KanbanClient } from '@kanban/contracts'
 import type { RunRecord } from '@kanban/contracts'
@@ -47,8 +46,7 @@ const runsError = ref<string | null>(null)
 
 // Every Project-scoped load carries the scope it was issued in: the
 // Runs and Tickets of a Project the operator has left must never be
-// shown, or assigned, under the one they are in (KAN-T140-AC4,
-// KAN-T140-AC5, KAN-T145).
+// shown, or assigned, under the one they are in.
 const scope = emptyScope()
 
 onMounted(async () => {
@@ -89,7 +87,7 @@ const projectCode = computed(
 )
 
 // The entries still offered for assignment: a retired entry is
-// preserved and listed, and assignable to nothing (DR-EP-03).
+// preserved and listed, and assignable to nothing.
 const assignable = computed(() => profiles.profiles.filter((entry) => !entry.retired))
 
 function ticketLabel(ticket: { number: number; slice?: string | null; title?: string | null }): string {
@@ -102,7 +100,7 @@ function ticketLabel(ticket: { number: number; slice?: string | null; title?: st
 // first entry the catalogue still assigns answers and ends the walk.
 // An entry that answers never has its own successor read, so this
 // never shows one as part of the path or reports it as a refusal. A
-// retired entry is assignable to nothing directly (DR-EP-03); that is
+// retired entry is assignable to nothing directly; that is
 // the picker's restriction, not the walk's.
 function planned(name: string): string {
   const walk = plannedFallback(profiles.profiles, name)

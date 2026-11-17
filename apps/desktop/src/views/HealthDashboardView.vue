@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The health dashboard surface: per-component detail and
-// last-change times from the one health query (KAN-S13-US5).
+// last-change times from the one health query.
 import HealthDashboard from '../components/HealthDashboard.vue'
 import ServiceLifecycle from '../components/ServiceLifecycle.vue'
 </script>

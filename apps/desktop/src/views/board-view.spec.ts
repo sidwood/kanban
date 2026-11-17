@@ -159,7 +159,7 @@ function boardCalls(query: ReturnType<typeof harness>['query']): unknown[] {
 // The board's rise animation retains transform:translateY(0), which
 // makes a nested position:fixed overlay size to the board instead of
 // the viewport. These helpers name that containing-block relationship
-// the way Astra measured it (KAN-T147).
+// the way Astra measured it.
 function transformedBoard(): HTMLElement {
   const board = document.querySelector('main.animate-rise')
   if (!(board instanceof HTMLElement)) {
@@ -970,7 +970,6 @@ describe('the board', () => {
     expect(wrapper.find('[data-testid="card-chip-reviewers-8"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="card-chip-reviewers-9"]').exists()).toBe(false)
   })
-  // KAN-T137 fix round 1 regressions.
 
   it('mounts empty over the board a previous route left behind', async () => {
     const pinia = createPinia()

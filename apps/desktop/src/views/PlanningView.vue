@@ -241,7 +241,7 @@ function ticketId(ticket: number): string {
 // A Story no Ticket claims is covered by an Implementation on this
 // Spec: the editor opens as a dialog, preset to that kind and that
 // Story, and nothing here mutates until the dialog's own command
-// lands (KAN-T139-AC1).
+// lands.
 function coverStory(story: string): void {
   if (pickedProjectId.value === null || matrix.pickedSpecId === null) return
   ticketDialog.openForStory({
@@ -405,7 +405,7 @@ const displayedGraphKey = computed(
 // that key changes and at mount — a Spec content edit or a return
 // from another view leaves the retained selection's diagnostics
 // stale even though the displayed graph key never changed — and
-// forget them when no Plan is open (KAN-S3-US7).
+// forget them when no Plan is open.
 watch(
   displayedGraphKey,
   () => {

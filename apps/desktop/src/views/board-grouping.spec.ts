@@ -1,4 +1,4 @@
-// KAN-T25-AC1: the board groups map the lifecycle exactly. These
+// The board groups map the lifecycle exactly. These
 // tests pin the presentation copy of the projection the domain owns
 // (board.rs): every active state reaches exactly one of the six fixed
 // groups — Backlog holds parked, blocked, scheduled, and ready, Staged

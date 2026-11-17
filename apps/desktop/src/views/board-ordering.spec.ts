@@ -1,8 +1,7 @@
-// KAN-T25-AC2: card position is never a decision. Cards order
-// deterministically by priority, then by readiness — where the state
-// sits in the canonical lifecycle — with the minted number breaking
-// ties, so no manual ordering exists and relative order is stable
-// under reload (DR-LC-11).
+// Card position is never a decision. Cards order deterministically
+// by priority, then by readiness — where the state sits in the
+// canonical lifecycle — with the minted number breaking ties, so no
+// manual ordering exists and relative order is stable under reload.
 import { mount, flushPromises } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Capacity settings: the global defaults that constrain active runs
 // by harness, model family, and usage pool, and the stricter caps
-// plus maximum active Lane count one Project may impose
-// (KAN-S7-US3, DR-EP-06, DR-EP-07). An empty field imposes no cap,
+// plus maximum active Lane count one Project may impose. An empty
+// field imposes no cap,
 // and a Project cap may never relax a global default.
 import { inject, onMounted } from 'vue'
 import { kanbanTransportKey } from '../core/transport'

@@ -1,8 +1,8 @@
 // The run chips: the card's profile region speaking the run records
-// the core owns (KAN-S9-US3, DR-EP-04). Before dispatch a card shows
-// the planned profile; during execution it shows the effective
-// profile the run froze, wearing the fallback indicator when the run
-// fell back from what the assignment named (DR-BP-12, DR-BP-13).
+// the core owns. Before dispatch a card shows the planned profile;
+// during execution it shows the effective profile the run froze,
+// wearing the fallback indicator when the run fell back from what the
+// assignment named.
 import { mount, flushPromises } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'

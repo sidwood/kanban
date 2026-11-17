@@ -1,7 +1,7 @@
 // Which announcements a mounted board has to read itself again for.
 // The board is a projection of the core's records: once one of those
 // records changes, what the board shows is out of date until it is
-// re-queried (KAN-T137-AC2, KAN-T137-AC3). The map is exhaustive over
+// re-queried. The map is exhaustive over
 // the generated event catalogue, so an event kind added to the schema
 // has no entry here until one is written — the type errors rather
 // than the board silently ignoring it.
@@ -54,7 +54,7 @@ const REFRESHES_BOARD: Readonly<Record<KanbanEventName, boolean>> = {
   'dispatch.claimed': true,
   'run.acknowledged': true,
   // What a Ticket's criteria have reached: the bindings every card's
-  // progress is counted from (DR-BP-08).
+  // progress is counted from.
   'criterion.binding.changed': true,
   // Records the board face does not read. The drawer reads comments,
   // rulings, deferrals and evidence when it is open; Workspaces and

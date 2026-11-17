@@ -1,5 +1,5 @@
-// The receiving half of exact object context (KAN-T140-AC2,
-// KAN-T140-AC6): a link that names an Initiative or a Project's
+// The receiving half of exact object context: a link that names an
+// Initiative or a Project's
 // activity opens that object, rather than leaving the operator on the
 // list to find it again.
 import { flushPromises, mount } from '@vue/test-utils'

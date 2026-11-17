@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Herdr observation settings: reconciliation, fallback polling,
-// deadlines, and connection diagnostics (KAN-S8-US1, DR-HB-11).
+// deadlines, and connection diagnostics.
 import { inject, onMounted } from 'vue'
 import { kanbanTransportKey } from '../core/transport'
 import { useHerdrSettingsStore } from '../stores/herdr-settings'

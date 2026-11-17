@@ -1,5 +1,5 @@
-// One asynchronous scope class (KAN-T140-AC1 to KAN-T140-AC6): when a
-// link changes the Project, Plan, Spec, Run, or Activity context of a
+// One asynchronous scope class: when a link changes the Project,
+// Plan, Spec, Run, or Activity context of a
 // surface that is already mounted, the surface must follow it, and no
 // request issued for the scope the operator left may write over the
 // scope they are in. Navigating is a read throughout: none of these

@@ -1,5 +1,5 @@
-// Each Ticket graph proposal is judged on its own Spec content version
-// (KAN-T140-AC1, DR-PS-14, DR-PS-17). The gate refuses a graph on the
+// Each Ticket graph proposal is judged on its own Spec content
+// version. The gate refuses a graph on the
 // coverage of the version it was recorded against, so the surface must
 // read that version's coverage — not whatever version the Spec is
 // operating at now — and say which version each warning is about.

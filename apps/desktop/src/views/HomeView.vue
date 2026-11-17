@@ -2,7 +2,7 @@
 // The boot surface: everything the operator sees before the board
 // views land, bound to connection state from the generated client.
 // Selecting a Project mounts its timeline and rulings under the
-// numeric identity the core resolves (KAN-S2-US1, KAN-T79).
+// numeric identity the core resolves.
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import RulingsSurface from '../components/RulingsSurface.vue'
@@ -19,8 +19,7 @@ const projects = useProjectRegisterStore()
 const selectedProjectId = ref<number | null>(null)
 
 // The Project an Attention item's deferral — or any other link — named,
-// so arriving here opens that Project's activity rather than nothing
-// (KAN-T140-AC6).
+// so arriving here opens that Project's activity rather than nothing.
 const linkedProjectId = computed(() => {
   const raw = route.query.project
   const value = Array.isArray(raw) ? raw[0] : raw
@@ -30,7 +29,7 @@ const linkedProjectId = computed(() => {
 
 // The observed role an Attention item is tracing, when one is named:
 // the only record this application holds of a role is its telemetry
-// on this Project's timeline (KAN-T140-AC6).
+// on this Project's timeline.
 const linkedRole = computed(() => {
   const raw = route.query.role
   const value = Array.isArray(raw) ? raw[0] : raw
@@ -42,8 +41,7 @@ const timelineScope = computed(() =>
 )
 
 // Every read carries the scope it was issued in, so a Project the
-// link has left cannot select itself once its answer lands
-// (KAN-T140-AC6, KAN-T145).
+// link has left cannot select itself once its answer lands.
 const scope = emptyScope()
 
 onMounted(() => {
@@ -55,7 +53,7 @@ onMounted(() => {
 // The activity on display follows the connection and the link
 // together: this component is reused when a later link changes only
 // the query, so a second Attention item must open its own Project's
-// activity rather than leave the previous one mounted (KAN-T140-AC6).
+// activity rather than leave the previous one mounted.
 watch(
   () => [connection.phase, linkedProjectId.value] as const,
   ([phase]) => {

@@ -1,5 +1,5 @@
-// What a Lane is actually running (KAN-T140-AC3, KAN-S6-US2): the
-// Ticket it holds, the Run occupying it now, every attempt behind that
+// What a Lane is actually running: the Ticket it holds, the Run
+// occupying it now, every attempt behind that
 // Run, and — the only capacity surface this view carries — the summary
 // of the caps that bound the Project.
 import { mount, flushPromises } from '@vue/test-utils'

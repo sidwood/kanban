@@ -4,7 +4,7 @@
 // dependencies, which may name Tickets of any registered Project,
 // and the explicit external blockers that carry unregistered waiting
 // work. The readiness panel shows the projection the core computes;
-// this view never derives readiness itself (KAN-S4-US5).
+// this view never derives readiness itself.
 import { computed, inject, onMounted, ref } from 'vue'
 import type { TicketReadinessBlocker } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'

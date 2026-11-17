@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// The global Attention Inbox composed into the shell (KAN-S11-US4,
-// KAN-T140-AC6): every consolidated source class, each carrying the
-// typed subject it names and an action that opens exactly that object.
-// Opening a source is a read — the shell navigates and nothing is
-// acknowledged — and acknowledgement stays the operator's own named
-// command (DR-SA-12). Presentation only; every call goes through the
-// generated client.
+// The global Attention Inbox composed into the shell: every
+// consolidated source class, each carrying the typed subject it names
+// and an action that opens exactly that object. Opening a source is a
+// read — the shell navigates and nothing is acknowledged — and
+// acknowledgement stays the operator's own named command. Presentation
+// only; every call goes through the generated client.
 import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { watch } from 'vue'
 import { KanbanClient } from '@kanban/contracts'
@@ -34,7 +33,7 @@ const includeInactive = ref(false)
 const showNotifications = ref(false)
 // The inbox is global, so its one scope never changes; the reads
 // issued in it still supersede each other, so only the latest listing
-// writes (KAN-T145).
+// writes.
 const scope = emptyScope()
 let polling: ReturnType<typeof setInterval> | undefined
 

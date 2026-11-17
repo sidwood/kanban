@@ -3,8 +3,7 @@
 // group-state mapping, the collapsible axes, the Done table option,
 // and the Board/Register presentations are pure functions here; the
 // legality of any move stays with the core, so the only transition
-// knowledge this module holds is the state a column's drop asks for
-// (KAN-T24-AC1, KAN-T24-AC2).
+// knowledge this module holds is the state a column's drop asks for.
 import type { TicketState } from '@kanban/contracts'
 
 export const BOARD_LAYOUTS = ['collapsed', 'expanded'] as const
@@ -31,8 +30,8 @@ export type BoardLayoutState = Readonly<Record<BoardLayoutAxis, BoardLayout>>
 
 // The everyday board keeps the six fixed groups: every axis collapsed
 // and Draft out of sight until the operator asks for it. A Saved View
-// owns this set per perspective (KAN-T28); these defaults are the
-// generated default view's own values.
+// owns this set per perspective; these defaults are the generated
+// default view's own values.
 export const DEFAULT_BOARD_LAYOUTS: BoardLayoutState = {
   backlog: 'collapsed',
   completion: 'collapsed',

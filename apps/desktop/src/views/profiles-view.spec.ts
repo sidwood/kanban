@@ -1,8 +1,7 @@
-// The Execution Profile surface (KAN-T140-AC4, KAN-T140-AC5): the real
-// catalogue with the fallback the policy plans and the fallback the
-// Runs actually took, and the ordinary implementer assignment, which
-// must be possible before any review is configured (KAN-S7-US1,
-// KAN-S7-US3, DR-EP-03).
+// The Execution Profile surface: the real catalogue with the fallback
+// the policy plans and the fallback the Runs actually took, and the
+// ordinary implementer assignment, which must be possible before any
+// review is configured.
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'

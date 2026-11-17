@@ -4,7 +4,7 @@
 // versions section by section, approve and supersede explicitly, join
 // a Plan, and move execution along its closed set — independently of
 // content. Presentation only; every domain call goes through the
-// generated client in the spec-editor store (KAN-S3-US4, KAN-S3-US5).
+// generated client in the spec-editor store.
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { kanbanTransportKey } from '../core/transport'
 import { useProjectRegisterStore } from '../stores/project-register'

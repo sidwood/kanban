@@ -1,7 +1,7 @@
 // The card regions and their chips, rendered from real Tickets: every
 // card shows number, kind, title, Project code, priority, and
 // progress, and each kind adds its own chips from the closed
-// vocabulary (KAN-T26-AC1, KAN-T26-AC2, KAN-T26-AC3). The Spec and
+// vocabulary. The Spec and
 // Lane chips wear what the board projection resolved beside the
 // Ticket; the reviewers chip wears the slots configured on an
 // Implementation.

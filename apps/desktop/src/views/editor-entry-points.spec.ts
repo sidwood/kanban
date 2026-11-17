@@ -1,5 +1,5 @@
-// KAN-T139-AC1 (KAN-S4-US1): the Ticket editor reaches the operator
-// through context and a shortcut alone — New Ticket on the board, an
+// The Ticket editor reaches the operator through context and a
+// shortcut alone — New Ticket on the board, an
 // uncovered Story on planning, Edit in the drawer. No route, rail
 // item, or palette row opens an editor destination.
 import { flushPromises, mount } from '@vue/test-utils'
@@ -84,8 +84,8 @@ describe('the Ticket editor entry points', () => {
     expect([roleOf(opened), accessibleName(opened)]).toEqual(['dialog', 'New issue'])
   })
 
-  // KAN-T139-AC3: what the dialog saves is the core's, so a fresh
-  // shell reads it back without the dialog's draft surviving anything.
+  // What the dialog saves is the core's, so a fresh shell reads it
+  // back without the dialog's draft surviving anything.
   it('a Ticket created in the dialog survives a reload of the shell', async () => {
     const state = harness({ tickets: [ticket()] })
     const pinia = createPinia()

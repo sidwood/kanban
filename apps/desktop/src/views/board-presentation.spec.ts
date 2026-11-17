@@ -1,7 +1,7 @@
 // Snapshot-style pin of the Surface presentation tokens the board
-// preserves: typography, colours, themes, spacing radii, and shadows
-// (KAN-T24-AC1). The board views consume these as Tailwind utilities;
-// this spec holds the token sheet itself against drift.
+// preserves: typography, colours, themes, spacing radii, and shadows.
+// The board views consume these as Tailwind utilities; this spec holds
+// the token sheet itself against drift.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

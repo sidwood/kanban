@@ -5,8 +5,7 @@
 // absence selects Herdr's default session, optionally under one
 // Initiative, then list and archive through the project-register
 // store. Presentation only; every domain call goes through the
-// generated client in the store, and no delete control exists
-// (KAN-S1-US4, KAN-S1-US6).
+// generated client in the store, and no delete control exists.
 import { computed, inject, onMounted, reactive } from 'vue'
 import { kanbanTransportKey } from '../core/transport'
 import { useInitiativesStore } from '../stores/initiatives'

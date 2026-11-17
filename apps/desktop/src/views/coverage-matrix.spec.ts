@@ -1,7 +1,6 @@
 // The coverage matrix section of the planning view: one row per User
 // Story of the Spec on display, every claim naming the Ticket whose
-// criterion makes it, and the uncovered stories marked as gaps
-// (DR-PS-18, completing the KAN-T16 diagnostics).
+// criterion makes it, and the uncovered stories marked as gaps.
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'

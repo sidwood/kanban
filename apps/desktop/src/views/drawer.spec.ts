@@ -1,4 +1,4 @@
-// KAN-T30-AC2: the detail drawer shows Linear issue detail (U2).
+// The detail drawer shows Linear issue detail.
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'

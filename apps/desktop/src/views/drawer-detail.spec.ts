@@ -1,4 +1,5 @@
-// Issue drawer detail (U2): authoritative issue.get, not legacy ticket sections.
+// Issue drawer detail: authoritative issue.get, not legacy ticket
+// sections.
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'

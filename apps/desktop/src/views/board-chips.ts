@@ -15,7 +15,7 @@ export interface CardChip {
    * behind a `+N`, the profile a fallback replaced. */
   detail?: string
   /** The fallback indicator an effective profile wears when the run
-   * fell back from its planned profile (DR-BP-13). */
+   * fell back from its planned profile. */
   fallback?: boolean
   key?: string
 }

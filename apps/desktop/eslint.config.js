@@ -33,6 +33,18 @@ export default tseslint.config(
           prefix: ['I'],
         },
       ],
+      // The caller-facing surface of a class is written on each
+      // member: methods say public, and a constructor never does.
+      '@typescript-eslint/explicit-member-accessibility': [
+        'error',
+        {
+          accessibility: 'explicit',
+          overrides: {
+            constructors: 'no-public',
+            methods: 'explicit',
+          },
+        },
+      ],
     },
   },
 )

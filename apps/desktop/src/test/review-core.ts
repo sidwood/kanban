@@ -140,13 +140,13 @@ export class ReviewCore {
 
   /** `review.latest`: the Ticket's most recent execution, active or
    * terminal — the only Ticket-scoped way to reach an open review. */
-  latest(ticketId: number): ReviewLatestResponse {
+  public latest(ticketId: number): ReviewLatestResponse {
     const held = this.reviews.filter((review) => review.ticket_id === ticketId)
     return { ticket_id: ticketId, review: held[held.length - 1] ?? null }
   }
 
   /** `review.get`: by review id alone. */
-  get(reviewId: number): ReviewExecutionRecord {
+  public get(reviewId: number): ReviewExecutionRecord {
     const found = this.reviews.find((review) => review.id === reviewId)
     if (!found) refuse('not_found', `review ${reviewId}`)
     return found
@@ -154,7 +154,7 @@ export class ReviewCore {
 
   /** `review.history`: prior attempts only. An in-progress execution
    * has recorded none, so it is unreachable from here. */
-  history(ticketId: number): ReviewHistoryResponse {
+  public history(ticketId: number): ReviewHistoryResponse {
     return {
       needs_revalidation: this.revalidation.has(ticketId),
       attempts: [...(this.attempts.get(ticketId) ?? [])],
@@ -162,7 +162,7 @@ export class ReviewCore {
   }
 
   /** The Project-scoped audit the timeline reads. */
-  timeline(projectId: number): TimelineEventRecord[] {
+  public timeline(projectId: number): TimelineEventRecord[] {
     return this.events.filter(
       (event) => event.scope !== 'global' && event.scope.project === projectId,
     )
@@ -170,7 +170,7 @@ export class ReviewCore {
 
   /** `review.human.submit`: the whole admission path, in the core's
    * own order, followed by the projection it commits. */
-  humanSubmit(request: ReviewHumanSubmitRequest): ReviewExecutionRecord {
+  public humanSubmit(request: ReviewHumanSubmitRequest): ReviewExecutionRecord {
     const findings = request.findings ?? []
     validateFindings(findings)
     if (request.summary.trim() === '') refuse('invalid_request', 'a review summary is required')

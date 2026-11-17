@@ -1,6 +1,6 @@
 //! Forward-only migrations from an empty schema.
 
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 
 use crate::db::WriteSpan;
 use crate::error::StorageError;
@@ -14,6 +14,27 @@ pub struct Migration {
     pub name: &'static str,
     /// The SQL applied inside one transaction.
     sql: &'static str,
+    /// What the migration does to the oldest build that may open the
+    /// database. Every entry chooses; there is no default.
+    classification: Classification,
+}
+
+/// How a migration changes which builds may open the database.
+///
+/// A build at or above the recorded minimum may open a database that
+/// holds newer migrations it does not know, so a migration is
+/// additive only when such a build keeps working on it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Classification {
+    /// Leaves the minimum where it is: a new table, a new nullable or
+    /// defaulted column, a new index, a trigger that refuses nothing
+    /// an earlier build writes, or an in-place data repair.
+    Additive,
+    /// Raises the minimum to the migration's own version: it rebuilds
+    /// a table, removes or renames a table, column, index, or row set
+    /// an earlier build reads, or adds a refusal an earlier build
+    /// would trip.
+    RaisesMinimum,
 }
 
 /// A migration that is about to be applied, as seen by the
@@ -58,341 +79,429 @@ const MIGRATIONS: &[Migration] = &[
         version: 1,
         name: "initial schema",
         sql: include_str!("../migrations/0001_initial_schema.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 2,
         name: "initiatives",
         sql: include_str!("../migrations/0002_initiatives.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 3,
         name: "timeline envelope",
         sql: include_str!("../migrations/0003_timeline_envelope.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 4,
         name: "comments",
         sql: include_str!("../migrations/0004_comments.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 5,
         name: "rulings and deferrals",
         sql: include_str!("../migrations/0005_rulings_deferrals.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 6,
         name: "idempotency outcomes",
         sql: include_str!("../migrations/0006_idempotency.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 7,
         name: "timeline scope",
         sql: include_str!("../migrations/0007_timeline_scope.sql"),
+        // Drops the project-recorded timeline index for a scope-led one.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 8,
         name: "evidence",
         sql: include_str!("../migrations/0008_evidence.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 9,
         name: "projects",
         sql: include_str!("../migrations/0009_projects.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 10,
         name: "herdr_settings",
         sql: include_str!("../migrations/0010_herdr_settings.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 11,
         name: "plans",
         sql: include_str!("../migrations/0011_plans.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 12,
         name: "plan versions append-only",
         sql: include_str!("../migrations/0012_plan_versions_append_only.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 13,
         name: "workspaces",
         sql: include_str!("../migrations/0013_workspaces.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 14,
         name: "specs",
         sql: include_str!("../migrations/0014_specs.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 15,
         name: "project Herdr workspace binding",
         sql: include_str!("../migrations/0015_project_herdr_binding.sql"),
+        // Rebuilds projects to drop its uniqueness rule.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 16,
         name: "workspace unlanded guard",
         sql: include_str!("../migrations/0016_workspace_unlanded.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 17,
         name: "project timeline identity",
         sql: include_str!("../migrations/0017_project_timeline_identity.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 18,
         name: "supersession unique",
         sql: include_str!("../migrations/0018_supersession_unique.sql"),
+        // Unique successor indexes refuse duplicates earlier builds wrote.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 19,
         name: "workspace detached head",
         sql: include_str!("../migrations/0019_workspace_detached_head.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 20,
         name: "tickets",
         sql: include_str!("../migrations/0020_tickets.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 21,
         name: "workspace unobserved health",
         sql: include_str!("../migrations/0021_workspace_unobserved_health.sql"),
+        // Rebuilds workspaces to relax its health columns.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 22,
         name: "ticket dependencies",
         sql: include_str!("../migrations/0022_ticket_dependencies.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 23,
         name: "tickets bug qualification",
         sql: include_str!("../migrations/0023_tickets_bug_qualification.sql"),
+        // Shape triggers refuse Bug inserts that earlier builds wrote.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 24,
         name: "task fields",
         sql: include_str!("../migrations/0024_task_fields.sql"),
+        // Rebuilds tickets with per-kind field bounds.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 25,
         name: "lanes",
         sql: include_str!("../migrations/0025_lanes.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 26,
         name: "execution profiles",
         sql: include_str!("../migrations/0026_execution_profiles.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 27,
         name: "capacity",
         sql: include_str!("../migrations/0027_capacity.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 28,
         name: "tickets pinned version",
         sql: include_str!("../migrations/0028_tickets_pinned_version.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 29,
         name: "ticket graph proposals",
         sql: include_str!("../migrations/0029_ticket_graph_proposals.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 30,
         name: "tickets predecessor",
         sql: include_str!("../migrations/0030_tickets_predecessor.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 31,
         name: "dispatch requests",
         sql: include_str!("../migrations/0031_dispatch_requests.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 32,
         name: "schedules",
         sql: include_str!("../migrations/0032_schedules.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 33,
         name: "runs",
         sql: include_str!("../migrations/0033_runs.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 34,
         name: "capabilities",
         sql: include_str!("../migrations/0034_capabilities.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 35,
         name: "saved views",
         sql: include_str!("../migrations/0035_saved_views.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 36,
         name: "ticket review configurations",
         sql: include_str!("../migrations/0036_ticket_review_configurations.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 37,
         name: "submissions",
         sql: include_str!("../migrations/0037_submissions.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 38,
         name: "clone creation intents",
         sql: include_str!("../migrations/0038_clone_creation_intents.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 39,
         name: "review execution",
         sql: include_str!("../migrations/0039_review_execution.sql"),
+        // Drops the open-dispatch index and replaces it with a narrower one.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 40,
         name: "finding promotions",
         sql: include_str!("../migrations/0040_finding_promotions.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 41,
         name: "criterion bindings",
         sql: include_str!("../migrations/0041_criterion_bindings.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 42,
         name: "gate revalidation",
         sql: include_str!("../migrations/0042_gate_revalidation.sql"),
+        // Rebuilds review_executions to widen its checks.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 43,
         name: "landings",
         sql: include_str!("../migrations/0043_landings.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 44,
         name: "recurrence",
         sql: include_str!("../migrations/0044_recurrence.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 45,
         name: "attention inbox",
         sql: include_str!("../migrations/0045_attention.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 46,
         name: "run recovery",
         sql: include_str!("../migrations/0046_run_recovery.sql"),
+        // Drops the review-slot dispatch index and replaces it with a narrower one.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 47,
         name: "submitted run settlement",
         sql: include_str!("../migrations/0047_submitted_run_settlement.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 48,
         name: "resume delivery",
         sql: include_str!("../migrations/0048_resume_delivery.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 49,
         name: "shell preferences",
         sql: include_str!("../migrations/0049_shell_preferences.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 50,
         name: "voided approvals",
         sql: include_str!("../migrations/0050_voided_approvals.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 51,
         name: "landing command fingerprint",
         sql: include_str!("../migrations/0051_landing_command_fingerprint.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 52,
         name: "walkthrough bindings",
         sql: include_str!("../migrations/0052_walkthrough_bindings.sql"),
+        // Rebuilds criterion_bindings to carry walkthrough bindings.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 53,
         name: "linear issue model",
         sql: include_str!("../migrations/0053_linear_issue_model.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 54,
         name: "linear issue relaxation",
         sql: include_str!("../migrations/0054_linear_issue_relaxation.sql"),
+        // Rebuilds tickets to relax its kind checks and add issue columns.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 55,
         name: "duplicate ticket state",
         sql: include_str!("../migrations/0055_duplicate_ticket_state.sql"),
+        // Rebuilds tickets so its state check accepts duplicate.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 56,
         name: "comment author",
         sql: include_str!("../migrations/0056_comment_author.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 57,
         name: "project auto close setting",
         sql: include_str!("../migrations/0057_project_auto_close_setting.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 58,
         name: "comment thread",
         sql: include_str!("../migrations/0058_comment_thread.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 59,
         name: "issue assignee",
         sql: include_str!("../migrations/0059_issue_assignee.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 60,
         name: "linear issue fidelity",
         sql: include_str!("../migrations/0060_linear_issue_fidelity.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 61,
         name: "loose issue dates",
         sql: include_str!("../migrations/0061_loose_issue_dates.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 62,
         name: "canonical comment addresses",
         sql: include_str!("../migrations/0062_canonical_comment_addresses.sql"),
+        // Rewrites comment addresses and may drop and re-add target_key.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 63,
         name: "block edges share dependencies",
         sql: include_str!("../migrations/0063_block_edges_share_dependencies.sql"),
+        // Deletes the blocks rows that moved out of issue_relations.
+        classification: Classification::RaisesMinimum,
     },
     Migration {
         version: 64,
         name: "task checklist repair",
         sql: include_str!("../migrations/0064_task_checklist_repair.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 65,
         name: "project close sub-issues setting",
         sql: include_str!("../migrations/0065_project_close_sub_issues_setting.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 66,
         name: "label milestone name case",
         sql: include_str!("../migrations/0066_label_milestone_name_case.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 67,
         name: "issue creator",
         sql: include_str!("../migrations/0067_issue_creator.sql"),
+        classification: Classification::Additive,
     },
     Migration {
         version: 68,
         name: "append-only replace guards",
         sql: include_str!("../migrations/0068_append_only_replace_guards.sql"),
+        classification: Classification::Additive,
+    },
+    Migration {
+        version: 69,
+        name: "reader minimum",
+        sql: include_str!("../migrations/0069_reader_minimum.sql"),
+        classification: Classification::Additive,
     },
 ];
 
@@ -438,6 +547,64 @@ pub(crate) fn run(
         report.applied.push(migration.version);
     }
     Ok(report)
+}
+
+/// The oldest build that may open the database, or `None` before the
+/// migration that records it has run.
+fn stored_minimum(conn: &Connection) -> Result<Option<i64>, StorageError> {
+    if !has_reader_minimum(conn)? {
+        return Ok(None);
+    }
+    Ok(conn
+        .query_row(
+            "SELECT minimum_version FROM reader_minimum WHERE id = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
+fn has_reader_minimum(conn: &Connection) -> Result<bool, StorageError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM sqlite_master
+                        WHERE type = 'table' AND name = 'reader_minimum')",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+/// Keeps the recorded minimum in step with `migration`, inside the
+/// migration's own transaction. The migration that creates the record
+/// seeds it with the newest raising migration up to itself; a later
+/// raising migration sets it to its own version; an additive one
+/// leaves it. The minimum only rises, so a migration re-applied after
+/// a newer one has already raised it leaves the higher value.
+fn record_minimum(conn: &Connection, migration: &Migration) -> Result<(), StorageError> {
+    if !has_reader_minimum(conn)? {
+        return Ok(());
+    }
+    if stored_minimum(conn)?.is_none() {
+        let seed = MIGRATIONS
+            .iter()
+            .filter(|entry| {
+                entry.version <= migration.version
+                    && entry.classification == Classification::RaisesMinimum
+            })
+            .map(|entry| entry.version)
+            .max()
+            .unwrap_or(0);
+        conn.execute(
+            "INSERT INTO reader_minimum (id, minimum_version) VALUES (1, ?1)",
+            [seed],
+        )?;
+    } else if migration.classification == Classification::RaisesMinimum {
+        conn.execute(
+            "UPDATE reader_minimum SET minimum_version = ?1
+             WHERE id = 1 AND minimum_version < ?1",
+            [migration.version],
+        )?;
+    }
+    Ok(())
 }
 
 /// Applies every migration up to and including `version`, for tests
@@ -641,6 +808,7 @@ fn apply_inside_span(conn: &Connection, migration: &Migration) -> Result<(), Sto
         "INSERT INTO schema_migrations (version, name) VALUES (?1, ?2)",
         rusqlite::params![migration.version, migration.name],
     )?;
+    record_minimum(&span, migration)?;
     let mut statement =
         span.prepare("PRAGMA foreign_key_check")
             .map_err(|source| StorageError::Migration {
@@ -680,10 +848,11 @@ fn apply_inside_span(conn: &Connection, migration: &Migration) -> Result<(), Sto
 mod tests {
     use std::cell::RefCell;
 
+    use crate::db::Database;
     use crate::error::StorageError;
     use crate::migrations::{
-        AllowAllMigrations, MIGRATIONS, MigrationReport, PendingMigration, PreMigrationHook,
-        apply_through,
+        AllowAllMigrations, Classification, LATEST_SCHEMA_VERSION, MIGRATIONS, Migration,
+        MigrationReport, PendingMigration, PreMigrationHook, apply_one, apply_through,
     };
     use crate::test_support::scratch_database;
 
@@ -1859,6 +2028,174 @@ mod tests {
         );
     }
 
+    /// The versions of the migrations that rebuild, remove, or rename
+    /// something an earlier build reads, each judged from its SQL. A
+    /// reclassification is a deliberate edit to this list.
+    const RAISING_VERSIONS: [i64; 14] = [7, 15, 18, 21, 23, 24, 39, 42, 46, 52, 54, 55, 62, 63];
+
+    fn stored_minimum(database: &Database) -> i64 {
+        database
+            .connection()
+            .query_row(
+                "SELECT minimum_version FROM reader_minimum WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .expect("the minimum reader is recorded")
+    }
+
+    fn reader_minimum_version() -> i64 {
+        MIGRATIONS
+            .iter()
+            .find(|migration| migration.name == "reader minimum")
+            .expect("the minimum reader migration is registered")
+            .version
+    }
+
+    #[test]
+    fn the_classification_marks_every_rebuild_removal_and_rename_as_raising() {
+        let raising: Vec<i64> = MIGRATIONS
+            .iter()
+            .filter(|migration| migration.classification == Classification::RaisesMinimum)
+            .map(|migration| migration.version)
+            .collect();
+
+        assert_eq!(raising, RAISING_VERSIONS);
+    }
+
+    #[test]
+    fn a_fresh_database_records_the_newest_raising_migration_as_its_minimum() {
+        let (_dir, mut database) = scratch_database();
+
+        database
+            .migrate(&AllowAllMigrations)
+            .expect("the migrations apply");
+
+        assert_eq!(stored_minimum(&database), 63);
+    }
+
+    #[test]
+    fn a_populated_database_from_the_previous_schema_migrates_and_gets_the_seeded_minimum() {
+        let (_dir, mut database) = scratch_database();
+        apply_through(&database.connection(), reader_minimum_version() - 1)
+            .expect("the previous schema applies");
+        database
+            .connection()
+            .execute_batch(
+                "INSERT INTO projects
+                     (id, code, name, repository, seed_workspace, default_branch,
+                      herdr_session, herdr_workspace, archived, version)
+                 VALUES (1, 'CORE', 'Control plane', '/repositories/kanban',
+                         '/workspaces/kanban.seed', 'main', 'kanban-main',
+                         'kanban.seed', 0, 1);
+                 INSERT INTO audit_events (kind, detail) VALUES ('fixture.kept', '{}');",
+            )
+            .expect("the populated rows land");
+        let table_before: i64 = database
+            .connection()
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name = 'reader_minimum'",
+                [],
+                |row| row.get(0),
+            )
+            .expect("sqlite_master is readable");
+        assert_eq!(table_before, 0, "the previous schema has no marker");
+
+        let report = database
+            .migrate(&AllowAllMigrations)
+            .expect("the upgrade applies");
+
+        assert_eq!(report.applied, vec![reader_minimum_version()]);
+        assert_eq!(stored_minimum(&database), 63);
+        let kept: (i64, i64) = database
+            .connection()
+            .query_row(
+                "SELECT (SELECT COUNT(*) FROM projects WHERE code = 'CORE'),
+                        (SELECT COUNT(*) FROM audit_events WHERE kind = 'fixture.kept')",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("the populated rows are readable");
+        assert_eq!(kept, (1, 1));
+    }
+
+    #[test]
+    fn applying_a_raising_migration_raises_the_minimum_and_an_additive_one_leaves_it() {
+        let (_dir, database) = scratch_database();
+        apply_through(&database.connection(), LATEST_SCHEMA_VERSION).expect("the schema applies");
+        let before = stored_minimum(&database);
+
+        let additive = Migration {
+            version: LATEST_SCHEMA_VERSION + 1,
+            name: "fabricated additive",
+            sql: "CREATE TABLE fabricated_additive (id INTEGER PRIMARY KEY);",
+            classification: Classification::Additive,
+        };
+        apply_one(&database.connection(), &additive).expect("the additive migration applies");
+        assert_eq!(stored_minimum(&database), before);
+
+        let raising = Migration {
+            version: LATEST_SCHEMA_VERSION + 2,
+            name: "fabricated removal",
+            sql: "DROP TABLE fabricated_additive;",
+            classification: Classification::RaisesMinimum,
+        };
+        apply_one(&database.connection(), &raising).expect("the raising migration applies");
+        assert_eq!(stored_minimum(&database), LATEST_SCHEMA_VERSION + 2);
+    }
+
+    #[test]
+    fn a_raising_migration_that_fails_its_commit_check_leaves_the_minimum_where_it_was() {
+        let (_dir, database) = scratch_database();
+        apply_through(&database.connection(), LATEST_SCHEMA_VERSION).expect("the schema applies");
+        let before = stored_minimum(&database);
+        let dangling = Migration {
+            version: LATEST_SCHEMA_VERSION + 1,
+            name: "fabricated dangling reference",
+            sql: "CREATE TABLE fabricated_orphans (project_id INTEGER REFERENCES projects (id));
+                  INSERT INTO fabricated_orphans (project_id) VALUES (404);",
+            classification: Classification::RaisesMinimum,
+        };
+
+        let outcome = apply_one(&database.connection(), &dangling);
+
+        assert!(matches!(outcome, Err(StorageError::ForeignKeyCheck { .. })));
+        assert_eq!(stored_minimum(&database), before);
+    }
+
+    #[test]
+    fn ordinary_writers_cannot_lower_remove_or_duplicate_the_minimum() {
+        let (_dir, mut database) = scratch_database();
+        database
+            .migrate(&AllowAllMigrations)
+            .expect("the migrations apply");
+        let before = stored_minimum(&database);
+
+        let lowered = database
+            .connection()
+            .execute("UPDATE reader_minimum SET minimum_version = 1", []);
+        let removed = database
+            .connection()
+            .execute("DELETE FROM reader_minimum", []);
+        let duplicated = database.connection().execute(
+            "INSERT INTO reader_minimum (id, minimum_version) VALUES (2, 1)",
+            [],
+        );
+
+        assert!(lowered.is_err(), "lowering is refused");
+        assert!(removed.is_err(), "removing is refused");
+        assert!(duplicated.is_err(), "a second row is refused");
+        assert_eq!(stored_minimum(&database), before);
+        database
+            .connection()
+            .execute(
+                "UPDATE reader_minimum SET minimum_version = minimum_version + 1",
+                [],
+            )
+            .expect("raising is allowed");
+        assert_eq!(stored_minimum(&database), before + 1);
+    }
+
     #[test]
     fn migrate_refuses_an_unrecognised_history() {
         let (_dir, mut database) = scratch_database();
@@ -2162,6 +2499,10 @@ mod tests {
                 PendingMigration {
                     version: 68,
                     name: "append-only replace guards",
+                },
+                PendingMigration {
+                    version: 69,
+                    name: "reader minimum",
                 },
             ]]
         );

@@ -430,9 +430,12 @@ const RUN_RECOVERIES: AppendOnlyTable = AppendOnlyTable {
     ],
 };
 
-/// The tables the latest migration guards or completes; every other
-/// append-only table already carried a full guard.
-const GUARDED_BY_LATEST_MIGRATION: [&AppendOnlyTable; 10] = [
+/// The version of the migration that added the replace guards.
+const REPLACE_GUARDS_VERSION: i64 = 68;
+
+/// The tables the replace-guards migration guards or completes; every
+/// other append-only table already carried a full guard.
+const GUARDED_BY_REPLACE_GUARDS_MIGRATION: [&AppendOnlyTable; 10] = [
     &AUDIT_EVENTS,
     &TIMELINE_EVENTS,
     &COMMENT_REVISIONS,
@@ -657,7 +660,7 @@ fn trigger_names(conn: &Connection, table: &str) -> Vec<String> {
 #[test]
 fn replacement_guards_apply_to_a_populated_database_from_the_previous_version() {
     let (dir, mut database) = scratch_database();
-    crate::migrations::apply_through(&database.connection(), LATEST_SCHEMA_VERSION - 1)
+    crate::migrations::apply_through(&database.connection(), REPLACE_GUARDS_VERSION - 1)
         .expect("the previous schema applies");
     let conn = raw_connection(dir.path());
     conn.pragma_update(None, "foreign_keys", "ON")
@@ -665,17 +668,17 @@ fn replacement_guards_apply_to_a_populated_database_from_the_previous_version() 
     for statement in PARENT_ROWS {
         conn.execute(statement, []).expect("the parent row commits");
     }
-    for case in GUARDED_BY_LATEST_MIGRATION {
+    for case in GUARDED_BY_REPLACE_GUARDS_MIGRATION {
         for statement in case.seed {
             conn.execute(statement, [])
                 .expect("the fixture row commits");
         }
     }
-    let before: Vec<_> = GUARDED_BY_LATEST_MIGRATION
+    let before: Vec<_> = GUARDED_BY_REPLACE_GUARDS_MIGRATION
         .iter()
         .map(|case| snapshot(&conn, case.table))
         .collect();
-    let guards_before: Vec<_> = GUARDED_BY_LATEST_MIGRATION
+    let guards_before: Vec<_> = GUARDED_BY_REPLACE_GUARDS_MIGRATION
         .iter()
         .map(|case| trigger_names(&conn, case.table).len())
         .collect();
@@ -684,8 +687,11 @@ fn replacement_guards_apply_to_a_populated_database_from_the_previous_version() 
         .migrate(&AllowAllMigrations)
         .expect("the migration applies to a populated database");
 
-    assert_eq!(report.applied, vec![LATEST_SCHEMA_VERSION]);
-    for (index, case) in GUARDED_BY_LATEST_MIGRATION.iter().enumerate() {
+    assert_eq!(
+        report.applied,
+        (REPLACE_GUARDS_VERSION..=LATEST_SCHEMA_VERSION).collect::<Vec<_>>()
+    );
+    for (index, case) in GUARDED_BY_REPLACE_GUARDS_MIGRATION.iter().enumerate() {
         let after = snapshot(&conn, case.table);
         if case.table == "audit_events" {
             assert_eq!(
@@ -704,7 +710,7 @@ fn replacement_guards_apply_to_a_populated_database_from_the_previous_version() 
     }
     conn.pragma_update(None, "foreign_keys", "OFF")
         .expect("foreign keys switch off again");
-    for case in GUARDED_BY_LATEST_MIGRATION {
+    for case in GUARDED_BY_REPLACE_GUARDS_MIGRATION {
         for (key, sql) in case.replaces {
             assert_refused(
                 &conn,

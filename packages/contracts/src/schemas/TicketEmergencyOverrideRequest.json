@@ -22,7 +22,7 @@
       "type": "object"
     },
     "TicketState": {
-      "description": "The closed Ticket lifecycle vocabulary on the wire (DR-LC-01): the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
+      "description": "The closed Ticket lifecycle vocabulary on the wire: the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
       "oneOf": [
         {
           "description": "Newly created; not yet qualified or planned.",
@@ -118,7 +118,7 @@
       ]
     }
   },
-  "description": "Request payload for the `ticket.emergency.override` command: recovery moves a Ticket to any state past the rules, on the strength of the justification the audit row carries — who ran it and why (DR-LC-10). This command is the only way past the rules; no unrestricted drag exists.",
+  "description": "Request payload for the `ticket.emergency.override` command: recovery moves a Ticket to any state past the rules, on the strength of the justification the audit row carries — who ran it and why. This command is the only way past the rules; no unrestricted drag exists.",
   "properties": {
     "mutation": {
       "$ref": "#/definitions/MutationContext"

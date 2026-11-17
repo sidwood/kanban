@@ -4,7 +4,7 @@
   "definitions": {
     "TicketBugQualification": {
       "additionalProperties": false,
-      "description": "One complete Bug qualification (DR-TK-09): the ten facts a Bug needs before it may leave draft, with the severity qualification assigned (DR-LC-13). Sent whole; qualification is one act.",
+      "description": "One complete Bug qualification: the ten facts a Bug needs before it may leave draft, with the severity qualification assigned. Sent whole; qualification is one act.",
       "properties": {
         "affected_scope": {
           "description": "What the defect affects.",
@@ -43,7 +43,7 @@
               "$ref": "#/definitions/TicketSeverity"
             }
           ],
-          "description": "The severity qualification assigned (DR-LC-13)."
+          "description": "The severity qualification assigned."
         },
         "verification_steps": {
           "description": "The Verification Steps, at least one.",
@@ -68,7 +68,7 @@
     },
     "TicketCriterion": {
       "additionalProperties": false,
-      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6` (DR-TK-04, DR-PS-13).",
+      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6`.",
       "properties": {
         "outcome": {
           "description": "The observable outcome the criterion states.",
@@ -90,7 +90,7 @@
     },
     "TicketExternalReference": {
       "additionalProperties": false,
-      "description": "One vendor-neutral External Reference a Bug carries (DR-TK-10): a URI naming an outside link, with an optional label.",
+      "description": "One vendor-neutral External Reference a Bug carries: a URI naming an outside link, with an optional label.",
       "properties": {
         "label": {
           "description": "The reference's label, when it carries one.",
@@ -111,7 +111,7 @@
     },
     "TicketOccurrenceSnapshot": {
       "additionalProperties": false,
-      "description": "One Occurrence Snapshot a Bug carries (DR-TK-10): the RFC 3339 moment one occurrence was observed and what was seen then.",
+      "description": "One Occurrence Snapshot a Bug carries: the RFC 3339 moment one occurrence was observed and what was seen then.",
       "properties": {
         "observation": {
           "description": "What was observed at that moment.",
@@ -129,7 +129,7 @@
       "type": "object"
     },
     "TicketSeverity": {
-      "description": "The closed Bug severity vocabulary on the wire (DR-LC-13): critical, high, medium, low. Severity arrives only inside a qualification (DR-TK-09).",
+      "description": "The closed Bug severity vocabulary on the wire: critical, high, medium, low. Severity arrives only inside a qualification.",
       "oneOf": [
         {
           "description": "Data loss, secret exposure, or unauthorised execution.",
@@ -163,7 +163,7 @@
     },
     "TicketVerificationStep": {
       "additionalProperties": false,
-      "description": "One Verification Step a Ticket claims: the command or scripted procedure that demonstrates a criterion (DR-PS-15). Commands live here and never as criteria.",
+      "description": "One Verification Step a Ticket claims: the command or scripted procedure that demonstrates a criterion. Commands live here and never as criteria.",
       "properties": {
         "command": {
           "description": "The command as it runs.",
@@ -176,14 +176,14 @@
       "type": "object"
     }
   },
-  "description": "The Bug-specific body of a Ticket record: the quick-capture facts, the qualification once one exists, and the vendor-neutral collections the Bug carries (DR-TK-08 to DR-TK-10).",
+  "description": "The Bug-specific body of a Ticket record: the quick-capture facts, the qualification once one exists, and the vendor-neutral collections the Bug carries.",
   "properties": {
     "actual_behaviour": {
       "description": "What the Bug records happening, as the reporter stated it.",
       "type": "string"
     },
     "evidence_ids": {
-      "description": "The identities of the Evidence Items this Bug carries (DR-TK-10).",
+      "description": "The identities of the Evidence Items this Bug carries.",
       "items": {
         "format": "uint64",
         "minimum": 0.0,
@@ -192,14 +192,14 @@
       "type": "array"
     },
     "external_references": {
-      "description": "The External References, in recording order (DR-TK-10).",
+      "description": "The External References, in recording order.",
       "items": {
         "$ref": "#/definitions/TicketExternalReference"
       },
       "type": "array"
     },
     "occurrence_snapshots": {
-      "description": "The Occurrence Snapshots, in recording order (DR-TK-10).",
+      "description": "The Occurrence Snapshots, in recording order.",
       "items": {
         "$ref": "#/definitions/TicketOccurrenceSnapshot"
       },
@@ -214,7 +214,7 @@
           "type": "null"
         }
       ],
-      "description": "The complete qualification, once one exists (DR-TK-09)."
+      "description": "The complete qualification, once one exists."
     },
     "reporter_evidence": {
       "description": "The evidence the reporter holds, as the reporter stated it.",

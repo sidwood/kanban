@@ -34,7 +34,7 @@
   "description": "One row of the coverage matrix: a User Story of the reported version and every claim a Ticket's criterion makes on it, in claim order. An empty claim list is the row's coverage gap.",
   "properties": {
     "claims": {
-      "description": "The claims Tickets' criteria make on this story, in claim order; empty while the story stays uncovered (DR-PS-14).",
+      "description": "The claims Tickets' criteria make on this story, in claim order; empty while the story stays uncovered.",
       "items": {
         "$ref": "#/definitions/SpecCoverageClaim"
       },

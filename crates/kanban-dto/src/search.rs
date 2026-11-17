@@ -1,4 +1,4 @@
-//! Global search payload definitions (DR-BP-17): one read-only query
+//! Global search payload definitions: one read-only query
 //! over Initiatives, Projects, Plans, Specs, and Tickets by
 //! identifier and text. The palette and search surface share these
 //! types; neither carries a mutating command.

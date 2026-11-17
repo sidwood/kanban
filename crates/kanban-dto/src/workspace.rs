@@ -1,12 +1,12 @@
 //! Workspace payload definitions: registration, observation, health,
-//! and list surfaces (KAN-S6-US1).
+//! and list surfaces.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// The closed health vocabulary as every client sees it. The
 /// `unobserved` state means the last git status read could not
-/// complete: the tree claims neither clean nor dirty (KAN-T99).
+/// complete: the tree claims neither clean nor dirty.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum WorkspaceHealthDto {
@@ -69,7 +69,7 @@ pub struct WorkspaceObservationDto {
     pub lane_assignment: Option<u64>,
 }
 
-/// The reuse verdict with every condition evaluated (DR-LW-06).
+/// The reuse verdict with every condition evaluated.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WorkspaceReuseDto {

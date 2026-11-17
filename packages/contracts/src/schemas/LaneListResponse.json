@@ -4,7 +4,7 @@
   "definitions": {
     "LaneRecord": {
       "additionalProperties": false,
-      "description": "The Lane record as every client sees it: a durable execution slot of one Project, holding at most one Workspace claim and at most one active Ticket (DR-LW-01 to DR-LW-03).",
+      "description": "The Lane record as every client sees it: a durable execution slot of one Project, holding at most one Workspace claim and at most one active Ticket.",
       "properties": {
         "id": {
           "format": "uint64",

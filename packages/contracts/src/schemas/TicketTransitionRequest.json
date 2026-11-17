@@ -22,7 +22,7 @@
       "type": "object"
     },
     "TicketState": {
-      "description": "The closed Ticket lifecycle vocabulary on the wire (DR-LC-01): the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
+      "description": "The closed Ticket lifecycle vocabulary on the wire: the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
       "oneOf": [
         {
           "description": "Newly created; not yet qualified or planned.",
@@ -118,7 +118,7 @@
       ]
     }
   },
-  "description": "Request payload for the `ticket.transition` command: a drag moves a Task Ticket to a legal target along the canonical lifecycle (DR-LC-07). A drag of an Implementation or Bug Ticket is refused with the explanation that those transitions are agent-owned (DR-LC-08).",
+  "description": "Request payload for the `ticket.transition` command: a drag moves a Task Ticket to a legal target along the canonical lifecycle. A drag of an Implementation or Bug Ticket is refused with the explanation that those transitions are agent-owned.",
   "properties": {
     "mutation": {
       "$ref": "#/definitions/MutationContext"

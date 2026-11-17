@@ -23,7 +23,7 @@
     },
     "TicketGraphEdgeProposal": {
       "additionalProperties": false,
-      "description": "One proposed dependency edge inside a Ticket graph: the blocking Ticket must land before the waiting Ticket may begin (DR-DE-02).",
+      "description": "One proposed dependency edge inside a Ticket graph: the blocking Ticket must land before the waiting Ticket may begin.",
       "properties": {
         "from_ticket": {
           "description": "The Ticket that must land first.",
@@ -45,7 +45,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.graph.propose` command: one complete Ticket graph proposed against an approved Spec version (DR-PS-16). Every named Ticket must be attached to the Spec; the completeness of the set is the approval gate's to judge.",
+  "description": "Request payload for the `ticket.graph.propose` command: one complete Ticket graph proposed against an approved Spec version. Every named Ticket must be attached to the Spec; the completeness of the set is the approval gate's to judge.",
   "properties": {
     "edges": {
       "description": "The dependency edges between the Tickets the graph holds.",

@@ -1,6 +1,6 @@
 //! Export payload definitions: deterministic Markdown rendering into
 //! a configured directory within the Seed, and the drift report
-//! between those exports and the current planning state (KAN-S6-US5).
+//! between those exports and the current planning state.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

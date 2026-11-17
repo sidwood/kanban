@@ -22,7 +22,7 @@
       "type": "object"
     },
     "TaskMode": {
-      "description": "The closed Task mode vocabulary on the wire (KAN-S4-US4): whether a human or an agent executes the bounded work.",
+      "description": "The closed Task mode vocabulary on the wire: whether a human or an agent executes the bounded work.",
       "oneOf": [
         {
           "description": "Sid executes the work.",
@@ -41,7 +41,7 @@
       ]
     },
     "TaskSubtype": {
-      "description": "The closed Task subtype vocabulary on the wire (DR-TK-06): the seven bounded flavours of non-story work.",
+      "description": "The closed Task subtype vocabulary on the wire: the seven bounded flavours of non-story work.",
       "oneOf": [
         {
           "description": "Keeping the product and its operations running.",
@@ -96,7 +96,7 @@
     },
     "TicketCriterion": {
       "additionalProperties": false,
-      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6` (DR-TK-04, DR-PS-13).",
+      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6`.",
       "properties": {
         "outcome": {
           "description": "The observable outcome the criterion states.",
@@ -117,7 +117,7 @@
       "type": "object"
     },
     "TicketKind": {
-      "description": "The closed Ticket kind vocabulary on the wire (DR-TK-01).",
+      "description": "The closed Ticket kind vocabulary on the wire.",
       "oneOf": [
         {
           "description": "A small vertical product slice of exactly one Spec.",
@@ -143,7 +143,7 @@
       ]
     },
     "TicketPriority": {
-      "description": "The closed priority vocabulary on the wire (DR-LC-12): urgent, high, normal, low.",
+      "description": "The closed priority vocabulary on the wire: urgent, high, normal, low.",
       "oneOf": [
         {
           "description": "Ahead of everything else.",
@@ -176,10 +176,10 @@
       ]
     }
   },
-  "description": "Request payload for the `ticket.reassign` command (DR-DE-07): reassignment creates a replacement Ticket under its kind's schema and supersedes the named original. The replacement carries the full creation shape — each kind sends exactly its own fields, as `ticket.create` does — because a reassignment states its changed plan whole, never a silent copy of the original. The replacement references its predecessor in the record the command returns, and the superseded original keeps its history and its number.",
+  "description": "Request payload for the `ticket.reassign` command: reassignment creates a replacement Ticket under its kind's schema and supersedes the named original. The replacement carries the full creation shape — each kind sends exactly its own fields, as `ticket.create` does — because a reassignment states its changed plan whole, never a silent copy of the original. The replacement references its predecessor in the record the command returns, and the superseded original keeps its history and its number.",
   "properties": {
     "actual_behaviour": {
-      "description": "The Bug's actual behaviour (DR-TK-08); required for a Bug.",
+      "description": "The Bug's actual behaviour; required for a Bug.",
       "type": [
         "string",
         "null"
@@ -196,7 +196,7 @@
       ]
     },
     "criteria": {
-      "description": "The Implementation's story-linked criteria. A Task never carries these (DR-TK-07); it sends `completion` instead.",
+      "description": "The Implementation's story-linked criteria. A Task never carries these; it sends `completion` instead.",
       "items": {
         "$ref": "#/definitions/TicketCriterion"
       },
@@ -240,17 +240,17 @@
           "$ref": "#/definitions/TicketPriority"
         }
       ],
-      "description": "The replacement's priority (DR-LC-12)."
+      "description": "The replacement's priority."
     },
     "reporter_evidence": {
-      "description": "The Bug's reporter evidence (DR-TK-08); required for a Bug.",
+      "description": "The Bug's reporter evidence; required for a Bug.",
       "type": [
         "string",
         "null"
       ]
     },
     "scheduled_for": {
-      "description": "The Task's one-time activation instant, RFC 3339; stored for KAN-S11.",
+      "description": "The Task's one-time activation instant, RFC 3339; stored for recurring activation.",
       "type": [
         "string",
         "null"
@@ -264,7 +264,7 @@
       ]
     },
     "spec_id": {
-      "description": "The Spec the replacement attaches to. An Implementation must name exactly one (DR-TK-02); a Bug or Task may name one or none (DR-TK-03).",
+      "description": "The Spec the replacement attaches to. An Implementation must name exactly one; a Bug or Task may name one or none.",
       "format": "uint64",
       "minimum": 0.0,
       "type": [
@@ -281,7 +281,7 @@
           "type": "null"
         }
       ],
-      "description": "The Task's subtype; a Task names exactly one (DR-TK-06)."
+      "description": "The Task's subtype; a Task names exactly one."
     },
     "ticket_id": {
       "description": "The Ticket being replaced. It moves to the terminal superseded state from any open state; a terminal or landed original is refused.",

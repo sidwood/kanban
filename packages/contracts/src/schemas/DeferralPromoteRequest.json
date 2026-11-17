@@ -72,7 +72,7 @@
       "type": "object"
     },
     "TaskMode": {
-      "description": "The closed Task mode vocabulary on the wire (KAN-S4-US4): whether a human or an agent executes the bounded work.",
+      "description": "The closed Task mode vocabulary on the wire: whether a human or an agent executes the bounded work.",
       "oneOf": [
         {
           "description": "Sid executes the work.",
@@ -91,7 +91,7 @@
       ]
     },
     "TaskSubtype": {
-      "description": "The closed Task subtype vocabulary on the wire (DR-TK-06): the seven bounded flavours of non-story work.",
+      "description": "The closed Task subtype vocabulary on the wire: the seven bounded flavours of non-story work.",
       "oneOf": [
         {
           "description": "Keeping the product and its operations running.",
@@ -145,7 +145,7 @@
       ]
     },
     "TicketPriority": {
-      "description": "The closed priority vocabulary on the wire (DR-LC-12): urgent, high, normal, low.",
+      "description": "The closed priority vocabulary on the wire: urgent, high, normal, low.",
       "oneOf": [
         {
           "description": "Ahead of everything else.",

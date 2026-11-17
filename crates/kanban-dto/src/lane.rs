@@ -1,12 +1,12 @@
 //! Lane payload definitions: the durable execution slot record and
-//! its assignment commands (KAN-S6-US2).
+//! its assignment commands.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// The Lane record as every client sees it: a durable execution slot
 /// of one Project, holding at most one Workspace claim and at most
-/// one active Ticket (DR-LW-01 to DR-LW-03).
+/// one active Ticket.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct LaneRecord {
@@ -28,7 +28,7 @@ pub struct LaneCreateRequest {
 }
 
 /// Request payload for the `lane.workspace.assign` command. The Seed
-/// Workspace is refused and the refusal recorded (DR-LW-07).
+/// Workspace is refused and the refusal recorded.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct LaneWorkspaceAssignRequest {

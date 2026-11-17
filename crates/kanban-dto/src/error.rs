@@ -52,7 +52,7 @@ impl ApiError {
     /// An idempotency key was spent by an outcome recorded before
     /// fingerprints named their operation, so no retry can prove it
     /// replays that outcome. The row stays recorded for audit; the
-    /// request needs a fresh key (KAN-T135).
+    /// request needs a fresh key.
     pub fn ambiguous_idempotency_key(key: &str) -> Self {
         Self {
             code: ErrorCode::AmbiguousIdempotencyKey,

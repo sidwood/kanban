@@ -188,7 +188,7 @@
       "type": "object"
     },
     "TicketPriority": {
-      "description": "The closed priority vocabulary on the wire (DR-LC-12): urgent, high, normal, low.",
+      "description": "The closed priority vocabulary on the wire: urgent, high, normal, low.",
       "oneOf": [
         {
           "description": "Ahead of everything else.",

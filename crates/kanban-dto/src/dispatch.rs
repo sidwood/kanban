@@ -1,5 +1,5 @@
 //! Dispatch Request payloads: the durable queue and atomic claim on
-//! execution (KAN-S9-US1, DR-EP-08, DR-HB-14). A request is queued
+//! execution. A request is queued
 //! while capacity is unavailable; exactly one concurrent claimant
 //! wins, and losers remain queued.
 

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "additionalProperties": false,
-  "description": "The nine PRD sections one Spec carries (DR-PS-07): the lightweight product requirements document of CONTEXT.md. Every section is free text; the name alone is required.",
+  "description": "The nine PRD sections one Spec carries: the lightweight product requirements document of CONTEXT.md. Every section is free text; the name alone is required.",
   "properties": {
     "further_notes": {
       "description": "Anything else worth keeping beside the PRD.",

@@ -3,7 +3,7 @@
   "additionalProperties": false,
   "definitions": {
     "AttentionState": {
-      "description": "Why one Ticket demands operator attention: the closed Attention Item classes from CONTEXT.md. The per-Ticket projection that raises them lands with the attention inbox (KAN-S11); the vocabulary is fixed here so the filter surface is complete first.",
+      "description": "Why one Ticket demands operator attention: the closed Attention Item classes from CONTEXT.md. The per-Ticket projection that raises them lands with the attention inbox; the vocabulary is fixed here so the filter surface is complete first.",
       "oneOf": [
         {
           "description": "A registered dependency or external blocker holds the work.",
@@ -65,7 +65,7 @@
     },
     "BoardFilter": {
       "additionalProperties": false,
-      "description": "The global board's filter: one set per axis (DR-BP-01). A set a request leaves absent constrains nothing; a set with values admits a card holding any of them; and the axes compose as one intersection.",
+      "description": "The global board's filter: one set per axis. A set a request leaves absent constrains nothing; a set with values admits a card holding any of them; and the axes compose as one intersection.",
       "properties": {
         "attention": {
           "description": "The attention classes whose raised work shows.",
@@ -151,7 +151,7 @@
       "type": "object"
     },
     "TicketKind": {
-      "description": "The closed Ticket kind vocabulary on the wire (DR-TK-01).",
+      "description": "The closed Ticket kind vocabulary on the wire.",
       "oneOf": [
         {
           "description": "A small vertical product slice of exactly one Spec.",
@@ -177,7 +177,7 @@
       ]
     },
     "TicketPriority": {
-      "description": "The closed priority vocabulary on the wire (DR-LC-12): urgent, high, normal, low.",
+      "description": "The closed priority vocabulary on the wire: urgent, high, normal, low.",
       "oneOf": [
         {
           "description": "Ahead of everything else.",
@@ -210,7 +210,7 @@
       ]
     },
     "TicketState": {
-      "description": "The closed Ticket lifecycle vocabulary on the wire (DR-LC-01): the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
+      "description": "The closed Ticket lifecycle vocabulary on the wire: the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
       "oneOf": [
         {
           "description": "Newly created; not yet qualified or planned.",

@@ -22,7 +22,7 @@
       "type": "object"
     },
     "TicketReviewDecision": {
-      "description": "One explicit human review decision on the wire (DR-LC-09): the decision the lifecycle records when a review resolves. The review flows that stage findings are KAN-S10's.",
+      "description": "One explicit human review decision on the wire: the decision the lifecycle records when a review resolves. The review flows that stage findings have their own surface.",
       "oneOf": [
         {
           "description": "The review approves; the Ticket waits to land.",
@@ -41,7 +41,7 @@
       ]
     }
   },
-  "description": "Request payload for the `ticket.review` command: record one explicit human review decision (DR-LC-09).",
+  "description": "Request payload for the `ticket.review` command: record one explicit human review decision.",
   "properties": {
     "decision": {
       "allOf": [

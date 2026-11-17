@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "The closed Ticket kind vocabulary on the wire (DR-TK-01).",
+  "description": "The closed Ticket kind vocabulary on the wire.",
   "oneOf": [
     {
       "description": "A small vertical product slice of exactly one Spec.",

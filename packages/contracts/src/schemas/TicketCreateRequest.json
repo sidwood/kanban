@@ -22,7 +22,7 @@
       "type": "object"
     },
     "TaskMode": {
-      "description": "The closed Task mode vocabulary on the wire (KAN-S4-US4): whether a human or an agent executes the bounded work.",
+      "description": "The closed Task mode vocabulary on the wire: whether a human or an agent executes the bounded work.",
       "oneOf": [
         {
           "description": "Sid executes the work.",
@@ -41,7 +41,7 @@
       ]
     },
     "TaskSubtype": {
-      "description": "The closed Task subtype vocabulary on the wire (DR-TK-06): the seven bounded flavours of non-story work.",
+      "description": "The closed Task subtype vocabulary on the wire: the seven bounded flavours of non-story work.",
       "oneOf": [
         {
           "description": "Keeping the product and its operations running.",
@@ -96,7 +96,7 @@
     },
     "TicketCriterion": {
       "additionalProperties": false,
-      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6` (DR-TK-04, DR-PS-13).",
+      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6`.",
       "properties": {
         "outcome": {
           "description": "The observable outcome the criterion states.",
@@ -117,7 +117,7 @@
       "type": "object"
     },
     "TicketKind": {
-      "description": "The closed Ticket kind vocabulary on the wire (DR-TK-01).",
+      "description": "The closed Ticket kind vocabulary on the wire.",
       "oneOf": [
         {
           "description": "A small vertical product slice of exactly one Spec.",
@@ -143,7 +143,7 @@
       ]
     },
     "TicketPriority": {
-      "description": "The closed priority vocabulary on the wire (DR-LC-12): urgent, high, normal, low.",
+      "description": "The closed priority vocabulary on the wire: urgent, high, normal, low.",
       "oneOf": [
         {
           "description": "Ahead of everything else.",
@@ -179,7 +179,7 @@
   "description": "Request payload for the `ticket.create` command. Each kind sends exactly its own fields: an Implementation names its Spec, slice, and criteria; a Bug names its quick-capture facts; a Task names its title, subtype, mode, completion criteria, and optional timing. Fields the kind does not carry are simply absent.",
   "properties": {
     "actual_behaviour": {
-      "description": "The Bug's actual behaviour (DR-TK-08); required for a Bug.",
+      "description": "The Bug's actual behaviour; required for a Bug.",
       "type": [
         "string",
         "null"
@@ -196,7 +196,7 @@
       ]
     },
     "criteria": {
-      "description": "The Implementation's story-linked criteria. A Task never carries these (DR-TK-07); it sends `completion` instead.",
+      "description": "The Implementation's story-linked criteria. A Task never carries these; it sends `completion` instead.",
       "items": {
         "$ref": "#/definitions/TicketCriterion"
       },
@@ -240,7 +240,7 @@
           "$ref": "#/definitions/TicketPriority"
         }
       ],
-      "description": "The Ticket's priority (DR-LC-12)."
+      "description": "The Ticket's priority."
     },
     "project_id": {
       "description": "The Project the new Ticket belongs to.",
@@ -249,14 +249,14 @@
       "type": "integer"
     },
     "reporter_evidence": {
-      "description": "The Bug's reporter evidence (DR-TK-08); required for a Bug.",
+      "description": "The Bug's reporter evidence; required for a Bug.",
       "type": [
         "string",
         "null"
       ]
     },
     "scheduled_for": {
-      "description": "The Task's one-time activation instant, RFC 3339; stored for KAN-S11, whose activation behaviour is KAN-T53 and KAN-T54.",
+      "description": "The Task's one-time activation instant, RFC 3339; stored for recurring activation, whose behaviour other modules own.",
       "type": [
         "string",
         "null"
@@ -270,7 +270,7 @@
       ]
     },
     "spec_id": {
-      "description": "The Spec this Ticket attaches to. An Implementation must name exactly one (DR-TK-02); a Bug or Task may name one or none (DR-TK-03).",
+      "description": "The Spec this Ticket attaches to. An Implementation must name exactly one; a Bug or Task may name one or none.",
       "format": "uint64",
       "minimum": 0.0,
       "type": [
@@ -287,7 +287,7 @@
           "type": "null"
         }
       ],
-      "description": "The Task's subtype; a Task names exactly one (DR-TK-06)."
+      "description": "The Task's subtype; a Task names exactly one."
     },
     "title": {
       "description": "The Bug or Task title.",

@@ -1,4 +1,4 @@
-//! Guarded branch-clone payload definitions (KAN-S6-US4). The fleet's
+//! Guarded branch-clone payload definitions. The fleet's
 //! `git bc-add` family is the only sanctioned clone mechanism; these
 //! payloads carry the guarded create and remove commands and the
 //! records they answer with.
@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 /// Request payload for the `clone.create` command. The source is not
 /// client-supplied: Kanban resolves the Project's registered
 /// repository and refuses conflicting paths, branches, and Lane
-/// assignments before invoking anything (DR-LW-09, DR-LW-10).
+/// assignments before invoking anything.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CloneCreateRequest {
@@ -22,7 +22,7 @@ pub struct CloneCreateRequest {
 }
 
 /// Request payload for the `clone.remove` command. The Workspace
-/// record is preserved, never deleted or retired (DR-LW-11); only the
+/// record is preserved, never deleted or retired; only the
 /// clone on disk goes, and only through the guarded fleet skill. The
 /// removal itself marks the Workspace missing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

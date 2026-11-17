@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.assign` command: the Ticket's assignment names one catalogue entry by reference, and an unknown name is rejected (DR-EP-03).",
+  "description": "Request payload for the `ticket.assign` command: the Ticket's assignment names one catalogue entry by reference, and an unknown name is rejected.",
   "properties": {
     "mutation": {
       "$ref": "#/definitions/MutationContext"

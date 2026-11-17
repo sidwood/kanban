@@ -22,7 +22,7 @@
       "type": "object"
     },
     "SpecExecutionState": {
-      "description": "The closed Spec execution vocabulary on the wire (DR-PS-12), tracked separately from every content version.",
+      "description": "The closed Spec execution vocabulary on the wire, tracked separately from every content version.",
       "enum": [
         "unplanned",
         "planned",
@@ -44,7 +44,7 @@
           "$ref": "#/definitions/SpecExecutionState"
         }
       ],
-      "description": "The target state, which must be a legal transition away (DR-PS-12). `planned` is reached by joining a Plan, never by this command."
+      "description": "The target state, which must be a legal transition away. `planned` is reached by joining a Plan, never by this command."
     },
     "mutation": {
       "$ref": "#/definitions/MutationContext"

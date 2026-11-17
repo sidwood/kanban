@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.blocker.add` command: one explicit external blocker, naming the unregistered work a Ticket waits on in prose (DR-DE-04).",
+  "description": "Request payload for the `ticket.blocker.add` command: one explicit external blocker, naming the unregistered work a Ticket waits on in prose.",
   "properties": {
     "description": {
       "description": "The unregistered work, in prose.",

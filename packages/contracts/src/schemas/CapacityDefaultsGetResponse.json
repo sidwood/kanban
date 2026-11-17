@@ -4,7 +4,7 @@
   "definitions": {
     "CapacityGlobalDefaults": {
       "additionalProperties": false,
-      "description": "The global capacity defaults as every client sees them: the maximum active runs one harness, model family, or usage pool may carry across every Project (DR-EP-06).",
+      "description": "The global capacity defaults as every client sees them: the maximum active runs one harness, model family, or usage pool may carry across every Project.",
       "properties": {
         "max_active_per_harness": {
           "description": "The most active runs one harness family may carry.",

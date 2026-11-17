@@ -1,5 +1,5 @@
 //! Run payload definitions: the frozen requested and effective profile
-//! snapshots every client sees (KAN-S9-US3, DR-EP-04). A run belongs to
+//! snapshots every client sees. A run belongs to
 //! exactly one claimed Dispatch Request; its snapshots and fallback
 //! path are recorded at the mint and never rewritten.
 

@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.graph.approve` command: the human gate's decision on one proposed graph (DR-PS-17). Approval pins every Ticket in the graph to the Spec version it named.",
+  "description": "Request payload for the `ticket.graph.approve` command: the human gate's decision on one proposed graph. Approval pins every Ticket in the graph to the Spec version it named.",
   "properties": {
     "mutation": {
       "$ref": "#/definitions/MutationContext"

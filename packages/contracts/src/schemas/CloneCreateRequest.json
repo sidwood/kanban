@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `clone.create` command. The source is not client-supplied: Kanban resolves the Project's registered repository and refuses conflicting paths, branches, and Lane assignments before invoking anything (DR-LW-09, DR-LW-10).",
+  "description": "Request payload for the `clone.create` command. The source is not client-supplied: Kanban resolves the Project's registered repository and refuses conflicting paths, branches, and Lane assignments before invoking anything.",
   "properties": {
     "branch": {
       "description": "The branch the clone checks out.",

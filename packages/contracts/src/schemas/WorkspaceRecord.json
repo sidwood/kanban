@@ -11,7 +11,7 @@
       "type": "string"
     },
     "WorkspaceHealthDto": {
-      "description": "The closed health vocabulary as every client sees it. The `unobserved` state means the last git status read could not complete: the tree claims neither clean nor dirty (KAN-T99).",
+      "description": "The closed health vocabulary as every client sees it. The `unobserved` state means the last git status read could not complete: the tree claims neither clean nor dirty.",
       "enum": [
         "available",
         "assigned",
@@ -81,7 +81,7 @@
     },
     "WorkspaceReuseDto": {
       "additionalProperties": false,
-      "description": "The reuse verdict with every condition evaluated (DR-LW-06).",
+      "description": "The reuse verdict with every condition evaluated.",
       "properties": {
         "clean": {
           "description": "The working tree is clean on a present path.",

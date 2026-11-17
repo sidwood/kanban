@@ -40,7 +40,7 @@
       "type": "object"
     },
     "TimelineEventKind": {
-      "description": "The closed vocabulary of timeline event kinds (DR-AE-01).",
+      "description": "The closed vocabulary of timeline event kinds.",
       "enum": [
         "transition",
         "run",

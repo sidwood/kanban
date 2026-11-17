@@ -23,7 +23,7 @@
     },
     "TicketExternalReference": {
       "additionalProperties": false,
-      "description": "One vendor-neutral External Reference a Bug carries (DR-TK-10): a URI naming an outside link, with an optional label.",
+      "description": "One vendor-neutral External Reference a Bug carries: a URI naming an outside link, with an optional label.",
       "properties": {
         "label": {
           "description": "The reference's label, when it carries one.",
@@ -44,7 +44,7 @@
     },
     "TicketOccurrenceSnapshot": {
       "additionalProperties": false,
-      "description": "One Occurrence Snapshot a Bug carries (DR-TK-10): the RFC 3339 moment one occurrence was observed and what was seen then.",
+      "description": "One Occurrence Snapshot a Bug carries: the RFC 3339 moment one occurrence was observed and what was seen then.",
       "properties": {
         "observation": {
           "description": "What was observed at that moment.",
@@ -62,7 +62,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.bug.facts` command: the vendor-neutral collections one Bug carries (DR-TK-10), replaced whole.",
+  "description": "Request payload for the `ticket.bug.facts` command: the vendor-neutral collections one Bug carries, replaced whole.",
   "properties": {
     "evidence_ids": {
       "description": "The identities of the Evidence Items attached to this Bug.",

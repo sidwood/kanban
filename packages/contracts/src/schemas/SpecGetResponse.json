@@ -4,7 +4,7 @@
   "definitions": {
     "SpecContent": {
       "additionalProperties": false,
-      "description": "The nine PRD sections one Spec carries (DR-PS-07): the lightweight product requirements document of CONTEXT.md. Every section is free text; the name alone is required.",
+      "description": "The nine PRD sections one Spec carries: the lightweight product requirements document of CONTEXT.md. Every section is free text; the name alone is required.",
       "properties": {
         "further_notes": {
           "description": "Anything else worth keeping beside the PRD.",
@@ -57,7 +57,7 @@
       "type": "object"
     },
     "SpecContentState": {
-      "description": "The closed content-version vocabulary on the wire (DR-PS-08).",
+      "description": "The closed content-version vocabulary on the wire.",
       "enum": [
         "draft",
         "approved",
@@ -66,7 +66,7 @@
       "type": "string"
     },
     "SpecExecutionState": {
-      "description": "The closed Spec execution vocabulary on the wire (DR-PS-12), tracked separately from every content version.",
+      "description": "The closed Spec execution vocabulary on the wire, tracked separately from every content version.",
       "enum": [
         "unplanned",
         "planned",
@@ -89,7 +89,7 @@
               "$ref": "#/definitions/SpecExecutionState"
             }
           ],
-          "description": "The execution state (DR-PS-12)."
+          "description": "The execution state."
         },
         "id": {
           "description": "The immutable, storage-assigned identity.",
@@ -108,7 +108,7 @@
           "type": "integer"
         },
         "plan_id": {
-          "description": "The Plan this Spec belongs to once planned; `None` while unplanned (DR-PS-06).",
+          "description": "The Plan this Spec belongs to once planned; `None` while unplanned.",
           "format": "uint64",
           "minimum": 0.0,
           "type": [
@@ -141,7 +141,7 @@
     },
     "SpecVersionRecord": {
       "additionalProperties": false,
-      "description": "One Spec content version as every client sees it: the PRD exactly as it stood when the version was minted or last drafted. Approved and superseded versions never change again, and superseded ones stay readable so Ticket pins resolve (DR-PS-11).",
+      "description": "One Spec content version as every client sees it: the PRD exactly as it stood when the version was minted or last drafted. Approved and superseded versions never change again, and superseded ones stay readable so Ticket pins resolve.",
       "properties": {
         "content": {
           "allOf": [

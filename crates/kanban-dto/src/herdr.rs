@@ -1,4 +1,4 @@
-//! Herdr observation settings and connection diagnostics (KAN-S8).
+//! Herdr observation settings and connection diagnostics.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

@@ -1,7 +1,7 @@
 //! The card chip vocabulary the board renders: the closed set of chip
 //! kinds, the chip set each Ticket kind carries, and the version that
-//! pins both in the application schema (DR-BP-07 to DR-BP-14,
-//! DR-BP-16). Adding a chip kind is a schema change: the enum grows
+//! pins both in the application schema. Adding a chip kind is a schema
+//! change: the enum grows
 //! here, the generated contracts change with it, and the card surface
 //! renders from the vocabulary rather than patching itself.
 
@@ -12,16 +12,16 @@ use crate::ticket::TicketKind;
 
 /// The version of the chip vocabulary the application schema pins.
 /// Every change to the vocabulary — a new chip kind, a kind gaining or
-/// losing a chip — bumps this version (DR-BP-16).
+/// losing a chip — bumps this version.
 pub const CHIP_VOCABULARY_VERSION: u32 = 1;
 
 /// One chip kind a card can carry. The set is closed: a card renders
 /// only chips this enum names, so a new chip kind cannot reach the
-/// board without a schema change (DR-BP-07, DR-BP-16).
+/// board without a schema change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ChipKind {
-    /// The Ticket's priority (DR-LC-12). Every card carries it.
+    /// The Ticket's priority. Every card carries it.
     Priority,
     /// The kind-scoped progress: Acceptance Criteria progress for
     /// Implementations and Bugs, completion progress for Tasks. Every
@@ -33,26 +33,25 @@ pub enum ChipKind {
     /// Execution Profile.
     Implementer,
     /// The reviewers of an Implementation; more than two collapse to
-    /// `+N` on the card (DR-BP-14).
+    /// `+N` on the card.
     Reviewers,
-    /// The Lane holding the Ticket's active execution (DR-LW-01).
+    /// The Lane holding the Ticket's active execution.
     Lane,
     /// What holds the Ticket back: registered dependencies and
     /// explicit external blockers.
     Blockers,
-    /// The Bug's qualified severity (DR-LC-13).
+    /// The Bug's qualified severity.
     Severity,
     /// The Bug's qualified frequency.
     Frequency,
     /// Where the Bug report came from: its reporter evidence.
     Origin,
     /// The execution profiles a Bug runs under: planned before
-    /// dispatch, effective with a fallback indicator during execution
-    /// (DR-BP-12, DR-BP-13).
+    /// dispatch, effective with a fallback indicator during execution.
     Profiles,
-    /// The Task's subtype of the closed set (DR-TK-08).
+    /// The Task's subtype of the closed set.
     Subtype,
-    /// The Task's human-or-agent mode (DR-TK-09).
+    /// The Task's human-or-agent mode.
     Mode,
     /// The Task's schedule or due date.
     Schedule,
@@ -119,8 +118,8 @@ pub struct ChipSet {
     pub chips: Vec<ChipKind>,
 }
 
-/// The closed, versioned chip vocabulary the application schema pins
-/// (DR-BP-16). The generated contracts carry it to every client, and
+/// The closed, versioned chip vocabulary the application schema pins.
+/// The generated contracts carry it to every client, and
 /// the board renders from it rather than from a list of its own.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -157,11 +156,11 @@ impl ChipVocabulary {
 }
 
 /// The chip set each kind of card carries: every card shows priority
-/// and its kind-scoped progress (DR-BP-08); Implementations add the
-/// Spec, effective implementer, reviewers, Lane, and blockers
-/// (DR-BP-09); Bugs add the optional Spec, severity, frequency,
-/// origin, profiles, and blockers (DR-BP-10); Tasks add the subtype,
-/// mode, schedule or due date, executor, and blockers (DR-BP-11).
+/// and its kind-scoped progress; Implementations add the
+/// Spec, effective implementer, reviewers, Lane, and blockers;
+/// Bugs add the optional Spec, severity, frequency,
+/// origin, profiles, and blockers; Tasks add the subtype,
+/// mode, schedule or due date, executor, and blockers.
 fn chips_for(kind: TicketKind) -> Vec<ChipKind> {
     match kind {
         TicketKind::Implementation => vec![
@@ -239,7 +238,7 @@ mod tests {
     fn chip_schema_carries_the_register_chip_sets() {
         let vocabulary = ChipVocabulary::current();
 
-        // Every card: priority and progress (DR-BP-08).
+        // Every card: priority and progress.
         for kind in TicketKind::ALL {
             let chips = vocabulary.chips_for(*kind);
             assert!(
@@ -257,7 +256,7 @@ mod tests {
         }
 
         // Implementation: Spec, effective implementer, reviewers,
-        // Lane, blockers (DR-BP-09).
+        // Lane, blockers.
         assert_eq!(
             vocabulary.chips_for(TicketKind::Implementation),
             &[
@@ -272,7 +271,7 @@ mod tests {
         );
 
         // Bug: optional Spec, severity, frequency, origin, effective
-        // profiles, blockers (DR-BP-10).
+        // profiles, blockers.
         assert_eq!(
             vocabulary.chips_for(TicketKind::Bug),
             &[
@@ -288,7 +287,7 @@ mod tests {
         );
 
         // Task: subtype, mode, schedule or due date, executor,
-        // blockers (DR-BP-11).
+        // blockers.
         assert_eq!(
             vocabulary.chips_for(TicketKind::Task),
             &[

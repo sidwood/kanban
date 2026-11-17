@@ -1,13 +1,13 @@
 //! Spec payload definitions: the PRD content every client edits, the
 //! content-version and execution vocabularies, and the author, edit,
-//! approve, supersede, plan, and execution payloads (KAN-S3-US4,
-//! KAN-S3-US5). Version rows are immutable once approved and stay
+//! approve, supersede, plan, and execution payloads. Version rows are
+//! immutable once approved and stay
 //! queryable superseded, so a Ticket's pin always resolves.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// The closed content-version vocabulary on the wire (DR-PS-08).
+/// The closed content-version vocabulary on the wire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum SpecContentState {
@@ -38,7 +38,7 @@ impl SpecContentState {
     }
 }
 
-/// The closed Spec execution vocabulary on the wire (DR-PS-12),
+/// The closed Spec execution vocabulary on the wire,
 /// tracked separately from every content version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -89,7 +89,7 @@ impl SpecExecutionState {
     }
 }
 
-/// The nine PRD sections one Spec carries (DR-PS-07): the lightweight
+/// The nine PRD sections one Spec carries: the lightweight
 /// product requirements document of CONTEXT.md. Every section is free
 /// text; the name alone is required.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -118,7 +118,7 @@ pub struct SpecContent {
 /// One Spec content version as every client sees it: the PRD exactly
 /// as it stood when the version was minted or last drafted. Approved
 /// and superseded versions never change again, and superseded ones
-/// stay readable so Ticket pins resolve (DR-PS-11).
+/// stay readable so Ticket pins resolve.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SpecVersionRecord {
@@ -146,10 +146,10 @@ pub struct SpecRecord {
     pub number: u64,
     /// The Spec's name, from the current content.
     pub name: String,
-    /// The execution state (DR-PS-12).
+    /// The execution state.
     pub execution: SpecExecutionState,
     /// The Plan this Spec belongs to once planned; `None` while
-    /// unplanned (DR-PS-06).
+    /// unplanned.
     pub plan_id: Option<u64>,
     /// The aggregate version, for optimistic mutation checks.
     pub version: u64,
@@ -174,7 +174,7 @@ pub struct SpecContentUpdateRequest {
     /// The Spec whose working content changes.
     pub spec_id: u64,
     /// The new content. A draft is edited in place; content that has
-    /// moved on mints a new draft version (DR-PS-10).
+    /// moved on mints a new draft version.
     pub content: SpecContent,
 }
 
@@ -194,7 +194,7 @@ pub struct SpecVersionSupersedeRequest {
     pub mutation: super::MutationContext,
     /// The Spec owning the version being superseded.
     pub spec_id: u64,
-    /// The version being superseded, named explicitly (DR-PS-11).
+    /// The version being superseded, named explicitly.
     pub version: u64,
 }
 
@@ -217,8 +217,8 @@ pub struct SpecExecutionMoveRequest {
     pub mutation: super::MutationContext,
     /// The Spec whose execution moves.
     pub spec_id: u64,
-    /// The target state, which must be a legal transition away
-    /// (DR-PS-12). `planned` is reached by joining a Plan, never by
+    /// The target state, which must be a legal transition away.
+    /// `planned` is reached by joining a Plan, never by
     /// this command.
     pub execution: SpecExecutionState,
 }

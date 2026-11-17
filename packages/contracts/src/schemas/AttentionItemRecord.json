@@ -3,7 +3,7 @@
   "additionalProperties": false,
   "definitions": {
     "AttentionState": {
-      "description": "Why one Ticket demands operator attention: the closed Attention Item classes from CONTEXT.md. The per-Ticket projection that raises them lands with the attention inbox (KAN-S11); the vocabulary is fixed here so the filter surface is complete first.",
+      "description": "Why one Ticket demands operator attention: the closed Attention Item classes from CONTEXT.md. The per-Ticket projection that raises them lands with the attention inbox; the vocabulary is fixed here so the filter surface is complete first.",
       "oneOf": [
         {
           "description": "A registered dependency or external blocker holds the work.",

@@ -3,7 +3,7 @@
   "additionalProperties": false,
   "definitions": {
     "AttentionState": {
-      "description": "Why one Ticket demands operator attention: the closed Attention Item classes from CONTEXT.md. The per-Ticket projection that raises them lands with the attention inbox (KAN-S11); the vocabulary is fixed here so the filter surface is complete first.",
+      "description": "Why one Ticket demands operator attention: the closed Attention Item classes from CONTEXT.md. The per-Ticket projection that raises them lands with the attention inbox; the vocabulary is fixed here so the filter surface is complete first.",
       "oneOf": [
         {
           "description": "A registered dependency or external blocker holds the work.",
@@ -200,7 +200,7 @@
       "type": "object"
     },
     "BoardGroup": {
-      "description": "The fixed Board Groups as the wire carries them (DR-LC-03): the group a card's lifecycle state projects onto, never a state itself. The terminal states reach no group and appear on no board.",
+      "description": "The fixed Board Groups as the wire carries them: the group a card's lifecycle state projects onto, never a state itself. The terminal states reach no group and appear on no board.",
       "oneOf": [
         {
           "description": "Captured work that has not qualified or circulated.",
@@ -210,7 +210,7 @@
           "type": "string"
         },
         {
-          "description": "Parked, blocked, scheduled, and ready work (DR-LC-04).",
+          "description": "Parked, blocked, scheduled, and ready work.",
           "enum": [
             "backlog"
           ],
@@ -231,7 +231,7 @@
           "type": "string"
         },
         {
-          "description": "Approved and landing work (DR-LC-05).",
+          "description": "Approved and landing work.",
           "enum": [
             "staged"
           ],
@@ -247,7 +247,7 @@
       ]
     },
     "TaskMode": {
-      "description": "The closed Task mode vocabulary on the wire (KAN-S4-US4): whether a human or an agent executes the bounded work.",
+      "description": "The closed Task mode vocabulary on the wire: whether a human or an agent executes the bounded work.",
       "oneOf": [
         {
           "description": "Sid executes the work.",
@@ -266,7 +266,7 @@
       ]
     },
     "TaskSubtype": {
-      "description": "The closed Task subtype vocabulary on the wire (DR-TK-06): the seven bounded flavours of non-story work.",
+      "description": "The closed Task subtype vocabulary on the wire: the seven bounded flavours of non-story work.",
       "oneOf": [
         {
           "description": "Keeping the product and its operations running.",
@@ -321,7 +321,7 @@
     },
     "TicketBugQualification": {
       "additionalProperties": false,
-      "description": "One complete Bug qualification (DR-TK-09): the ten facts a Bug needs before it may leave draft, with the severity qualification assigned (DR-LC-13). Sent whole; qualification is one act.",
+      "description": "One complete Bug qualification: the ten facts a Bug needs before it may leave draft, with the severity qualification assigned. Sent whole; qualification is one act.",
       "properties": {
         "affected_scope": {
           "description": "What the defect affects.",
@@ -360,7 +360,7 @@
               "$ref": "#/definitions/TicketSeverity"
             }
           ],
-          "description": "The severity qualification assigned (DR-LC-13)."
+          "description": "The severity qualification assigned."
         },
         "verification_steps": {
           "description": "The Verification Steps, at least one.",
@@ -385,14 +385,14 @@
     },
     "TicketBugRecord": {
       "additionalProperties": false,
-      "description": "The Bug-specific body of a Ticket record: the quick-capture facts, the qualification once one exists, and the vendor-neutral collections the Bug carries (DR-TK-08 to DR-TK-10).",
+      "description": "The Bug-specific body of a Ticket record: the quick-capture facts, the qualification once one exists, and the vendor-neutral collections the Bug carries.",
       "properties": {
         "actual_behaviour": {
           "description": "What the Bug records happening, as the reporter stated it.",
           "type": "string"
         },
         "evidence_ids": {
-          "description": "The identities of the Evidence Items this Bug carries (DR-TK-10).",
+          "description": "The identities of the Evidence Items this Bug carries.",
           "items": {
             "format": "uint64",
             "minimum": 0.0,
@@ -401,14 +401,14 @@
           "type": "array"
         },
         "external_references": {
-          "description": "The External References, in recording order (DR-TK-10).",
+          "description": "The External References, in recording order.",
           "items": {
             "$ref": "#/definitions/TicketExternalReference"
           },
           "type": "array"
         },
         "occurrence_snapshots": {
-          "description": "The Occurrence Snapshots, in recording order (DR-TK-10).",
+          "description": "The Occurrence Snapshots, in recording order.",
           "items": {
             "$ref": "#/definitions/TicketOccurrenceSnapshot"
           },
@@ -423,7 +423,7 @@
               "type": "null"
             }
           ],
-          "description": "The complete qualification, once one exists (DR-TK-09)."
+          "description": "The complete qualification, once one exists."
         },
         "reporter_evidence": {
           "description": "The evidence the reporter holds, as the reporter stated it.",
@@ -441,7 +441,7 @@
     },
     "TicketCriterion": {
       "additionalProperties": false,
-      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6` (DR-TK-04, DR-PS-13).",
+      "description": "One story-linked criterion a Ticket claims: an observable outcome and the User Stories it delivers, named like `CORE-S3-US6` or `S3-US6`.",
       "properties": {
         "outcome": {
           "description": "The observable outcome the criterion states.",
@@ -463,7 +463,7 @@
     },
     "TicketExternalReference": {
       "additionalProperties": false,
-      "description": "One vendor-neutral External Reference a Bug carries (DR-TK-10): a URI naming an outside link, with an optional label.",
+      "description": "One vendor-neutral External Reference a Bug carries: a URI naming an outside link, with an optional label.",
       "properties": {
         "label": {
           "description": "The reference's label, when it carries one.",
@@ -483,7 +483,7 @@
       "type": "object"
     },
     "TicketKind": {
-      "description": "The closed Ticket kind vocabulary on the wire (DR-TK-01).",
+      "description": "The closed Ticket kind vocabulary on the wire.",
       "oneOf": [
         {
           "description": "A small vertical product slice of exactly one Spec.",
@@ -510,7 +510,7 @@
     },
     "TicketOccurrenceSnapshot": {
       "additionalProperties": false,
-      "description": "One Occurrence Snapshot a Bug carries (DR-TK-10): the RFC 3339 moment one occurrence was observed and what was seen then.",
+      "description": "One Occurrence Snapshot a Bug carries: the RFC 3339 moment one occurrence was observed and what was seen then.",
       "properties": {
         "observation": {
           "description": "What was observed at that moment.",
@@ -528,7 +528,7 @@
       "type": "object"
     },
     "TicketPriority": {
-      "description": "The closed priority vocabulary on the wire (DR-LC-12): urgent, high, normal, low.",
+      "description": "The closed priority vocabulary on the wire: urgent, high, normal, low.",
       "oneOf": [
         {
           "description": "Ahead of everything else.",
@@ -628,7 +628,7 @@
           "type": "integer"
         },
         "pinned_spec_version": {
-          "description": "The Spec content version an approved Ticket graph pinned this Ticket to, if one did (DR-DE-06); a pinned Ticket stays with its Spec and version.",
+          "description": "The Spec content version an approved Ticket graph pinned this Ticket to, if one did; a pinned Ticket stays with its Spec and version.",
           "format": "uint64",
           "minimum": 0.0,
           "type": [
@@ -637,7 +637,7 @@
           ]
         },
         "predecessor_id": {
-          "description": "The Ticket this one replaced, when reassignment created it as a replacement (DR-DE-07); an ordinary Ticket references none and the field stays absent.",
+          "description": "The Ticket this one replaced, when reassignment created it as a replacement; an ordinary Ticket references none and the field stays absent.",
           "format": "uint64",
           "minimum": 0.0,
           "type": [
@@ -651,10 +651,10 @@
               "$ref": "#/definitions/TicketPriority"
             }
           ],
-          "description": "The Ticket's priority (DR-LC-12)."
+          "description": "The Ticket's priority."
         },
         "profile": {
-          "description": "The Execution Profile this Ticket's assignment names, by its catalogue name. The reference keeps its name through every later catalogue change (DR-EP-05).",
+          "description": "The Execution Profile this Ticket's assignment names, by its catalogue name. The reference keeps its name through every later catalogue change.",
           "type": [
             "string",
             "null"
@@ -667,7 +667,7 @@
           "type": "integer"
         },
         "scheduled_for": {
-          "description": "The Task's one-time activation instant, if it carries one; RFC 3339 in UTC, stored for KAN-S11.",
+          "description": "The Task's one-time activation instant, if it carries one; RFC 3339 in UTC, stored for recurring activation.",
           "type": [
             "string",
             "null"
@@ -695,7 +695,7 @@
               "$ref": "#/definitions/TicketState"
             }
           ],
-          "description": "The lifecycle state (DR-LC-01)."
+          "description": "The lifecycle state."
         },
         "subtype": {
           "anyOf": [
@@ -736,7 +736,7 @@
       "type": "object"
     },
     "TicketSeverity": {
-      "description": "The closed Bug severity vocabulary on the wire (DR-LC-13): critical, high, medium, low. Severity arrives only inside a qualification (DR-TK-09).",
+      "description": "The closed Bug severity vocabulary on the wire: critical, high, medium, low. Severity arrives only inside a qualification.",
       "oneOf": [
         {
           "description": "Data loss, secret exposure, or unauthorised execution.",
@@ -769,7 +769,7 @@
       ]
     },
     "TicketState": {
-      "description": "The closed Ticket lifecycle vocabulary on the wire (DR-LC-01): the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
+      "description": "The closed Ticket lifecycle vocabulary on the wire: the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
       "oneOf": [
         {
           "description": "Newly created; not yet qualified or planned.",
@@ -866,7 +866,7 @@
     },
     "TicketVerificationStep": {
       "additionalProperties": false,
-      "description": "One Verification Step a Ticket claims: the command or scripted procedure that demonstrates a criterion (DR-PS-15). Commands live here and never as criteria.",
+      "description": "One Verification Step a Ticket claims: the command or scripted procedure that demonstrates a criterion. Commands live here and never as criteria.",
       "properties": {
         "command": {
           "description": "The command as it runs.",

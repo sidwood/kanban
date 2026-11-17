@@ -1,5 +1,5 @@
 //! Board payload definitions: the global board's filter and the
-//! projection it returns (DR-BP-01). The filter carries one set per
+//! projection it returns. The filter carries one set per
 //! axis — Initiative, Project, Plan, Spec, kind, state, priority,
 //! Lane, execution profile, and attention state — with an absent set
 //! constraining nothing, and the response carries the filtered
@@ -15,7 +15,7 @@ use crate::ticket::{TicketKind, TicketPriority, TicketRecord, TicketState};
 
 /// Why one Ticket demands operator attention: the closed Attention
 /// Item classes from CONTEXT.md. The per-Ticket projection that
-/// raises them lands with the attention inbox (KAN-S11); the
+/// raises them lands with the attention inbox; the
 /// vocabulary is fixed here so the filter surface is complete first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -74,7 +74,7 @@ impl AttentionState {
     }
 }
 
-/// The fixed Board Groups as the wire carries them (DR-LC-03): the
+/// The fixed Board Groups as the wire carries them: the
 /// group a card's lifecycle state projects onto, never a state
 /// itself. The terminal states reach no group and appear on no board.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -82,13 +82,13 @@ impl AttentionState {
 pub enum BoardGroup {
     /// Captured work that has not qualified or circulated.
     Draft,
-    /// Parked, blocked, scheduled, and ready work (DR-LC-04).
+    /// Parked, blocked, scheduled, and ready work.
     Backlog,
     /// Work executing in a Lane.
     Current,
     /// Work under review.
     Review,
-    /// Approved and landing work (DR-LC-05).
+    /// Approved and landing work.
     Staged,
     /// Landed work.
     Done,
@@ -126,7 +126,7 @@ impl BoardGroup {
     }
 }
 
-/// The global board's filter: one set per axis (DR-BP-01). A set a
+/// The global board's filter: one set per axis. A set a
 /// request leaves absent constrains nothing; a set with values admits
 /// a card holding any of them; and the axes compose as one
 /// intersection.

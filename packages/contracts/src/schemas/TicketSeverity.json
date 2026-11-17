@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "The closed Bug severity vocabulary on the wire (DR-LC-13): critical, high, medium, low. Severity arrives only inside a qualification (DR-TK-09).",
+  "description": "The closed Bug severity vocabulary on the wire: critical, high, medium, low. Severity arrives only inside a qualification.",
   "oneOf": [
     {
       "description": "Data loss, secret exposure, or unauthorised execution.",

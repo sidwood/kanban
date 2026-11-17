@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.cancel` command: end the Ticket. Cancelled is terminal and absent from the active board (DR-LC-02, DR-LC-09).",
+  "description": "Request payload for the `ticket.cancel` command: end the Ticket. Cancelled is terminal and absent from the active board.",
   "properties": {
     "mutation": {
       "$ref": "#/definitions/MutationContext"

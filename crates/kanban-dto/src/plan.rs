@@ -1,6 +1,6 @@
 //! Plan payload definitions: the record every client sees, the graph
-//! it carries, and the create, edit, lifecycle, and query payloads
-//! (KAN-S3-US1, KAN-S3-US2, KAN-S3-US3). Display order and dependency
+//! it carries, and the create, edit, lifecycle, and query payloads.
+//! Display order and dependency
 //! edges ride the record as the two separate relations they are, and
 //! there is deliberately no delete payload.
 
@@ -249,7 +249,7 @@ pub struct PlanGetResponse {
 
 /// One dependency cycle the planning diagnostics report: a group of
 /// member Specs mutually reachable through the Plan's dependency
-/// edges, so no execution order exists among them (DR-PS-18).
+/// edges, so no execution order exists among them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PlanCycle {
@@ -258,7 +258,7 @@ pub struct PlanCycle {
 }
 
 /// One member Spec's coverage gap against the Plan: the User Stories
-/// its scope claims that no criterion claims yet (DR-PS-14).
+/// its scope claims that no criterion claims yet.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PlanCoverageGap {
@@ -273,8 +273,8 @@ pub struct PlanCoverageGap {
 }
 
 /// One profile reference that resolves to no catalogue entry. This is
-/// the invalid-profile diagnostics interface of DR-PS-18: the
-/// execution profile catalogue feeds the entries (KAN-S7, T38), so
+/// the invalid-profile diagnostics interface: the
+/// execution profile catalogue feeds the entries, so
 /// the list rides empty until the catalogue exists.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -296,7 +296,7 @@ pub struct PlanDiagnosticsQuery {
 }
 
 /// Response payload for the `plan.diagnostics` query: the blocking
-/// diagnostics of one graph (DR-PS-18).
+/// diagnostics of one graph.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PlanDiagnosticsResponse {
@@ -304,10 +304,10 @@ pub struct PlanDiagnosticsResponse {
     pub cycles: Vec<PlanCycle>,
     /// One entry per member Spec whose stories stay uncovered; the
     /// story-to-criterion-to-Ticket coverage matrix completes the
-    /// picture with graph approval (T23).
+    /// picture with graph approval.
     pub coverage_gaps: Vec<PlanCoverageGap>,
     /// Profile references resolving to no catalogue entry; the
-    /// catalogue feeds this list (KAN-S7, T38).
+    /// catalogue feeds this list.
     pub invalid_profiles: Vec<PlanInvalidProfile>,
     /// Whether any diagnostic blocks the Plan's Ticket graph from
     /// becoming executable: a cycle, a coverage gap, or an invalid

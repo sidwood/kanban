@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.dependency.add` command: the blocking Ticket must land before the waiting Ticket may begin (DR-DE-02). Both endpoints must name registered Tickets; work no Ticket carries is recorded with `ticket.blocker.add` instead (DR-DE-04).",
+  "description": "Request payload for the `ticket.dependency.add` command: the blocking Ticket must land before the waiting Ticket may begin. Both endpoints must name registered Tickets; work no Ticket carries is recorded with `ticket.blocker.add` instead.",
   "properties": {
     "from_ticket": {
       "description": "The Ticket that must land first.",

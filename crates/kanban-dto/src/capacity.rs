@@ -1,7 +1,7 @@
 //! Capacity payload definitions: the global defaults that constrain
 //! active runs by harness, model family, and usage pool, the
-//! stricter per-Project caps and maximum active Lane count
-//! (KAN-S7-US3, DR-EP-06, DR-EP-07), and the queries and commands
+//! stricter per-Project caps and maximum active Lane count,
+//! and the queries and commands
 //! that read and replace them. A Project cap field that a request
 //! omits is a cap the Project does not set: the global default
 //! stands on that dimension.
@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 /// The global capacity defaults as every client sees them: the
 /// maximum active runs one harness, model family, or usage pool may
-/// carry across every Project (DR-EP-06).
+/// carry across every Project.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CapacityGlobalDefaults {
@@ -25,7 +25,7 @@ pub struct CapacityGlobalDefaults {
     pub version: u64,
 }
 
-/// The caps one Project imposes (DR-EP-07): stricter ceilings on the
+/// The caps one Project imposes: stricter ceilings on the
 /// global dimensions plus a maximum active Lane count. A `null` cap
 /// constrains nothing; a set cap never relaxes the global default
 /// on its dimension.

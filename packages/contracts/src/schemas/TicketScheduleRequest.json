@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.schedule` command: hold qualified work until its activation (DR-LC-09). The optional Schedule facts — activation instant, timezone, and eligible profile — arrive together or not at all, and land the one-time Schedule that makes the Ticket ready when its moment arrives (DR-SA-01, DR-SA-03).",
+  "description": "Request payload for the `ticket.schedule` command: hold qualified work until its activation. The optional Schedule facts — activation instant, timezone, and eligible profile — arrive together or not at all, and land the one-time Schedule that makes the Ticket ready when its moment arrives.",
   "properties": {
     "activation": {
       "description": "The one-time activation instant, RFC 3339.",

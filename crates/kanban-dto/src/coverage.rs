@@ -1,9 +1,9 @@
 //! Story coverage payload definitions: the executable gate's
-//! evaluation surface (KAN-S3-US6). One Spec version's story scope is
+//! evaluation surface. One Spec version's story scope is
 //! checked against proposed story-linked criteria, the rules the graph
-//! approval gate enforces (DR-PS-13 to DR-PS-15, T23), and rendered
+//! approval gate enforces, and rendered
 //! back as the story-to-criterion-to-Ticket coverage matrix the
-//! planning UI exposes (DR-PS-18).
+//! planning UI exposes.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -14,9 +14,9 @@ use serde::{Deserialize, Serialize};
 pub enum CriterionRefusal {
     /// The outcome states nothing.
     NoOutcome,
-    /// No User Story is linked (DR-PS-13).
+    /// No User Story is linked.
     Unlinked,
-    /// The outcome is a technical command (DR-PS-15).
+    /// The outcome is a technical command.
     TechnicalCommand,
     /// A story link names no User Story of this form.
     MalformedStory,
@@ -95,7 +95,7 @@ pub struct SpecCoverageCheckResponse {
     /// Every User Story the pinned version claims, full identities in
     /// scope order.
     pub scope: Vec<String>,
-    /// The stories no criterion claims, in scope order (DR-PS-14).
+    /// The stories no criterion claims, in scope order.
     pub uncovered: Vec<String>,
     /// The proposals the domain rules refused, in proposal order.
     pub refused: Vec<RefusedCriterion>,
@@ -105,8 +105,8 @@ pub struct SpecCoverageCheckResponse {
 }
 
 /// Request payload for the `spec.coverage.matrix` query: the
-/// story-to-criterion-to-Ticket coverage matrix of one Spec version
-/// (DR-PS-18). A null `version` reads the version the Spec's Tickets
+/// story-to-criterion-to-Ticket coverage matrix of one Spec version.
+/// A null `version` reads the version the Spec's Tickets
 /// answer to — the approved one when operative, otherwise the
 /// working content.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -143,13 +143,13 @@ pub struct SpecCoverageMatrixRow {
     /// The story, as its full identity `CORE-S3-US6`.
     pub story: String,
     /// The claims Tickets' criteria make on this story, in claim
-    /// order; empty while the story stays uncovered (DR-PS-14).
+    /// order; empty while the story stays uncovered.
     pub claims: Vec<SpecCoverageClaim>,
 }
 
 /// Response payload for the `spec.coverage.matrix` query: the
 /// coverage matrix of one Spec version, one row per User Story in
-/// scope order, completing the planning diagnostics (DR-PS-18).
+/// scope order, completing the planning diagnostics.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SpecCoverageMatrixResponse {

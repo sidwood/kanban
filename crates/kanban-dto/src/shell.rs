@@ -1,11 +1,11 @@
-//! Shell preference payload definitions (KAN-S5-US1, KAN-S5-US3): the
+//! Shell preference payload definitions: the
 //! wire form of how the operator keeps the surface arranged — the
 //! navigation rail's collapse and the board columns collapsed to
 //! their rail, per scope — and the operations that read and replace
 //! it. The arrangement is per-operator data in the authoritative
 //! store rather than browser state, so it survives a reload, a new
 //! window, and a cleared browser origin. A Saved View owns which
-//! columns are hidden and which groups are open (DR-BP-05); these are
+//! columns are hidden and which groups are open; these are
 //! the decisions no view owns, and one update replaces the whole
 //! record so writing one preference never drops the other.
 

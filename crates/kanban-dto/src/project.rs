@@ -1,6 +1,6 @@
 //! Project payload definitions: the record every client sees and the
-//! register, update, archive, and list payloads (KAN-S1-US4,
-//! KAN-S1-US5, KAN-S1-US6). There is deliberately no delete payload
+//! register, update, archive, and list payloads. There is deliberately
+//! no delete payload
 //! and no way to change a code, a target repository, or a Seed
 //! Workspace: codes are minted once and never change, and the
 //! repository and the Seed anchor work a Project already holds.

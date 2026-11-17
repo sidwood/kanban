@@ -3,7 +3,7 @@
   "additionalProperties": false,
   "definitions": {
     "TicketState": {
-      "description": "The closed Ticket lifecycle vocabulary on the wire (DR-LC-01): the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
+      "description": "The closed Ticket lifecycle vocabulary on the wire: the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
       "oneOf": [
         {
           "description": "Newly created; not yet qualified or planned.",
@@ -99,7 +99,7 @@
       ]
     }
   },
-  "description": "Response payload for the `ticket.transitions` query: every state a human drag would move this Ticket to now (DR-LC-06 to DR-LC-08). The canonical lifecycle, the kind's ownership, and the Ticket's own gates are the core's to judge; a surface that offers moves offers exactly these and computes none of its own.",
+  "description": "Response payload for the `ticket.transitions` query: every state a human drag would move this Ticket to now. The canonical lifecycle, the kind's ownership, and the Ticket's own gates are the core's to judge; a surface that offers moves offers exactly these and computes none of its own.",
   "properties": {
     "state": {
       "allOf": [

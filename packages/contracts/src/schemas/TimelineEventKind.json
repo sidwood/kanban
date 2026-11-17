@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "The closed vocabulary of timeline event kinds (DR-AE-01).",
+  "description": "The closed vocabulary of timeline event kinds.",
   "enum": [
     "transition",
     "run",

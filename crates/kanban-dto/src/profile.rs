@@ -1,9 +1,9 @@
 //! Execution Profile payload definitions: the catalogue's closed
 //! schema, the commands that change it, and the record every client
-//! sees (KAN-S7-US1). A profile carries exactly harness, model,
+//! sees. A profile carries exactly harness, model,
 //! effort, usage pool, and fallback policy under a name that is
 //! unique and immutable per entry; assignments and fallbacks name
-//! entries by reference, never inlined values (DR-EP-01, DR-EP-02).
+//! entries by reference, never inlined values.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

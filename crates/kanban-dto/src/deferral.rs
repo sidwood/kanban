@@ -1,5 +1,5 @@
 //! Deferral payload definitions: immutable records that may only be
-//! superseded explicitly (KAN-S2-US3, DR-AE-03).
+//! superseded explicitly.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

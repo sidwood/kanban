@@ -1,4 +1,4 @@
-//! Run-scoped capability payloads (KAN-S9-US4, DR-HB-17, DR-SS-14):
+//! Run-scoped capability payloads:
 //! the minted token a dispatched run's agent holds, as every client
 //! sees it. The permitted MCP operation set, the binding, and the
 //! one-way status ride the record; the claim that mints it carries

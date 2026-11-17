@@ -32,7 +32,7 @@
                   "description": "The blocking Ticket's lifecycle state."
                 },
                 "from_ticket_id": {
-                  "description": "The blocking Ticket: it must land first (DR-DE-02).",
+                  "description": "The blocking Ticket: it must land first.",
                   "format": "uint64",
                   "minimum": 0.0,
                   "type": "integer"
@@ -54,7 +54,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "An explicit external blocker (DR-DE-04).",
+          "description": "An explicit external blocker.",
           "properties": {
             "External": {
               "properties": {
@@ -84,7 +84,7 @@
       ]
     },
     "TicketState": {
-      "description": "The closed Ticket lifecycle vocabulary on the wire (DR-LC-01): the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
+      "description": "The closed Ticket lifecycle vocabulary on the wire: the canonical states in order, with the terminal states after them. Every Ticket is created into draft; the transition rules are the lifecycle slice's.",
       "oneOf": [
         {
           "description": "Newly created; not yet qualified or planned.",
@@ -180,7 +180,7 @@
       ]
     }
   },
-  "description": "Response payload for the `ticket.readiness` query: the computed readiness projection of one Ticket's dependencies and external blockers (DR-DE-03). The projection never mutates state; dispatch consumes it.",
+  "description": "Response payload for the `ticket.readiness` query: the computed readiness projection of one Ticket's dependencies and external blockers. The projection never mutates state; dispatch consumes it.",
   "properties": {
     "blocked_by": {
       "description": "What holds the Ticket back, dependencies first, then external blockers.",

@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `view.remove` command. Removing a scope's default is legal: the next read generates it again (DR-BP-06).",
+  "description": "Request payload for the `view.remove` command. Removing a scope's default is legal: the next read generates it again.",
   "properties": {
     "mutation": {
       "allOf": [

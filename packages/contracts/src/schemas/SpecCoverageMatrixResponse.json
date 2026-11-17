@@ -35,7 +35,7 @@
       "description": "One row of the coverage matrix: a User Story of the reported version and every claim a Ticket's criterion makes on it, in claim order. An empty claim list is the row's coverage gap.",
       "properties": {
         "claims": {
-          "description": "The claims Tickets' criteria make on this story, in claim order; empty while the story stays uncovered (DR-PS-14).",
+          "description": "The claims Tickets' criteria make on this story, in claim order; empty while the story stays uncovered.",
           "items": {
             "$ref": "#/definitions/SpecCoverageClaim"
           },
@@ -53,7 +53,7 @@
       "type": "object"
     }
   },
-  "description": "Response payload for the `spec.coverage.matrix` query: the coverage matrix of one Spec version, one row per User Story in scope order, completing the planning diagnostics (DR-PS-18).",
+  "description": "Response payload for the `spec.coverage.matrix` query: the coverage matrix of one Spec version, one row per User Story in scope order, completing the planning diagnostics.",
   "properties": {
     "spec_id": {
       "description": "The Spec the matrix reports.",

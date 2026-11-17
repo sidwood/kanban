@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "The fixed Board Groups as the wire carries them (DR-LC-03): the group a card's lifecycle state projects onto, never a state itself. The terminal states reach no group and appear on no board.",
+  "description": "The fixed Board Groups as the wire carries them: the group a card's lifecycle state projects onto, never a state itself. The terminal states reach no group and appear on no board.",
   "oneOf": [
     {
       "description": "Captured work that has not qualified or circulated.",
@@ -10,7 +10,7 @@
       "type": "string"
     },
     {
-      "description": "Parked, blocked, scheduled, and ready work (DR-LC-04).",
+      "description": "Parked, blocked, scheduled, and ready work.",
       "enum": [
         "backlog"
       ],
@@ -31,7 +31,7 @@
       "type": "string"
     },
     {
-      "description": "Approved and landing work (DR-LC-05).",
+      "description": "Approved and landing work.",
       "enum": [
         "staged"
       ],

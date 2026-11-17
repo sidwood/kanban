@@ -1,9 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "One chip kind a card can carry. The set is closed: a card renders only chips this enum names, so a new chip kind cannot reach the board without a schema change (DR-BP-07, DR-BP-16).",
+  "description": "One chip kind a card can carry. The set is closed: a card renders only chips this enum names, so a new chip kind cannot reach the board without a schema change.",
   "oneOf": [
     {
-      "description": "The Ticket's priority (DR-LC-12). Every card carries it.",
+      "description": "The Ticket's priority. Every card carries it.",
       "enum": [
         "priority"
       ],
@@ -31,14 +31,14 @@
       "type": "string"
     },
     {
-      "description": "The reviewers of an Implementation; more than two collapse to `+N` on the card (DR-BP-14).",
+      "description": "The reviewers of an Implementation; more than two collapse to `+N` on the card.",
       "enum": [
         "reviewers"
       ],
       "type": "string"
     },
     {
-      "description": "The Lane holding the Ticket's active execution (DR-LW-01).",
+      "description": "The Lane holding the Ticket's active execution.",
       "enum": [
         "lane"
       ],
@@ -52,7 +52,7 @@
       "type": "string"
     },
     {
-      "description": "The Bug's qualified severity (DR-LC-13).",
+      "description": "The Bug's qualified severity.",
       "enum": [
         "severity"
       ],
@@ -73,21 +73,21 @@
       "type": "string"
     },
     {
-      "description": "The execution profiles a Bug runs under: planned before dispatch, effective with a fallback indicator during execution (DR-BP-12, DR-BP-13).",
+      "description": "The execution profiles a Bug runs under: planned before dispatch, effective with a fallback indicator during execution.",
       "enum": [
         "profiles"
       ],
       "type": "string"
     },
     {
-      "description": "The Task's subtype of the closed set (DR-TK-08).",
+      "description": "The Task's subtype of the closed set.",
       "enum": [
         "subtype"
       ],
       "type": "string"
     },
     {
-      "description": "The Task's human-or-agent mode (DR-TK-09).",
+      "description": "The Task's human-or-agent mode.",
       "enum": [
         "mode"
       ],

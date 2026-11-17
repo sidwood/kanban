@@ -13,14 +13,14 @@
           "type": "string"
         },
         {
-          "description": "No User Story is linked (DR-PS-13).",
+          "description": "No User Story is linked.",
           "enum": [
             "unlinked"
           ],
           "type": "string"
         },
         {
-          "description": "The outcome is a technical command (DR-PS-15).",
+          "description": "The outcome is a technical command.",
           "enum": [
             "technical_command"
           ],

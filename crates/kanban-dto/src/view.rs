@@ -1,4 +1,4 @@
-//! Saved View payload definitions (DR-BP-05, DR-BP-06): the wire
+//! Saved View payload definitions: the wire
 //! form of one named operator perspective and the operations that
 //! read and edit it. A view carries its whole owned set together —
 //! the ten-axis filter, the expanded groups, the hidden columns, the
@@ -6,7 +6,7 @@
 //! round-trips every property it owns and an update replaces the set
 //! whole: writing one property never drops the others. The list query
 //! answers every scope's views with the generated defaults
-//! materialised (DR-BP-06), so a client never renders a scope
+//! materialised, so a client never renders a scope
 //! without its default.
 
 use schemars::JsonSchema;
@@ -59,7 +59,7 @@ pub enum DonePlacement {
     Table,
 }
 
-/// The deterministic order a view reads cards in (DR-LC-11): which
+/// The deterministic order a view reads cards in: which
 /// key leads. Both keys are closed and deterministic; no view orders
 /// cards by hand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -188,7 +188,7 @@ pub struct ViewRenameRequest {
 }
 
 /// Request payload for the `view.remove` command. Removing a scope's
-/// default is legal: the next read generates it again (DR-BP-06).
+/// default is legal: the next read generates it again.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ViewRemoveRequest {

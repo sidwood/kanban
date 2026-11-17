@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "One explicit human review decision on the wire (DR-LC-09): the decision the lifecycle records when a review resolves. The review flows that stage findings are KAN-S10's.",
+  "description": "One explicit human review decision on the wire: the decision the lifecycle records when a review resolves. The review flows that stage findings have their own surface.",
   "oneOf": [
     {
       "description": "The review approves; the Ticket waits to land.",

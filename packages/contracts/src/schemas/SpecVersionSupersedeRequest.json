@@ -34,7 +34,7 @@
       "type": "integer"
     },
     "version": {
-      "description": "The version being superseded, named explicitly (DR-PS-11).",
+      "description": "The version being superseded, named explicitly.",
       "format": "uint64",
       "minimum": 0.0,
       "type": "integer"

@@ -1,15 +1,15 @@
-//! Staged review payload definitions (KAN-S10-US1): the wire shape of
+//! Staged review payload definitions: the wire shape of
 //! one Ticket's review configuration — ordered stages of parallel
 //! slots, each slot required or optional and occupied by a human or
 //! by an Execution Profile named by reference — with the configure
 //! command that replaces it whole and the read-back query that serves
-//! it (DR-EP-09). Separation is the core's rule at configuration
-//! time (DR-EP-13 to DR-EP-15); the wire carries the shape alone.
+//! it. Separation is the core's rule at configuration
+//! time; the wire carries the shape alone.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// The closed slot requirement vocabulary on the wire (DR-EP-09):
+/// The closed slot requirement vocabulary on the wire:
 /// every required slot in a stage must finish before the stage
 /// resolves; an optional slot never blocks it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -44,7 +44,7 @@ impl TicketReviewSlotRequirement {
 
 /// One slot's occupant on the wire: a human reviewer, or an agent
 /// reviewer under a named Execution Profile. A human slot carries no
-/// profile and is exempt from separation (DR-EP-15); a profile slot
+/// profile and is exempt from separation; a profile slot
 /// names its entry by reference, never inlined values. A human
 /// carries nothing but its tag, and every variant denies fields
 /// beyond its own: a smuggled `name` refuses the request rather than
@@ -66,7 +66,7 @@ pub enum TicketReviewOccupant {
     },
 }
 
-/// One parallel review slot on the wire (DR-EP-09): its occupant and
+/// One parallel review slot on the wire: its occupant and
 /// its requirement.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -77,7 +77,7 @@ pub struct TicketReviewSlot {
     pub requirement: TicketReviewSlotRequirement,
 }
 
-/// One ordered stage on the wire (DR-EP-09): parallel slots that
+/// One ordered stage on the wire: parallel slots that
 /// resolve together.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -90,7 +90,7 @@ pub struct TicketReviewStage {
 /// Ticket's whole review configuration, replaced in one act. The
 /// stages are ordered; each stage holds its parallel slots whole.
 /// Separation against the Ticket's implementer assignment is
-/// validated at configuration time (DR-EP-13 to DR-EP-15).
+/// validated at configuration time.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketReviewConfigureRequest {

@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `ticket.edit` command: edit the human-authored description of an open Ticket (DR-LC-09) — the title a Bug or Task carries or the slice description an Implementation carries. Each kind sends exactly the field it owns.",
+  "description": "Request payload for the `ticket.edit` command: edit the human-authored description of an open Ticket — the title a Bug or Task carries or the slice description an Implementation carries. Each kind sends exactly the field it owns.",
   "properties": {
     "mutation": {
       "$ref": "#/definitions/MutationContext"

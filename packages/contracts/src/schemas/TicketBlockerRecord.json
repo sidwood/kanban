@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "additionalProperties": false,
-  "description": "One recorded external blocker as every client sees it (DR-DE-04).",
+  "description": "One recorded external blocker as every client sees it.",
   "properties": {
     "description": {
       "description": "The unregistered work, in prose.",

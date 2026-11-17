@@ -2,8 +2,8 @@
 //! lifecycle vocabularies, the per-kind creation payload, the Bug's
 //! qualification and vendor-neutral facts payloads, the lifecycle
 //! command payloads — a drag, the named human commands, and the
-//! audited emergency override (DR-LC-07 to DR-LC-10) — and the record
-//! every client sees (KAN-S4-US1 through KAN-S4-US6). Each kind sends
+//! audited emergency override — and the record every client sees. Each
+//! kind sends
 //! exactly its own fields on creation — an Implementation attaches to
 //! one Spec and carries its slice and story-linked criteria; a Bug
 //! carries its quick-capture facts; a Task carries a title, one
@@ -13,7 +13,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// The closed Ticket kind vocabulary on the wire (DR-TK-01).
+/// The closed Ticket kind vocabulary on the wire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum TicketKind {
@@ -44,7 +44,7 @@ impl TicketKind {
     }
 }
 
-/// The closed priority vocabulary on the wire (DR-LC-12): urgent,
+/// The closed priority vocabulary on the wire: urgent,
 /// high, normal, low.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -82,7 +82,7 @@ impl TicketPriority {
     }
 }
 
-/// The closed Ticket lifecycle vocabulary on the wire (DR-LC-01): the
+/// The closed Ticket lifecycle vocabulary on the wire: the
 /// canonical states in order, with the terminal states after them.
 /// Every Ticket is created into draft; the transition rules are the
 /// lifecycle slice's.
@@ -163,9 +163,9 @@ impl TicketState {
     }
 }
 
-/// The closed Bug severity vocabulary on the wire (DR-LC-13):
+/// The closed Bug severity vocabulary on the wire:
 /// critical, high, medium, low. Severity arrives only inside a
-/// qualification (DR-TK-09).
+/// qualification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum TicketSeverity {
@@ -202,7 +202,7 @@ impl TicketSeverity {
     }
 }
 
-/// The closed Task subtype vocabulary on the wire (DR-TK-06): the
+/// The closed Task subtype vocabulary on the wire: the
 /// seven bounded flavours of non-story work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -257,7 +257,7 @@ impl TaskSubtype {
     }
 }
 
-/// The closed Task mode vocabulary on the wire (KAN-S4-US4): whether
+/// The closed Task mode vocabulary on the wire: whether
 /// a human or an agent executes the bounded work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -286,9 +286,9 @@ impl TaskMode {
     }
 }
 
-/// One explicit human review decision on the wire (DR-LC-09): the
+/// One explicit human review decision on the wire: the
 /// decision the lifecycle records when a review resolves. The review
-/// flows that stage findings are KAN-S10's.
+/// flows that stage findings have their own surface.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum TicketReviewDecision {
@@ -321,7 +321,7 @@ impl TicketReviewDecision {
 
 /// One story-linked criterion a Ticket claims: an observable outcome
 /// and the User Stories it delivers, named like `CORE-S3-US6` or
-/// `S3-US6` (DR-TK-04, DR-PS-13).
+/// `S3-US6`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketCriterion {
@@ -332,7 +332,7 @@ pub struct TicketCriterion {
 }
 
 /// One Verification Step a Ticket claims: the command or scripted
-/// procedure that demonstrates a criterion (DR-PS-15). Commands live
+/// procedure that demonstrates a criterion. Commands live
 /// here and never as criteria.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -341,9 +341,9 @@ pub struct TicketVerificationStep {
     pub command: String,
 }
 
-/// One complete Bug qualification (DR-TK-09): the ten facts a Bug
+/// One complete Bug qualification: the ten facts a Bug
 /// needs before it may leave draft, with the severity qualification
-/// assigned (DR-LC-13). Sent whole; qualification is one act.
+/// assigned. Sent whole; qualification is one act.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketBugQualification {
@@ -354,7 +354,7 @@ pub struct TicketBugQualification {
     pub reproduction: String,
     /// Where the defect occurs.
     pub environment: String,
-    /// The severity qualification assigned (DR-LC-13).
+    /// The severity qualification assigned.
     pub severity: TicketSeverity,
     /// How often the defect occurs.
     pub frequency: String,
@@ -368,7 +368,7 @@ pub struct TicketBugQualification {
     pub verification_steps: Vec<TicketVerificationStep>,
 }
 
-/// One vendor-neutral External Reference a Bug carries (DR-TK-10): a
+/// One vendor-neutral External Reference a Bug carries: a
 /// URI naming an outside link, with an optional label.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -380,7 +380,7 @@ pub struct TicketExternalReference {
     pub label: Option<String>,
 }
 
-/// One Occurrence Snapshot a Bug carries (DR-TK-10): the RFC 3339
+/// One Occurrence Snapshot a Bug carries: the RFC 3339
 /// moment one occurrence was observed and what was seen then.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -393,7 +393,7 @@ pub struct TicketOccurrenceSnapshot {
 
 /// The Bug-specific body of a Ticket record: the quick-capture facts,
 /// the qualification once one exists, and the vendor-neutral
-/// collections the Bug carries (DR-TK-08 to DR-TK-10).
+/// collections the Bug carries.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketBugRecord {
@@ -401,15 +401,14 @@ pub struct TicketBugRecord {
     pub actual_behaviour: String,
     /// The evidence the reporter holds, as the reporter stated it.
     pub reporter_evidence: String,
-    /// The complete qualification, once one exists (DR-TK-09).
+    /// The complete qualification, once one exists.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub qualification: Option<TicketBugQualification>,
-    /// The External References, in recording order (DR-TK-10).
+    /// The External References, in recording order.
     pub external_references: Vec<TicketExternalReference>,
-    /// The Occurrence Snapshots, in recording order (DR-TK-10).
+    /// The Occurrence Snapshots, in recording order.
     pub occurrence_snapshots: Vec<TicketOccurrenceSnapshot>,
-    /// The identities of the Evidence Items this Bug carries
-    /// (DR-TK-10).
+    /// The identities of the Evidence Items this Bug carries.
     pub evidence_ids: Vec<u64>,
 }
 
@@ -426,20 +425,19 @@ pub struct TicketCreateRequest {
     pub project_id: u64,
     /// The kind whose schema the Ticket carries.
     pub kind: TicketKind,
-    /// The Ticket's priority (DR-LC-12).
+    /// The Ticket's priority.
     pub priority: TicketPriority,
     /// The Spec this Ticket attaches to. An Implementation must name
-    /// exactly one (DR-TK-02); a Bug or Task may name one or none
-    /// (DR-TK-03).
+    /// exactly one; a Bug or Task may name one or none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spec_id: Option<u64>,
     /// The Bug or Task title.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    /// The Bug's actual behaviour (DR-TK-08); required for a Bug.
+    /// The Bug's actual behaviour; required for a Bug.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub actual_behaviour: Option<String>,
-    /// The Bug's reporter evidence (DR-TK-08); required for a Bug.
+    /// The Bug's reporter evidence; required for a Bug.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reporter_evidence: Option<String>,
     /// The Implementation slice description, naming the behaviour
@@ -447,10 +445,10 @@ pub struct TicketCreateRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub slice: Option<String>,
     /// The Implementation's story-linked criteria. A Task never
-    /// carries these (DR-TK-07); it sends `completion` instead.
+    /// carries these; it sends `completion` instead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub criteria: Option<Vec<TicketCriterion>>,
-    /// The Task's subtype; a Task names exactly one (DR-TK-06).
+    /// The Task's subtype; a Task names exactly one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subtype: Option<TaskSubtype>,
     /// The Task's human-or-agent mode.
@@ -461,7 +459,7 @@ pub struct TicketCreateRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub completion: Option<Vec<String>>,
     /// The Task's one-time activation instant, RFC 3339; stored for
-    /// KAN-S11, whose activation behaviour is KAN-T53 and KAN-T54.
+    /// recurring activation, whose behaviour other modules own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scheduled_for: Option<String>,
     /// The Task's due date, RFC 3339.
@@ -470,19 +468,19 @@ pub struct TicketCreateRequest {
 }
 
 /// Request payload for the `ticket.bug.qualify` command: one complete
-/// qualification for one Bug (DR-TK-09), replacing any earlier one.
+/// qualification for one Bug, replacing any earlier one.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketBugQualifyRequest {
     pub mutation: super::MutationContext,
     /// The Bug being qualified.
     pub ticket_id: u64,
-    /// The complete qualification, severity included (DR-LC-13).
+    /// The complete qualification, severity included.
     pub qualification: TicketBugQualification,
 }
 
 /// Request payload for the `ticket.bug.facts` command: the
-/// vendor-neutral collections one Bug carries (DR-TK-10), replaced
+/// vendor-neutral collections one Bug carries, replaced
 /// whole.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -500,7 +498,7 @@ pub struct TicketBugFactsRequest {
 
 /// Request payload for the `ticket.assign` command: the Ticket's
 /// assignment names one catalogue entry by reference, and an unknown
-/// name is rejected (DR-EP-03).
+/// name is rejected.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketAssignRequest {
@@ -513,10 +511,9 @@ pub struct TicketAssignRequest {
 }
 
 /// Request payload for the `ticket.transition` command: a drag moves a
-/// Task Ticket to a legal target along the canonical lifecycle
-/// (DR-LC-07). A drag of an Implementation or Bug Ticket is refused
-/// with the explanation that those transitions are agent-owned
-/// (DR-LC-08).
+/// Task Ticket to a legal target along the canonical lifecycle.
+/// A drag of an Implementation or Bug Ticket is refused
+/// with the explanation that those transitions are agent-owned.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketTransitionRequest {
@@ -528,7 +525,7 @@ pub struct TicketTransitionRequest {
 }
 
 /// Request payload for the `ticket.park` command: set aside work that
-/// has not started executing (DR-LC-09).
+/// has not started executing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketParkRequest {
@@ -538,7 +535,7 @@ pub struct TicketParkRequest {
 }
 
 /// Request payload for the `ticket.unpark` command: return parked work
-/// to circulation (DR-LC-09).
+/// to circulation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketUnparkRequest {
@@ -548,10 +545,10 @@ pub struct TicketUnparkRequest {
 }
 
 /// Request payload for the `ticket.schedule` command: hold qualified
-/// work until its activation (DR-LC-09). The optional Schedule facts
+/// work until its activation. The optional Schedule facts
 /// — activation instant, timezone, and eligible profile — arrive
 /// together or not at all, and land the one-time Schedule that makes
-/// the Ticket ready when its moment arrives (DR-SA-01, DR-SA-03).
+/// the Ticket ready when its moment arrives.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketScheduleRequest {
@@ -576,8 +573,7 @@ pub struct TicketScheduleRequest {
 }
 
 /// Request payload for the `ticket.cancel` command: end the Ticket.
-/// Cancelled is terminal and absent from the active board (DR-LC-02,
-/// DR-LC-09).
+/// Cancelled is terminal and absent from the active board.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketCancelRequest {
@@ -587,7 +583,7 @@ pub struct TicketCancelRequest {
 }
 
 /// Request payload for the `ticket.review` command: record one
-/// explicit human review decision (DR-LC-09).
+/// explicit human review decision.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketReviewRequest {
@@ -599,7 +595,7 @@ pub struct TicketReviewRequest {
 }
 
 /// Request payload for the `ticket.prioritise` command: set the
-/// Ticket's priority from the closed vocabulary (DR-LC-09, DR-LC-12).
+/// Ticket's priority from the closed vocabulary.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketPrioritiseRequest {
@@ -611,7 +607,7 @@ pub struct TicketPrioritiseRequest {
 }
 
 /// Request payload for the `ticket.edit` command: edit the
-/// human-authored description of an open Ticket (DR-LC-09) — the
+/// human-authored description of an open Ticket — the
 /// title a Bug or Task carries or the slice description an
 /// Implementation carries. Each kind sends exactly the field it owns.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -631,7 +627,7 @@ pub struct TicketEditRequest {
 /// Request payload for the `ticket.emergency.override` command:
 /// recovery moves a Ticket to any state past the rules, on the
 /// strength of the justification the audit row carries — who ran it
-/// and why (DR-LC-10). This command is the only way past the rules;
+/// and why. This command is the only way past the rules;
 /// no unrestricted drag exists.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -649,12 +645,11 @@ pub struct TicketEmergencyOverrideRequest {
 
 /// Request payload for the `ticket.spec.move` command: a draft,
 /// unpinned Ticket moves its Spec attachment to another Spec of its
-/// own Project (DR-DE-05), one atomic change. An Implementation moves
+/// own Project, one atomic change. An Implementation moves
 /// with the replacement criteria the destination Spec's stories
 /// claim, sent whole and validated against that Spec; absent criteria
 /// keep the claims that stand, which must already name the
-/// destination. A pinned or executed Ticket stays where it stands
-/// (DR-DE-06).
+/// destination. A pinned or executed Ticket stays where it stands.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketSpecMoveRequest {
@@ -665,14 +660,13 @@ pub struct TicketSpecMoveRequest {
     pub spec_id: u64,
     /// The replacement story-linked criteria an Implementation claims
     /// for the Spec it moves to. Only an Implementation carries
-    /// story-linked criteria (DR-TK-04); the field stays absent for
+    /// story-linked criteria; the field stays absent for
     /// every other kind.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub criteria: Option<Vec<TicketCriterion>>,
 }
 
-/// The closed Ticket graph proposal lifecycle on the wire (DR-PS-16,
-/// DR-PS-17).
+/// The closed Ticket graph proposal lifecycle on the wire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum TicketGraphState {
@@ -706,7 +700,7 @@ impl TicketGraphState {
 }
 
 /// One proposed dependency edge inside a Ticket graph: the blocking
-/// Ticket must land before the waiting Ticket may begin (DR-DE-02).
+/// Ticket must land before the waiting Ticket may begin.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketGraphEdgeProposal {
@@ -717,8 +711,8 @@ pub struct TicketGraphEdgeProposal {
 }
 
 /// Request payload for the `ticket.graph.propose` command: one
-/// complete Ticket graph proposed against an approved Spec version
-/// (DR-PS-16). Every named Ticket must be attached to the Spec; the
+/// complete Ticket graph proposed against an approved Spec version.
+/// Every named Ticket must be attached to the Spec; the
 /// completeness of the set is the approval gate's to judge.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -736,7 +730,7 @@ pub struct TicketGraphProposeRequest {
 }
 
 /// Request payload for the `ticket.graph.approve` command: the human
-/// gate's decision on one proposed graph (DR-PS-17). Approval pins
+/// gate's decision on one proposed graph. Approval pins
 /// every Ticket in the graph to the Spec version it named.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -751,7 +745,7 @@ pub struct TicketGraphApproveRequest {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketGraphEdgeRecord {
-    /// The Ticket that must land first (DR-DE-02).
+    /// The Ticket that must land first.
     pub from_ticket: u64,
     /// The Ticket that waits on `from_ticket`.
     pub to_ticket: u64,
@@ -797,7 +791,7 @@ pub struct TicketGraphListResponse {
     pub proposals: Vec<TicketGraphRecord>,
 }
 
-/// Request payload for the `ticket.reassign` command (DR-DE-07):
+/// Request payload for the `ticket.reassign` command:
 /// reassignment creates a replacement Ticket under its kind's schema
 /// and supersedes the named original. The replacement carries the
 /// full creation shape — each kind sends exactly its own fields, as
@@ -815,20 +809,20 @@ pub struct TicketReassignRequest {
     pub ticket_id: u64,
     /// The kind whose schema the replacement carries.
     pub kind: TicketKind,
-    /// The replacement's priority (DR-LC-12).
+    /// The replacement's priority.
     pub priority: TicketPriority,
     /// The Spec the replacement attaches to. An Implementation must
-    /// name exactly one (DR-TK-02); a Bug or Task may name one or
-    /// none (DR-TK-03).
+    /// name exactly one; a Bug or Task may name one or
+    /// none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spec_id: Option<u64>,
     /// The Bug or Task title.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    /// The Bug's actual behaviour (DR-TK-08); required for a Bug.
+    /// The Bug's actual behaviour; required for a Bug.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub actual_behaviour: Option<String>,
-    /// The Bug's reporter evidence (DR-TK-08); required for a Bug.
+    /// The Bug's reporter evidence; required for a Bug.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reporter_evidence: Option<String>,
     /// The Implementation slice description, naming the behaviour
@@ -836,10 +830,10 @@ pub struct TicketReassignRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub slice: Option<String>,
     /// The Implementation's story-linked criteria. A Task never
-    /// carries these (DR-TK-07); it sends `completion` instead.
+    /// carries these; it sends `completion` instead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub criteria: Option<Vec<TicketCriterion>>,
-    /// The Task's subtype; a Task names exactly one (DR-TK-06).
+    /// The Task's subtype; a Task names exactly one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subtype: Option<TaskSubtype>,
     /// The Task's human-or-agent mode.
@@ -850,7 +844,7 @@ pub struct TicketReassignRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub completion: Option<Vec<String>>,
     /// The Task's one-time activation instant, RFC 3339; stored for
-    /// KAN-S11.
+    /// recurring activation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scheduled_for: Option<String>,
     /// The Task's due date, RFC 3339.
@@ -877,9 +871,9 @@ pub struct TicketRecord {
     pub number: u64,
     /// The kind whose schema this Ticket carries.
     pub kind: TicketKind,
-    /// The Ticket's priority (DR-LC-12).
+    /// The Ticket's priority.
     pub priority: TicketPriority,
-    /// The lifecycle state (DR-LC-01).
+    /// The lifecycle state.
     pub state: TicketState,
     /// The Spec this Ticket attaches to, if it attaches to one.
     pub spec_id: Option<u64>,
@@ -900,20 +894,20 @@ pub struct TicketRecord {
     /// The Task's completion criteria; empty for every other kind.
     pub completion: Vec<String>,
     /// The Task's one-time activation instant, if it carries one;
-    /// RFC 3339 in UTC, stored for KAN-S11.
+    /// RFC 3339 in UTC, stored for recurring activation.
     pub scheduled_for: Option<String>,
     /// The Task's due date, if it carries one; RFC 3339 in UTC.
     pub due: Option<String>,
     /// The Execution Profile this Ticket's assignment names, by its
     /// catalogue name. The reference keeps its name through every
-    /// later catalogue change (DR-EP-05).
+    /// later catalogue change.
     pub profile: Option<String>,
     /// The Spec content version an approved Ticket graph pinned this
-    /// Ticket to, if one did (DR-DE-06); a pinned Ticket stays with
+    /// Ticket to, if one did; a pinned Ticket stays with
     /// its Spec and version.
     pub pinned_spec_version: Option<u64>,
     /// The Ticket this one replaced, when reassignment created it as a
-    /// replacement (DR-DE-07); an ordinary Ticket references none and
+    /// replacement; an ordinary Ticket references none and
     /// the field stays absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub predecessor_id: Option<u64>,
@@ -948,10 +942,9 @@ pub struct TicketGetQuery {
 }
 
 /// Request payload for the `ticket.dependency.add` command: the
-/// blocking Ticket must land before the waiting Ticket may begin
-/// (DR-DE-02). Both endpoints must name registered Tickets; work no
-/// Ticket carries is recorded with `ticket.blocker.add` instead
-/// (DR-DE-04).
+/// blocking Ticket must land before the waiting Ticket may begin.
+/// Both endpoints must name registered Tickets; work no
+/// Ticket carries is recorded with `ticket.blocker.add` instead.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketDependencyAddRequest {
@@ -975,7 +968,7 @@ pub struct TicketDependencyRemoveRequest {
 
 /// Request payload for the `ticket.blocker.add` command: one explicit
 /// external blocker, naming the unregistered work a Ticket waits on
-/// in prose (DR-DE-04).
+/// in prose.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketBlockerAddRequest {
@@ -988,7 +981,7 @@ pub struct TicketBlockerAddRequest {
 
 /// Request payload for the `ticket.blocker.remove` command: removing
 /// an external blocker is the explicit operator action that clears
-/// it (DR-DE-04).
+/// it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketBlockerRemoveRequest {
@@ -1005,7 +998,7 @@ pub struct TicketBlockerRemoveRequest {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketDependencyRecord {
-    /// The blocking Ticket: it must land first (DR-DE-02).
+    /// The blocking Ticket: it must land first.
     pub from_ticket_id: u64,
     /// The Project the blocking Ticket belongs to.
     pub from_project_id: u64,
@@ -1016,8 +1009,7 @@ pub struct TicketDependencyRecord {
     pub from_state: TicketState,
 }
 
-/// One recorded external blocker as every client sees it
-/// (DR-DE-04).
+/// One recorded external blocker as every client sees it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketBlockerRecord {
@@ -1072,7 +1064,7 @@ pub struct TicketTransitionsQuery {
 }
 
 /// Response payload for the `ticket.transitions` query: every state
-/// a human drag would move this Ticket to now (DR-LC-06 to DR-LC-08).
+/// a human drag would move this Ticket to now.
 /// The canonical lifecycle, the kind's ownership, and the Ticket's own
 /// gates are the core's to judge; a surface that offers moves offers
 /// exactly these and computes none of its own.
@@ -1094,7 +1086,7 @@ pub struct TicketTransitionsResponse {
 pub enum TicketReadinessBlocker {
     /// A registered dependency whose blocker has not landed.
     Ticket {
-        /// The blocking Ticket: it must land first (DR-DE-02).
+        /// The blocking Ticket: it must land first.
         from_ticket_id: u64,
         /// The Project the blocking Ticket belongs to.
         from_project_id: u64,
@@ -1103,7 +1095,7 @@ pub enum TicketReadinessBlocker {
         /// The blocking Ticket's lifecycle state.
         from_state: TicketState,
     },
-    /// An explicit external blocker (DR-DE-04).
+    /// An explicit external blocker.
     External {
         /// The recorded blocker.
         blocker_id: u64,
@@ -1114,7 +1106,7 @@ pub enum TicketReadinessBlocker {
 
 /// Response payload for the `ticket.readiness` query: the computed
 /// readiness projection of one Ticket's dependencies and external
-/// blockers (DR-DE-03). The projection never mutates state; dispatch
+/// blockers. The projection never mutates state; dispatch
 /// consumes it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -1433,7 +1425,7 @@ mod tests {
         assert_eq!(
             encoded["bug"]["qualification"]["severity"],
             json!("high"),
-            "severity arrives only inside a qualification (DR-LC-13)"
+            "severity arrives only inside a qualification"
         );
         assert_eq!(encoded["bug"]["evidence_ids"], json!([2]));
         assert_eq!(
@@ -1459,7 +1451,7 @@ mod tests {
             "an absent qualification carries no field at all"
         );
 
-        // A replacement references its predecessor (DR-DE-07); the
+        // A replacement references its predecessor; the
         // field arrives only when one exists.
         let replacement = TicketRecord {
             id: 9,
@@ -1486,7 +1478,7 @@ mod tests {
             "criteria": [criterion()],
         }));
         // A quick-captured Bug sends its three capture facts and
-        // nothing else (DR-TK-08).
+        // nothing else.
         round_trips::<TicketCreateRequest>(json!({
             "mutation": context(),
             "project_id": 2,
@@ -1572,7 +1564,7 @@ mod tests {
         // named commands name their Ticket, a review names its
         // decision, an edit sends exactly its kind's field, and the
         // emergency override carries the who and why its audit row
-        // records (DR-LC-07 to DR-LC-10).
+        // records.
         round_trips::<TicketTransitionRequest>(json!({
             "mutation": context(),
             "ticket_id": 6,
@@ -1629,7 +1621,7 @@ mod tests {
             "why": "Recovery after the core crashed mid move",
         }));
         // A reassignment names its original and states the
-        // replacement whole, exactly as a creation would (DR-DE-07).
+        // replacement whole, exactly as a creation would.
         round_trips::<TicketReassignRequest>(json!({
             "mutation": context(),
             "ticket_id": 6,

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "The closed Task mode vocabulary on the wire (KAN-S4-US4): whether a human or an agent executes the bounded work.",
+  "description": "The closed Task mode vocabulary on the wire: whether a human or an agent executes the bounded work.",
   "oneOf": [
     {
       "description": "Sid executes the work.",

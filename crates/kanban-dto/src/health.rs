@@ -1,5 +1,5 @@
 //! Health payload definitions: the one query reporting every
-//! component's state (KAN-S13-US5, DR-RB-12).
+//! component's state.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

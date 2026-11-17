@@ -1,6 +1,5 @@
 //! Comment payload definitions: the record every client sees, the
-//! create and edit commands, and the revision history query
-//! (KAN-S2-US2).
+//! create and edit commands, and the revision history query.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

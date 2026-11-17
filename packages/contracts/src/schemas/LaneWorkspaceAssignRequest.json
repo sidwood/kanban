@@ -22,7 +22,7 @@
       "type": "object"
     }
   },
-  "description": "Request payload for the `lane.workspace.assign` command. The Seed Workspace is refused and the refusal recorded (DR-LW-07).",
+  "description": "Request payload for the `lane.workspace.assign` command. The Seed Workspace is refused and the refusal recorded.",
   "properties": {
     "lane_id": {
       "format": "uint64",

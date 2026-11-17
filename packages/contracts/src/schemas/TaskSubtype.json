@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "description": "The closed Task subtype vocabulary on the wire (DR-TK-06): the seven bounded flavours of non-story work.",
+  "description": "The closed Task subtype vocabulary on the wire: the seven bounded flavours of non-story work.",
   "oneOf": [
     {
       "description": "Keeping the product and its operations running.",

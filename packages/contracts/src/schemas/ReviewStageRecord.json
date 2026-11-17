@@ -193,7 +193,7 @@
       "type": "object"
     },
     "TicketReviewOccupant": {
-      "description": "One slot's occupant on the wire: a human reviewer, or an agent reviewer under a named Execution Profile. A human slot carries no profile and is exempt from separation (DR-EP-15); a profile slot names its entry by reference, never inlined values. A human carries nothing but its tag, and every variant denies fields beyond its own: a smuggled `name` refuses the request rather than reading as a human and skipping the profile it would have named.",
+      "description": "One slot's occupant on the wire: a human reviewer, or an agent reviewer under a named Execution Profile. A human slot carries no profile and is exempt from separation; a profile slot names its entry by reference, never inlined values. A human carries nothing but its tag, and every variant denies fields beyond its own: a smuggled `name` refuses the request rather than reading as a human and skipping the profile it would have named.",
       "oneOf": [
         {
           "additionalProperties": false,
@@ -235,7 +235,7 @@
       ]
     },
     "TicketReviewSlotRequirement": {
-      "description": "The closed slot requirement vocabulary on the wire (DR-EP-09): every required slot in a stage must finish before the stage resolves; an optional slot never blocks it.",
+      "description": "The closed slot requirement vocabulary on the wire: every required slot in a stage must finish before the stage resolves; an optional slot never blocks it.",
       "oneOf": [
         {
           "description": "The stage cannot resolve without this slot finishing.",

@@ -7,7 +7,7 @@
       "description": "One dependency edge of a recorded Ticket graph, as every client sees it.",
       "properties": {
         "from_ticket": {
-          "description": "The Ticket that must land first (DR-DE-02).",
+          "description": "The Ticket that must land first.",
           "format": "uint64",
           "minimum": 0.0,
           "type": "integer"
@@ -90,7 +90,7 @@
       "type": "object"
     },
     "TicketGraphState": {
-      "description": "The closed Ticket graph proposal lifecycle on the wire (DR-PS-16, DR-PS-17).",
+      "description": "The closed Ticket graph proposal lifecycle on the wire.",
       "oneOf": [
         {
           "description": "Recorded against an approved Spec version, awaiting the human approval gate.",

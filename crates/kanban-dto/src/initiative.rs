@@ -1,6 +1,6 @@
 //! Initiative payload definitions: the record every client sees and
-//! the create, rename, archive, and list payloads (KAN-S1-US3,
-//! KAN-S1-US6). There is deliberately no delete payload.
+//! and the create, rename, archive, and list payloads. There is
+//! deliberately no delete payload.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

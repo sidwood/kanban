@@ -1,5 +1,5 @@
 //! Evidence payload definitions: attach and list commands and the
-//! records every client sees (KAN-S2-US4).
+//! records every client sees.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

@@ -4,7 +4,7 @@
   "description": "One dependency edge of a recorded Ticket graph, as every client sees it.",
   "properties": {
     "from_ticket": {
-      "description": "The Ticket that must land first (DR-DE-02).",
+      "description": "The Ticket that must land first.",
       "format": "uint64",
       "minimum": 0.0,
       "type": "integer"

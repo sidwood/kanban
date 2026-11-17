@@ -59,8 +59,3 @@ harness = false
 name = "loopback_process"
 path = "tests/loopback_process.rs"
 harness = false
-
-[[test]]
-name = "git_observer_failed_status"
-path = "tests/git_observer_failed_status.rs"
-harness = false

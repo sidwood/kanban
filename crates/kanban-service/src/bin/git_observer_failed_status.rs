@@ -1,15 +1,19 @@
-//! Isolated failure-mode proof for git status errors (KAN-T31).
+//! Isolated failure-mode proof for git status errors.
 //!
-//! The wrapper poisons `PATH` for this process only so sibling unit tests
+//! The wrapper poisons `PATH` for this process only so sibling tests
 //! that spawn git in parallel never inherit the mutation. The fake git
-//! binary lives outside the observed repository (KAN-T96's deferred
-//! finding): the tree stays genuinely clean, so the proof fails if the
-//! interception ever stops working, and the failed status is reported
-//! as an absent verdict — never as a dirty worktree (KAN-T99).
+//! binary lives outside the observed repository: the tree stays
+//! genuinely clean, so the proof fails if the interception ever stops
+//! working, and the failed status is reported as an absent verdict —
+//! never as a dirty worktree.
+//!
+//! The caller passes the scratch directory this proof works inside, so
+//! the binary itself depends on no test-support crate and stays
+//! buildable by an ordinary `cargo build`.
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use kanban_app::WorkspaceGitObserver;
@@ -40,14 +44,17 @@ fn init_repo(dir: &Path) -> String {
 }
 
 fn main() {
-    let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
+    let root = std::env::args()
+        .nth(1)
+        .map(PathBuf::from)
+        .expect("the scratch root is passed as the only argument");
     // The repository and the fake binary live in sibling directories:
     // the wrapper is never an untracked file inside the observed tree,
     // so a clean verdict from the real git stays possible.
-    let repo_dir = dir.path().join("repo");
+    let repo_dir = root.join("repo");
     fs::create_dir_all(&repo_dir).expect("the repository directory is created");
     let repository = init_repo(&repo_dir);
-    let bin = dir.path().join("bin");
+    let bin = root.join("bin");
     fs::create_dir_all(&bin).expect("the wrapper directory is created");
     let real_git = Command::new("which")
         .arg("git")

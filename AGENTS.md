@@ -17,6 +17,8 @@
 ## Commits
 
 - Repository hooks enforce CSpell and the commit-message convention.
+- Name no ticket, spec, requirement or issue id, and add no attribution
+  trailers.
 - Write an imperative, capitalised subject of at most 50 characters.
 - Separate an optional why-focused body with a blank line and wrap it at 72.
 - Keep one concern per commit.

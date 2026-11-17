@@ -39,12 +39,14 @@ expect_failure() {
 }
 
 # Attempt a commit in the probe clone and require a hook to refuse it
-# without leaving a commit behind.
+# without leaving a commit behind. The commit is allowed to be empty
+# so a refusal is always the hook's, never the lack of staged changes.
 expect_commit_rejected() {
   local clone="$1" marker="$2" message="$3" subject="$4"
   local before after
   before="$(git -C "$clone" rev-parse HEAD)"
-  expect_failure "$marker" "$subject" git -C "$clone" commit -m "$message"
+  expect_failure "$marker" "$subject" \
+    git -C "$clone" commit --allow-empty -m "$message"
   after="$(git -C "$clone" rev-parse HEAD)"
   [[ "$before" == "$after" ]] || fail "$subject still created a commit"
 }
@@ -93,6 +95,60 @@ prove_clean_clone_enforces_hooks() {
   expect_commit_rejected "$clone" "commit-msg:" \
     "added a subject line that is far too long to be accepted" \
     "a malformed commit message"
+
+  # A commit that a hook accepts must land; each accepted form differs
+  # from its rejected twin only by the violation itself.
+  expect_commit_accepted() {
+    local clone="$1" message="$2" subject="$3"
+    local before after
+    before="$(git -C "$clone" rev-parse HEAD)"
+    git -C "$clone" commit --allow-empty -m "$message" \
+      || fail "$subject was rejected by a hook"
+    after="$(git -C "$clone" rev-parse HEAD)"
+    [[ "$before" != "$after" ]] || fail "$subject created no commit"
+  }
+
+  expect_commit_rejected "$clone" "attribution trailer" \
+    "Record the release signer
+
+The release log names the person who signed it.
+
+Signed-off-by: Gate Probe <gate-probe@example.invalid>" \
+    "a Signed-off-by trailer"
+  expect_commit_accepted "$clone" \
+    "Record the release signer
+
+The release log names the person who signed it." \
+    "the same message without the trailer"
+
+  expect_commit_rejected "$clone" "subject names a ticket" \
+    "Fix the queue stall under load (KAN-T31)" \
+    "a ticket id in the subject"
+  expect_commit_accepted "$clone" \
+    "Fix the queue stall under load" \
+    "the same subject without the ticket id"
+
+  expect_commit_rejected "$clone" "body line 3 names a ticket" \
+    "Keep the queue rule strict
+
+The queue follows dr-lc-12 exactly." \
+    "a requirement id in the body"
+  expect_commit_accepted "$clone" \
+    "Keep the queue rule strict
+
+The queue follows the rule exactly." \
+    "the same body without the requirement id"
+
+  expect_commit_rejected "$clone" "body line 3 names a ticket" \
+    "Fix the crash under load
+
+Seen in #4127 on the CI runner." \
+    "an issue reference in the body"
+  expect_commit_accepted "$clone" \
+    "Fix the crash under load
+
+Seen on the CI runner under load." \
+    "the same body without the issue reference"
 
   # A valid subject isolates the spelling refusal. The directive below
   # exempts this script from the spelling gate; the probe file it

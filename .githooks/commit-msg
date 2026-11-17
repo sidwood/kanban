@@ -9,6 +9,13 @@ trap 'rm -f "$clean_message"' EXIT
 git stripspace --strip-comments < "$message_file" > "$clean_message"
 
 awk '
+function names_tracker_reference(line) {
+  lowered = tolower(line)
+  return lowered ~ /kan-[tsp][0-9]+(-us[0-9]+|-ac[0-9]+)?/ ||
+    lowered ~ /dr-[a-z]+-[0-9]+/ ||
+    line ~ /#[0-9]+/
+}
+
 function reject(message) {
   print "commit-msg: " message > "/dev/stderr"
   invalid = 1
@@ -41,6 +48,10 @@ NR == 1 {
     reject("write the subject in imperative mood (for example, Add or Fix)")
   }
 
+  if (names_tracker_reference(subject)) {
+    reject("subject names a ticket, requirement, or issue reference")
+  }
+
   next
 }
 
@@ -55,8 +66,12 @@ NR == 2 {
 
 NR >= 3 {
   lower_line = tolower($0)
-  if (lower_line ~ /^co-authored-by:/ || lower_line ~ /generated with \[/) {
+  if (lower_line ~ /^co-authored-by:/ || lower_line ~ /^signed-off-by:/ || lower_line ~ /generated with \[/) {
     reject("body line " NR " adds an attribution trailer; remove it")
+  }
+
+  if (names_tracker_reference($0)) {
+    reject("body line " NR " names a ticket, requirement, or issue reference")
   }
 
   if (length($0) > 72) {
@@ -93,7 +108,8 @@ END {
     print "" > "/dev/stderr"
     print "Convention: capitalized imperative subject of 50 characters or fewer, a" > "/dev/stderr"
     print "blank line, then an optional body wrapped at 72 explaining why rather" > "/dev/stderr"
-    print "than what." > "/dev/stderr"
+    print "than what. Name no ticket, spec, requirement or issue id, and add no" > "/dev/stderr"
+    print "attribution trailers." > "/dev/stderr"
     print "" > "/dev/stderr"
     print "Agents: rewrite the message; do not re-run with --no-verify." > "/dev/stderr"
     print "" > "/dev/stderr"

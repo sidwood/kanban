@@ -1,4 +1,4 @@
-// The ordinary implementer assignment (KAN-T140-AC5, DR-EP-03).
+// The ordinary implementer assignment.
 // Assignment is an act of its own — nothing about a Ticket's review
 // has to exist first — so this store speaks only to `ticket.list` and
 // `ticket.assign`. Every read and every command is bound to the

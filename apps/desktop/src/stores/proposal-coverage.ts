@@ -1,9 +1,9 @@
-// The coverage basis of each Ticket graph proposal (KAN-T140-AC1,
-// DR-PS-14, DR-PS-17): a proposal is recorded against one Spec content
-// version, and the approval gate refuses it on that version's story
-// coverage — never on whatever version the Spec is operating at now.
+// The coverage basis of each Ticket graph proposal: a proposal is
+// recorded against one Spec content version, and the approval gate
+// refuses it on that version's story coverage — never on whatever
+// version the Spec is operating at now.
 // Only the latest scope's answers are kept, so a Spec the operator has
-// left cannot lend its basis to the one they are in (KAN-T145).
+// left cannot lend its basis to the one they are in.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { SpecCoverageMatrixResponse } from '@kanban/contracts'

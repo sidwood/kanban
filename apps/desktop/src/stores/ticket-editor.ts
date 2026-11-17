@@ -5,9 +5,9 @@
 // quick-captured with title, actual behaviour, and reporter evidence
 // and nothing else required; a Task bounded by a subtype, a
 // human-or-agent mode, completion criteria, and optional schedule or
-// due-date timing stored for KAN-S11. Every kind takes the closed
-// priority vocabulary, creation lands in draft, and a refusal is
-// reported, never swallowed (KAN-S4-US1 through KAN-S4-US4).
+// due-date timing. Every kind takes the closed priority vocabulary,
+// creation lands in draft, and a refusal is reported, never
+// swallowed.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type {
@@ -153,7 +153,7 @@ export function ticketCreateRequestOf(
     }
     if (draft.kind === 'bug') {
       // Quick capture needs the two capture facts beside the title
-      // and nothing else (DR-TK-08).
+      // and nothing else.
       request.actual_behaviour = draft.actualBehaviour
       request.reporter_evidence = draft.reporterEvidence
     }

@@ -4,7 +4,7 @@
 // versions visible beside the current one, the diff between two
 // versions, and the approval, supersession, planning, and execution
 // actions. Terminal execution states stay listed; approved and
-// superseded versions never change (KAN-S3-US4, KAN-S3-US5).
+// superseded versions never change.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type {

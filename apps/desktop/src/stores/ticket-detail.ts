@@ -4,7 +4,7 @@
 // external blockers holding it back, the runs that executed it with
 // the Lane and Workspace they held, the review execution its stages
 // and verdicts come from, the findings recorded against it, and the
-// evidence attached to it (KAN-S10-US5, KAN-S10-US6). A record the
+// evidence attached to it. A record the
 // core does not hold is absent here; nothing is filled in. A source
 // the core could not answer for is unreadable, which is not the same
 // claim as absent, and is never reported as one.
@@ -239,7 +239,7 @@ export const useTicketDetailStore = defineStore('ticket-detail', {
     },
     /** Record one human reviewer's verdict on the slot the core is
      * still waiting on, against the exact tip the review is bound to,
-     * carrying the findings a rejection resolves on (DR-EP-19).
+     * carrying the findings a rejection resolves on.
      * Returns whether it landed; a refusal is reported. */
     async submitHumanVerdict(
       transport: ShellTransport,

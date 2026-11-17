@@ -5,7 +5,7 @@
 // computed readiness the core projects from exactly those facts.
 // Readiness is a query, never a mutation; every edit guards on the
 // Ticket's aggregate version and reports a refusal, never swallowing
-// it (KAN-S4-US5).
+// it.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type {

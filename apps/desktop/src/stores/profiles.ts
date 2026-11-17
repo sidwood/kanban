@@ -1,8 +1,8 @@
 // The Execution Profile catalogue state, driven entirely through
 // the generated client: the named entries with their closed schema
 // — harness, model, effort, usage pool, fallback policy — and the
-// define, update, and retire commands that change them (KAN-S7-US1,
-// DR-EP-01). Refusals are reported, never swallowed, and the list
+// define, update, and retire commands that change them. Refusals
+// are reported, never swallowed, and the list
 // keeps retired entries so history stays visible.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'

@@ -1,5 +1,5 @@
-// The Project register. No delete exists: a Project is archived, never
-// removed (KAN-S1-US4, KAN-S1-US6).
+// The Project register. No delete exists: a Project is archived,
+// never removed.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { MutationContext, ProjectRecord } from '@kanban/contracts'

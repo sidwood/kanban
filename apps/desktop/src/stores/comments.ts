@@ -1,5 +1,5 @@
 // Comment state with revision history, driven through the generated
-// client: create, edit, and query revisions (KAN-S2-US2).
+// client: create, edit, and query revisions.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type {

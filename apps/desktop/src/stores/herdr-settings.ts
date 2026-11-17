@@ -1,5 +1,5 @@
 // Herdr observation settings and connection diagnostics, driven
-// entirely through the generated client (KAN-S8-US1, DR-HB-11).
+// entirely through the generated client.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type {

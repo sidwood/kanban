@@ -1,7 +1,7 @@
 // The refresh discipline of the planning diagnostics store: a refused
 // read leaves no stale report on display, only the latest refresh
 // writes state, and clearing the display supersedes whatever is still
-// in flight (KAN-S3-US7).
+// in flight.
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
 import type { PlanDiagnosticsResponse } from '@kanban/contracts'

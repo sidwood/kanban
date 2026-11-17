@@ -36,7 +36,7 @@ describe('palette navigation', () => {
   })
 
   // The Ticket editor is deliberately absent: it opens from context
-  // and a shortcut, never from a navigation row (KAN-T139-AC1).
+  // and a shortcut, never from a navigation row.
   it('offers every operational surface, and none of the scaffolding', () => {
     const routes = Object.fromEntries(PALETTE_NAVIGATION.map((item) => [item.label, item.route]))
     expect(routes).toEqual({

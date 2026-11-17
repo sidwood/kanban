@@ -2,11 +2,11 @@
 // not the browser's: the rail's collapse and each scope's collapsed
 // columns are read and written through the production shell
 // preference operations, so the arrangement survives a reload, a new
-// window, and a cleared browser origin (KAN-T137-AC1, KAN-T137-AC3).
+// window, and a cleared browser origin.
 //
 // The schedules below separate the two moments a client cannot tell
 // apart on its own: the moment the core commits a request, and the
-// moment its answer reaches this window (KAN-T144-AC2). A window can
+// moment its answer reaches this window. A window can
 // only place its own answers against another window's by never
 // having two of them out at once, so every overlapping schedule here
 // asserts both what the store shows and what the core actually
@@ -68,7 +68,7 @@ function holdFirstWrite(shell: Harness) {
  * answer on the wire. This is the gap no client can see — the core
  * has committed, the window has not been told, and anything that
  * happens meanwhile happens after the commit whatever this window
- * believes (KAN-T144-AC2). */
+ * believes. */
 function commitFirstWrite(shell: Harness) {
   const answer = shell.command.getMockImplementation() as (
     name: string,

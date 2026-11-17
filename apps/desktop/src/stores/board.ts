@@ -10,10 +10,10 @@
 // `ticket.transition` carrying the Ticket's optimistic version and a
 // fresh idempotency key; the core judges the move, and a refusal — an
 // agent-owned drag above all — arrives here as that explanation,
-// never swallowed (KAN-T24-AC3). The board holds one scope at a time:
-// leaving a scope takes its cards away before the next load settles,
-// and a response that arrives for a scope the board has left is never
-// rendered (KAN-T125).
+// never swallowed. The board holds one scope at a time: leaving a
+// scope takes its cards away before the next load settles, and a
+// response that arrives for a scope the board has left is never
+// rendered.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type {
@@ -200,8 +200,8 @@ export const useBoardStore = defineStore('board', {
     // still be held back, the reviewers of every Implementation, and
     // the runs of every Project on the board. Entering another scope
     // takes the previous one's board away before any response
-    // settles (KAN-T125-AC1); re-querying the same scope keeps its
-    // cards up until the new projection lands.
+    // settles; re-querying the same scope keeps its cards up until
+    // the new projection lands.
     async refresh(transport: ShellTransport, scope: BoardScope, filter: BoardFilter): Promise<void> {
       if (this.scope !== scope) {
         this.clear()
@@ -220,8 +220,7 @@ export const useBoardStore = defineStore('board', {
           client.queryBoardGlobal({ filter: wireFilter(scopedFilter(filter, scope)) }),
         ])
         // Only the load for the scope on display writes state: a
-        // slower answer for a scope the board has left never renders
-        // (KAN-T125-AC2).
+        // slower answer for a scope the board has left never renders.
         if (attempt !== this.issued) return
         this.cards = board.cards
         this.options = board.options
@@ -231,7 +230,7 @@ export const useBoardStore = defineStore('board', {
         this.error = null
       } catch (failure) {
         // A failure for a scope the board has left belongs to that
-        // scope, not to the one on display (KAN-T125-AC2).
+        // scope, not to the one on display.
         if (attempt !== this.issued) return
         this.loading = false
         this.error = asApiError(failure).message
@@ -304,7 +303,7 @@ export const useBoardStore = defineStore('board', {
     },
     // What the core says each Ticket's criteria have reached: the
     // bindings its progress is counted from, read once per card
-    // beside the projection they belong to (DR-BP-08).
+    // beside the projection they belong to.
     async refreshBindings(
       transport: ShellTransport,
       ticketIds: readonly number[],

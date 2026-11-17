@@ -3,7 +3,7 @@
 // required or optional, occupied by a human or a named profile —
 // that one Ticket's review carries, with the configure command that
 // replaces the whole set and the read-back query that serves it
-// (KAN-S10-US1, DR-EP-09). Separation refusals are reported, never
+// Separation refusals are reported, never
 // swallowed, and the standing configuration survives them.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'

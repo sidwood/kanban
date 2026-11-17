@@ -2,7 +2,7 @@
 // destination of its own: it is a dialog the operator reaches from
 // New Ticket, from a Spec's uncovered Story, and from the drawer's
 // Edit, and quick Bug capture is its own small dialog off a global
-// shortcut (KAN-S4-US1, KAN-S4-US3). This store holds only where each
+// shortcut. This store holds only where each
 // dialog is pointed; every rule about what a kind may carry stays in
 // the core, and every save goes through a production command.
 import { defineStore } from 'pinia'
@@ -73,7 +73,7 @@ export const useTicketDialogStore = defineStore('ticket-dialog', {
       }
     },
     /** A Spec's uncovered Story: only an Implementation covers one,
-     * and it covers it on that Spec (DR-TK-02, DR-TK-04). */
+     * and it covers it on that Spec. */
     openForStory(request: { projectId: number; specId: number; story: string }): void {
       this.editor = {
         mode: 'create',

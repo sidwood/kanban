@@ -1,7 +1,7 @@
 // The refresh discipline of the coverage matrix store: the Spec list
 // picks the Spec the matrix reads, only the latest read writes state,
 // a refused read leaves no stale matrix behind, and clearing the
-// display supersedes whatever is still in flight (DR-PS-18).
+// display supersedes whatever is still in flight.
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'

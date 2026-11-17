@@ -1,8 +1,8 @@
 // Lane state per Project: list, create, and Workspace claim
-// assignment through the generated client (KAN-S6-US2). The store
-// holds one Project at a time: only the latest load writes state, a
-// command for a Project it no longer holds is refused, and an answer
-// arriving after the Project changed writes nothing (KAN-T145).
+// assignment through the generated client. The store holds one
+// Project at a time: only the latest load writes state, a command for
+// a Project it no longer holds is refused, and an answer arriving
+// after the Project changed writes nothing.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { LaneRecord, MutationContext } from '@kanban/contracts'

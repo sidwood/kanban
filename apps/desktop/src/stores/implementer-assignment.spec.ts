@@ -1,5 +1,5 @@
-// The assignment store is bound to one Project scope (KAN-T140-AC5,
-// DR-EP-03): a load for the Project the operator has left cannot
+// The assignment store is bound to one Project scope: a load for the
+// Project the operator has left cannot
 // answer into the one they are in, a Ticket that Project holds cannot
 // be assigned from here, and an answer that arrives after the scope
 // moved on is dropped rather than applied.

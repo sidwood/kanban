@@ -1,8 +1,8 @@
 // Workspace state per Project: list, register, and observe through
-// the generated client (KAN-S6-US1). The store holds one Project at a
-// time: only the latest load writes state, a command for a Project it
-// no longer holds is refused, and an answer arriving after the Project
-// changed writes nothing (KAN-T145).
+// the generated client. The store holds one Project at a time: only
+// the latest load writes state, a command for a Project it no longer
+// holds is refused, and an answer arriving after the Project changed
+// writes nothing.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { MutationContext, WorkspaceRecord } from '@kanban/contracts'

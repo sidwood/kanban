@@ -1,7 +1,6 @@
 // The embedded timeline surface's query state and filters. Every read
 // is bound to the scope it was issued in, so the activity of a Project
-// the operator has left can never answer into the one they are in
-// (KAN-T140-AC6, KAN-T145).
+// the operator has left can never answer into the one they are in.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type {
@@ -135,8 +134,8 @@ export const useTimelineStore = defineStore('timeline', {
       this.ownedKinds = null
     },
     // The kind filter a traced role imposes: the telemetry Herdr
-    // reported is the only record this application holds of a role
-    // (DR-HB-03). Tracing nothing gives the operator's own filter back
+    // reported is the only record this application holds of a role.
+    // Tracing nothing gives the operator's own filter back
     // rather than clearing what they chose themselves.
     traceRole(role: string | null): void {
       if (role !== null) {

@@ -26,8 +26,7 @@ const openTask = {
 } satisfies TicketRecord
 
 // The replacement a successful reassignment returns: a fresh row,
-// minted past the original's number, referencing its predecessor
-// (DR-DE-07).
+// minted past the original's number, referencing its predecessor.
 const replacement = {
   ...openTask,
   id: 9,

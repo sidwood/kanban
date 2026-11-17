@@ -1,6 +1,6 @@
 // The Ticket graph proposals of one Spec, driven entirely through the
-// generated client (KAN-S4-US8, DR-PS-16, DR-PS-17): the agent-proposed
-// graphs recorded against a Spec content version, and the human gate
+// generated client: the agent-proposed graphs recorded against a Spec
+// content version, and the human gate
 // that approves one. Approval is the operator's own act: the store
 // sends `ticket.graph.approve` against the proposal's own aggregate
 // version and reports the gate's refusal rather than swallowing it,

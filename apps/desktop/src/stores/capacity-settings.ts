@@ -1,8 +1,8 @@
 // Capacity settings state, driven entirely through the generated
 // client: the global defaults that constrain active runs by harness,
 // model family, and usage pool, and the stricter caps plus maximum
-// active Lane count one Project may impose (KAN-S7-US3, DR-EP-06,
-// DR-EP-07). An empty draft field means no cap on that dimension,
+// active Lane count one Project may impose. An empty draft field
+// means no cap on that dimension,
 // every other value is sent for the Core to judge, and refusals are
 // reported, never swallowed.
 import { defineStore } from 'pinia'
@@ -130,7 +130,7 @@ export const useCapacityStore = defineStore('capacity-settings', {
     },
     // Replace the selected Project's caps wholesale: a field left
     // empty clears its cap, so the global default stands on that
-    // dimension again (DR-EP-07), and every other value reaches the
+    // dimension again, and every other value reaches the
     // Core for judgement.
     async saveProjectCaps(transport: ShellTransport): Promise<void> {
       if (this.selectedProjectId === null || this.caps === null) {

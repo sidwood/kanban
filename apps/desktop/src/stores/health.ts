@@ -1,6 +1,6 @@
 // Component health, driven entirely through the generated client:
 // the one `health.get` answer reporting service, database,
-// scheduler, MCP, Herdr, and Workspace state (KAN-S13-US5).
+// scheduler, MCP, Herdr, and Workspace state.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { HealthResponse } from '@kanban/contracts'

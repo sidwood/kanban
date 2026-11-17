@@ -1,7 +1,7 @@
 // The Initiative management state, driven entirely through the
 // generated client: list, create, rename, and archive, with each
 // mutation carrying the record's optimistic version and a fresh
-// idempotency key. No delete exists (KAN-S1-US6).
+// idempotency key. No delete exists.
 import { defineStore } from 'pinia'
 import { KanbanClient } from '@kanban/contracts'
 import type { InitiativeRecord, MutationContext } from '@kanban/contracts'

@@ -1,8 +1,8 @@
-// What one Execution Profile's fallback means (KAN-T140-AC4,
-// KAN-S7-US1, DR-EP-02): the walk the catalogue plans, and the walk
-// the core's Runs took. The two are separate truths — a catalogue
-// change never rewrites a Run's snapshot (DR-EP-05) — so each is read
-// from its own source and neither is inferred from the other.
+// What one Execution Profile's fallback means: the walk the catalogue
+// plans, and the walk the core's Runs took. The two are separate
+// truths — a catalogue change never rewrites a Run's snapshot — so
+// each is read from its own source and neither is inferred from the
+// other.
 import type { ProfileRecord, RunRecord } from '@kanban/contracts'
 
 /** Why a planned fallback walk could not answer. `unknown` names a
@@ -29,8 +29,8 @@ export interface PlannedFallback {
  * hops, and stops at the first entry the catalogue still assigns. An
  * entry that answers ends the walk, so its own unused successor is
  * never read and never reported — the core would not read it either.
- * A retired entry is still assignable to nothing directly (DR-EP-03);
- * that restriction is the assignment picker's, not this walk's. */
+ * A retired entry is still assignable to nothing directly; that
+ * restriction is the assignment picker's, not this walk's. */
 export function plannedFallback(
   catalogue: readonly ProfileRecord[],
   name: string,
@@ -69,7 +69,7 @@ export interface EffectiveFallback {
 
 /** Read one entry's effective fallback out of the Runs themselves: a
  * Run snapshots what was requested and what ran, and that snapshot is
- * the only truthful source for what fallback did (DR-EP-04). */
+ * the only truthful source for what fallback did. */
 export function effectiveFallback(
   runs: readonly RunRecord[],
   name: string,

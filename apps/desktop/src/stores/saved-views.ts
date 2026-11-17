@@ -1,10 +1,10 @@
 // The saved-view state, driven entirely through the generated client:
 // one `view.list` query answers every scope's views with the
-// generated defaults materialised (DR-BP-06), and switching a view
-// restores the whole set of properties it owns — the ten-axis filter,
-// the expanded groups, the hidden columns, the mode, the Done
-// placement, and the sorting key — exactly, together, every time
-// (DR-BP-05). The views are per-operator data in the authoritative
+// generated defaults materialised, and switching a view restores the
+// whole set of properties it owns — the ten-axis filter, the expanded
+// groups, the hidden columns, the mode, the Done placement, and the
+// sorting key — exactly, together, every time. The views are
+// per-operator data in the authoritative
 // store, never browser state: a board edits a working copy of the
 // owned set, the drift between that copy and the record is what the
 // Save and Reset controls answer to, and saving writes the whole set
@@ -211,7 +211,7 @@ export const useSavedViewsStore = defineStore('saved-views', {
     },
     // Switch one scope's board to one of the scope's views; the
     // working copy goes with the switch, so the board rests on the
-    // chosen record exactly (DR-BP-05).
+    // chosen record exactly.
     switchView(key: ScopeKey, viewId: number): boolean {
       if (!this.restOn(key, viewId)) return false
       delete this.working[key]
@@ -252,7 +252,7 @@ export const useSavedViewsStore = defineStore('saved-views', {
     // is the one the board then rests on — unless the operator has
     // edited the perspective or changed view since, in which case
     // what they hold now is newer than what was saved and stands as
-    // drift over the record (KAN-T137-AC4).
+    // drift over the record.
     async saveWorking(transport: ShellTransport, key: ScopeKey): Promise<void> {
       const view = this.activeViewFor(key)
       if (view === null) return
@@ -281,7 +281,7 @@ export const useSavedViewsStore = defineStore('saved-views', {
     // The record itself is always kept — the operator asked for it by
     // name — but what the board rests on is theirs to choose, so a
     // view or a reset chosen while the creation was on the wire
-    // stands over this one (KAN-T137-AC4).
+    // stands over this one.
     async saveWorkingAs(
       transport: ShellTransport,
       key: ScopeKey,

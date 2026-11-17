@@ -1,4 +1,4 @@
-// The reassignment state (DR-DE-07, KAN-S4-US7), driven entirely
+// The reassignment state, driven entirely
 // through the generated client: `ticket.reassign` replaces a Ticket
 // by creating a replacement Ticket under its kind's schema and
 // superseding the original. The replacement is stated whole — the

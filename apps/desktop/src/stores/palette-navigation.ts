@@ -20,8 +20,7 @@ export interface PaletteItem {
 /** Surfaces the operator can jump to without searching: the rail's
  * destinations first, then the planning surfaces the rail reaches
  * through Planning. The Ticket editor is deliberately absent — it is
- * a dialog off context and a shortcut, never a destination
- * (KAN-T139-AC1). */
+ * a dialog off context and a shortcut, never a destination. */
 export const PALETTE_NAVIGATION: readonly PaletteItem[] = [
   { id: 'nav-boards', kind: 'navigation', label: 'Boards', route: '/board' },
   { id: 'nav-attention', kind: 'navigation', label: 'Attention inbox', route: '/attention' },
@@ -74,7 +73,7 @@ export function paletteItemFromHit(hit: SearchGlobalHit): PaletteItem {
 }
 
 /** The route one search hit should open: the exact object it named,
- * never the list that object lives in (KAN-T140-AC2). A Ticket opens
+ * never the list that object lives in. A Ticket opens
  * on its Project's board with its drawer already open; a Plan and a
  * Spec open on the planning surface already scoped to their Project
  * and selected; an Initiative opens selected in the Initiative

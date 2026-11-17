@@ -1,9 +1,8 @@
-// Where one Attention Item's source lives (KAN-T140-AC6, KAN-S11-US4).
-// An item names a typed subject; the inbox's action opens that exact
-// object, never the list it sits in, and never a surface the item
-// does not actually name. Navigation only: opening a source is a read,
-// and acknowledgement stays the operator's separate command
-// (DR-SA-12).
+// Where one Attention Item's source lives. An item names a typed
+// subject; the inbox's action opens that exact object, never the list
+// it sits in, and never a surface the item does not actually name.
+// Navigation only: opening a source is a read, and acknowledgement
+// stays the operator's separate command.
 import type { AttentionItemRecord, AttentionSubjectKind } from '@kanban/contracts'
 
 /** Where one Attention Item's action leads, and what it opens. */
@@ -64,7 +63,7 @@ export function destinationForAttentionItem(item: AttentionItemRecord): Attentio
     }
     // An observed role is a Herdr identity, not a stored aggregate:
     // the only record this application holds of one is the telemetry
-    // its Project's activity timeline carries (DR-HB-03, DR-HB-04),
+    // its Project's activity timeline carries,
     // so the action opens that Project's activity marked to this
     // exact role.
     case 'role':

@@ -5,7 +5,7 @@ import type { ShellTransport } from '../core/transport'
 import { ownedCopy, useSavedViewsStore } from './saved-views'
 
 // The generated defaults: one global view and one per Project, each
-// carrying the everyday perspective (DR-BP-06).
+// carrying the everyday perspective.
 function defaults(): SavedViewRecord[] {
   const base = {
     filter: {},

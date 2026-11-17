@@ -3,7 +3,7 @@
 // commands — park, unpark, schedule, cancel, review decisions,
 // prioritise, and edit — that serve every kind, and the audited
 // emergency override recovery runs with a named operator and reason
-// (KAN-S4-US6). Every action guards on the open Ticket's aggregate
+// Every action guards on the open Ticket's aggregate
 // version and reports a refusal, never swallowing it; a drag refused
 // as agent-owned arrives here as that explanation.
 import { defineStore } from 'pinia'

@@ -3,9 +3,8 @@
 // rail in each scope. This is per-operator data in the authoritative
 // store, driven entirely through the generated client — never browser
 // state — so the arrangement survives a reload, a new window, and a
-// cleared browser origin (KAN-S5-US1, KAN-S5-US3). A Saved View owns
-// which columns are hidden and which groups are open (DR-BP-05);
-// these are the decisions no view owns.
+// cleared browser origin. A Saved View owns which columns are hidden
+// and which groups are open; these are the decisions no view owns.
 //
 // One update carries the whole arrangement, so the store keeps two
 // things apart: the record the core last answered, and what the
@@ -22,7 +21,7 @@
 // from here. A window that has two requests out at once therefore
 // cannot say which of the two answers speaks for the newer record,
 // and no counter of its own asking can tell it — that is the whole
-// defect this store is built around (KAN-T144-AC1).
+// defect this store is built around.
 //
 // So this store never has two requests out at once. Each public read
 // and each write drain takes a turn on the wire and asks for nothing
@@ -32,8 +31,7 @@
 // committed that write, and a write composed after a read was
 // answered carries what that read found. Nothing is weighed,
 // dropped, or compared by version, so a core restored from a backup
-// to an older record is followed rather than refused for ever
-// (KAN-T144-AC3).
+// to an older record is followed rather than refused for ever.
 //
 // The reconciling read a refusal makes is the one read that takes no
 // turn: it runs inside the write drain that already holds one, to see
@@ -143,8 +141,7 @@ export const usePreferencesStore = defineStore('preferences', {
     /** What last went wrong, and whether it was the fate of something
      * the operator asked for. A read speaks only into silence: a
      * refusal stays on screen until the operator's next choice
-     * settles it, rather than being quietly cleared by a reconnect
-     * (KAN-T144-AC3). */
+     * settles it, rather than being quietly cleared by a reconnect. */
     trouble: null as { message: string; asked: boolean } | null,
     loaded: false,
     /** The rail is a shell control. A click must collapse or expand
@@ -216,7 +213,7 @@ export const usePreferencesStore = defineStore('preferences', {
     // rearranges at once, and the request takes its turn on the wire,
     // so two controls used together are written one after the other
     // rather than racing each other to a version only one of them can
-    // hold (KAN-T137-AC1, KAN-T137-AC3). A control pressed while a
+    // hold. A control pressed while a
     // drain is running joins that drain's queue and its own turn then
     // finds nothing left to write.
     async ask(transport: ShellTransport, intent: ArrangementIntent): Promise<void> {

@@ -1,5 +1,5 @@
-// The bounded Task half of the Ticket editor (KAN-S4-US4): a Task
-// drafts one subtype of the closed set, a human-or-agent mode, its
+// The bounded Task half of the Ticket editor: a Task drafts one
+// subtype of the closed set, a human-or-agent mode, its
 // completion criteria, and optional schedule or due-date timing, and
 // sends exactly those fields — never story-linked criteria — through
 // the generated client.

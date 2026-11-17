@@ -1,6 +1,6 @@
 //! The SQLite record of spent idempotency keys: the outcome that
 //! replays a retried mutation, committed in the same transaction as
-//! the mutation itself (DR-SS-03, KAN-S1-US2).
+//! the mutation itself.
 
 use std::num::NonZeroU32;
 use std::sync::Arc;
@@ -103,8 +103,7 @@ impl IdempotencyStore for SqliteIdempotencyStore {
         // across its prompt while holding no connection, so taking it
         // before the connection is what keeps the two orderings
         // acyclic — and what stops a mutation landing between the
-        // custody a delivery read and the prompt it sends
-        // (KAN-T142-AC2).
+        // custody a delivery read and the prompt it sends.
         let authorised = self.delivery_gate.enter();
         // Holding the connection is what makes the span atomic: every
         // store the handler writes through shares this connection, so

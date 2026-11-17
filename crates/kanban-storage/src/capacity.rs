@@ -1,4 +1,4 @@
-//! Capacity settings stored in SQLite (KAN-S7): the global defaults
+//! Capacity settings stored in SQLite: the global defaults
 //! row the migration seeds, and one optional row per Project holding
 //! the stricter caps it imposes. A Project that never set caps holds
 //! no row: reads answer unset caps at version 1 and the first update

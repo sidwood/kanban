@@ -1,7 +1,7 @@
 //! The SQLite implementation of the Ticket graph proposal storage
 //! port: rows in `ticket_graph_proposals` holding the complete Ticket
 //! set and its dependency edges of one proposal against an approved
-//! Spec version (DR-PS-16), with the closed proposed/approved
+//! Spec version, with the closed proposed/approved
 //! lifecycle. Recording lands the row and its timeline envelope in
 //! one write; approval lands the proposal's move, every pinned
 //! Ticket's `pinned_version` and version bump, the install of the

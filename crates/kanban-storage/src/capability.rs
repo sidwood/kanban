@@ -1,4 +1,4 @@
-//! SQLite run-scoped capabilities (KAN-S9): the durable minted rows
+//! SQLite run-scoped capabilities: the durable minted rows
 //! a won Dispatch Request claim leaves behind, read back for
 //! enforcement and expired by run settlement. The mint itself rides
 //! the dispatch claim's transaction

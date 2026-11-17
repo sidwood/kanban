@@ -1,4 +1,4 @@
-//! Shell preferences stored in SQLite (KAN-S5-US1, KAN-S5-US3): how
+//! Shell preferences stored in SQLite: how
 //! the operator keeps the surface arranged — the navigation rail's
 //! collapse, and the board columns collapsed to their rail in each
 //! scope. Per-operator data in the authoritative store, not browser

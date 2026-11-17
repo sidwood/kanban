@@ -1,4 +1,4 @@
-//! Herdr observation settings stored in SQLite (KAN-S8).
+//! Herdr observation settings stored in SQLite.
 
 use kanban_app::HerdrSettingsStore;
 use kanban_dto::{

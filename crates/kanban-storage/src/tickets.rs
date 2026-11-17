@@ -4,7 +4,7 @@
 //! the kind-specific fields — including a Bug's capture facts, its
 //! qualification, and the vendor-neutral collections it carries, and
 //! a Task's subtype, mode, completion criteria, and optional schedule
-//! or due-date timing (DR-TK-06, DR-TK-07) — with the application's
+//! or due-date timing — with the application's
 //! timeline envelope landing unchanged in the same transaction as
 //! every change. Creating a Ticket persists the Project counter its
 //! number minted in the same write; saving an applied Ticket moves
@@ -53,7 +53,7 @@ impl SqliteTicketStore {
 }
 
 impl TicketStore for SqliteTicketStore {
-    /// Replace one Ticket by reassignment (DR-DE-07) in one
+    /// Replace one Ticket by reassignment in one
     /// transaction: the Project counter the replacement's number
     /// minted, the superseded original's row move under its version
     /// guard, the replacement's row referencing its predecessor, and
@@ -1732,7 +1732,7 @@ mod tests {
         );
         assert!(
             found.criteria().is_empty(),
-            "a stored Task claims no story-linked criteria (DR-TK-07)"
+            "a stored Task claims no story-linked criteria"
         );
         // The offset instant stored as its normalised UTC shape.
         assert_eq!(found.scheduled_for(), Some("2026-10-01T00:00:00.000Z"));
@@ -1853,11 +1853,7 @@ mod tests {
             .expect("the find serves")
             .expect("the Ticket exists");
         assert_eq!(found, pinned);
-        assert_eq!(
-            found.pinned_version(),
-            Some(3),
-            "the pin persists (DR-DE-06)"
-        );
+        assert_eq!(found.pinned_version(), Some(3), "the pin persists");
         assert_eq!(found.version(), 2);
     }
 
@@ -1974,7 +1970,7 @@ mod tests {
         assert_eq!(
             replacement.predecessor(),
             Some(predecessor),
-            "the replacement references its predecessor (DR-DE-07)"
+            "the replacement references its predecessor"
         );
         assert_eq!(replacement.number().value(), 2);
         let _ = project;

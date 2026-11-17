@@ -1,6 +1,6 @@
-//! SQLite staged review configurations (KAN-S10): one row per
+//! SQLite staged review configurations: one row per
 //! Ticket, the stages as the JSON shape the wire carries, and the
-//! version the application layer's optimistic checks guard (DR-EP-09).
+//! version the application layer's optimistic checks guard.
 //! The row change and its timeline append share one write.
 
 use kanban_app::{ReviewConfigStore, TimelineEnvelope};

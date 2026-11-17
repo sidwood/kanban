@@ -2,7 +2,7 @@
 //! rows in `ticket_dependencies` naming the registered edges — which
 //! may cross Specs and Projects, so they name Tickets alone — and
 //! rows in `ticket_blockers` carrying the explicit external blockers
-//! of unregistered waiting work (DR-DE-02, DR-DE-04). Every change
+//! of unregistered waiting work. Every change
 //! moves the waiting Ticket's aggregate version under its optimistic
 //! guard and lands the application's timeline envelope unchanged in
 //! the same transaction, so an edge, a blocker, and the version that

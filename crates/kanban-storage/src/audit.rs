@@ -1,7 +1,7 @@
 //! The append-only audit trail.
 //!
-//! `audit_events` accepts inserts and nothing else (ADR-0002,
-//! DR-SS-04). This module is the only writer.
+//! `audit_events` accepts inserts and nothing else (ADR-0002).
+//! This module is the only writer.
 
 use rusqlite::Connection;
 use serde_json::Value;

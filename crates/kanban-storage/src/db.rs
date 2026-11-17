@@ -197,7 +197,7 @@ impl Database {
     }
 
     /// Applies pending forward-only migrations, first offering the
-    /// hook the chance to refuse (the KAN-T60 backup seam).
+    /// hook the chance to refuse (the backup seam).
     pub fn migrate(
         &mut self,
         hook: &dyn PreMigrationHook,

@@ -212,7 +212,7 @@ fn decode_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Workspace> {
         }
     };
     // The detached flag is the durable marker of the closed state;
-    // `branch` carries a name only when HEAD is attached (KAN-T98).
+    // `branch` carries a name only when HEAD is attached.
     let checkout = if row.get::<_, i64>(9)? == 1 {
         Some(WorkspaceCheckout::Detached)
     } else {
@@ -222,7 +222,7 @@ fn decode_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Workspace> {
     // A stored health that asserts a tree verdict the record lacks is
     // invalid, never clean-by-default: an available record must carry
     // a clean flag, a dirty record a dirty one, and an unobserved or
-    // missing record none at all (KAN-T99-AC3).
+    // missing record none at all.
     let verdict_matches_health = match health {
         WorkspaceHealth::Available => working_tree_clean == Some(true),
         WorkspaceHealth::Dirty => working_tree_clean == Some(false),
@@ -461,7 +461,7 @@ mod workspace_store {
 
         // The observation a successful clone.remove records: the path
         // is gone, so the Workspace model clears every stale git fact
-        // and health recomputes to missing (KAN-T133).
+        // and health recomputes to missing.
         workspace.observe(false, None, None, None, None, None);
         store
             .save(

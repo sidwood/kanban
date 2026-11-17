@@ -1,6 +1,6 @@
-//! SQLite runs (KAN-S9): durable rows freezing the requested and
+//! SQLite runs: durable rows freezing the requested and
 //! effective profile snapshots at mint, one executing run per claimed
-//! Dispatch Request (DR-EP-04, DR-EP-05).
+//! Dispatch Request.
 
 use kanban_app::{RunMint, RunStore, TimelineEnvelope};
 use kanban_domain::{DispatchRequestId, ProfileSnapshot, ProjectId, Run, RunId, RunStatus};

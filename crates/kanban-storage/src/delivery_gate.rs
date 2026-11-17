@@ -4,8 +4,7 @@
 //! a socket. The database write that read custody cannot be held
 //! across that socket call, so without a second boundary a
 //! cancellation or an archival could commit in the gap and the prompt
-//! would go out under authority the operator had already withdrawn
-//! (KAN-T142-AC2).
+//! would go out under authority the operator had already withdrawn.
 //!
 //! This gate is that boundary. A delivery holds it from the custody
 //! check through the prompt to the acknowledgement, and every

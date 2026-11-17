@@ -1,6 +1,6 @@
-//! SQLite Dispatch Requests (KAN-S9): durable rows, and the claim
+//! SQLite Dispatch Requests: durable rows, and the claim
 //! that evaluates capacity and updates status inside one write so
-//! concurrent claimants see exactly one winner (DR-EP-08).
+//! concurrent claimants see exactly one winner.
 
 use kanban_app::{
     CapabilityMintDraft, ClaimContext, DispatchEnqueue, DispatchStore, TimelineEnvelope,

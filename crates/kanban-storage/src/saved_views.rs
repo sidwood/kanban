@@ -1,6 +1,6 @@
-//! Saved Views stored in SQLite (KAN-T28): the named operator
+//! Saved Views stored in SQLite: the named operator
 //! perspectives, per-operator presentation data in the authoritative
-//! store (DR-BP-05, DR-BP-06). One row holds one view's whole owned
+//! store. One row holds one view's whole owned
 //! set — the filter axes and the group sets as JSON arrays of the
 //! vocabularies' wire names — and the schema itself carries the
 //! collection rules: one name per scope, one default per scope. No

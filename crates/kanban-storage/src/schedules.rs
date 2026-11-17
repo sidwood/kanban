@@ -1,14 +1,14 @@
 //! The SQLite implementation of the Schedule storage port: rows in
 //! `schedules` holding one scheduled activation — a one-time
 //! Schedule's trigger instant, timezone, eligible profile, and next
-//! activation (DR-SA-01) — with the Ticket row it holds and the
+//! activation — with the Ticket row it holds and the
 //! timeline envelope landing unchanged in the same transaction as
 //! every change. Attaching guards the Ticket's version; the due scan
 //! reads waiting one-time Schedules in activation order, an archived
 //! Project's never among them; firing spends the Schedule under its
 //! waiting state on a Project still live, moves the Ticket row the
 //! domain activated, and appends the audit row, all in one write, so
-//! a fired activation can never land twice (DR-SA-06) and an archived
+//! a fired activation can never land twice and an archived
 //! Project's never lands at all.
 
 use kanban_app::{DueActivation, ScheduleStore, TimelineEnvelope};
@@ -528,7 +528,7 @@ mod tests {
                 ACTIVATION.to_owned(),
                 "waiting".to_owned(),
             ),
-            "the Schedule row lands whole (DR-SA-01)"
+            "the Schedule row lands whole"
         );
         let ticket_row: (String, i64) = database
             .connection()
@@ -817,7 +817,7 @@ mod tests {
         );
         assert!(
             schedules.due(NOW).expect("the rescan serves").is_empty(),
-            "a fired one-time Schedule is never due again (DR-SA-06)"
+            "a fired one-time Schedule is never due again"
         );
 
         // A second fire of the same due activation spends nothing.

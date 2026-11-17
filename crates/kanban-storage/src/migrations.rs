@@ -26,7 +26,7 @@ pub struct PendingMigration {
     pub name: &'static str,
 }
 
-/// The seam a later slice uses to gate schema change; KAN-T60
+/// The seam a cautious caller uses to gate schema change: it
 /// refuses to proceed without a verified backup.
 pub trait PreMigrationHook {
     /// Runs once before any pending migration is applied. Returning
@@ -717,7 +717,7 @@ mod tests {
         }
     }
 
-    /// KAN-T110-AC1: every landed migration whose header carries a
+    /// Every landed migration whose header carries a
     /// four-digit identifier must name the version the registry embeds.
     #[test]
     fn embedded_migration_headers_name_their_landed_identifiers() {
@@ -1678,7 +1678,7 @@ mod tests {
         );
     }
 
-    /// KAN-T100-AC5: the rebinding migration carries every existing
+    /// The rebinding migration carries every existing
     /// Project into the replacement binding without a fleet migration.
     #[test]
     fn migration_0015_rebinds_existing_projects() {
@@ -2554,7 +2554,7 @@ mod tests {
         );
     }
 
-    /// KAN-T19: the bounded-Task rebuild carries every existing row
+    /// The bounded-Task rebuild carries every existing row
     /// across, backfilling the Task facts a legacy row never named
     /// and leaving every other kind's rows free of Task fields.
     #[test]
@@ -2606,7 +2606,7 @@ mod tests {
                 "[\"Completion criteria recorded by migration 0024; this Task predates bounded creation\"]"
                     .to_owned(),
             ),
-            "a Task recorded before KAN-T19 lands bounded, with its backfill recorded"
+            "a Task recorded before bounded creation lands bounded, with its backfill recorded"
         );
         let bug: (Option<String>, Option<String>, String) = conn
             .query_row(

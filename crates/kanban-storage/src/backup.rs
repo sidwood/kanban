@@ -1,6 +1,6 @@
 //! Consistent backup bundles of SQLite, attachments, and
 //! configuration, with manifest hashes, validation, encryption,
-//! preview, retention, and safe restore (KAN-S13-US2).
+//! preview, retention, and safe restore.
 
 use std::cell::RefCell;
 use std::fs;
@@ -153,7 +153,7 @@ impl BackupStore {
     /// One bounded lock on the shared live command connection learns
     /// which file to copy; the copy itself runs on a dedicated
     /// connection, so it never holds the live connection across a
-    /// throttling sleep or the whole copy (KAN-T107).
+    /// throttling sleep or the whole copy.
     pub fn create(
         &self,
         database: &Database,
@@ -595,8 +595,8 @@ impl BackupStore {
     /// Creates a bundle from an open connection, for hooks that
     /// already hold the authoritative connection. A file-backed
     /// connection still copies through a dedicated connection, so
-    /// the copy never holds the shared live command connection
-    /// (KAN-T107); only a connection with no file behind it (an
+    /// the copy never holds the shared live command connection;
+    /// only a connection with no file behind it (an
     /// in-memory database, which no live command contends with) is
     /// copied in place.
     pub fn create_from_connection(
@@ -729,8 +729,8 @@ fn snapshot_to(source: SnapshotSource<'_>, target: &Path) -> Result<Snapshot, St
     })?;
     match source {
         SnapshotSource::File(path) => {
-            // The dedicated read-only connection is the whole fix
-            // (KAN-T107): the copy runs on it in bounded steps with
+            // The dedicated read-only connection is the whole fix:
+            // the copy runs on it in bounded steps with
             // the throttle sleep between them, so the shared live
             // command connection is never held across a sleep or the
             // whole copy. WAL lets live commands commit while the

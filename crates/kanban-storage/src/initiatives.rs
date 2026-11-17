@@ -486,7 +486,7 @@ mod tests {
         );
     }
 
-    /// Version-guard behaviour for Initiative persistence (KAN-T76).
+    /// Version-guard behaviour for Initiative persistence.
     mod initiative_version {
         use std::sync::Arc;
 

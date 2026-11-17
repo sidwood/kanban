@@ -1,5 +1,5 @@
 //! The SQLite implementation of the guarded clone commands' timeline
-//! port (KAN-S6-US4). The rows are the durable record of every
+//! port. The rows are the durable record of every
 //! guarded invocation and every refusal.
 
 use kanban_app::{CloneGuardStore, TimelineEnvelope};
@@ -108,7 +108,7 @@ impl CloneGuardStore for SqliteCloneGuardStore {
         // one is open, so an invocation row commits with its command;
         // after a discard the span is the row's own transaction, so a
         // refusal commits alone, after the rejected command has rolled
-        // back (DR-LW-09, DR-LW-10).
+        // back.
         let span = WriteSpan::begin(&conn).map_err(internal)?;
         insert_event(&span, &envelope).map_err(internal)?;
         span.commit().map_err(internal)?;

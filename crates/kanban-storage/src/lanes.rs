@@ -154,7 +154,7 @@ impl LaneStore for SqliteLaneStore {
         let conn = self.lock();
         // Called with no enclosing command span, this is its own
         // transaction: the refusal commits alone, after the refused
-        // command's span has already rolled back (DR-LW-07).
+        // command's span has already rolled back.
         let span = WriteSpan::begin(&conn).map_err(internal)?;
         insert_event(&span, &envelope).map_err(internal)?;
         span.commit().map_err(internal)?;
@@ -164,7 +164,7 @@ impl LaneStore for SqliteLaneStore {
 
 /// Land one Lane row under its optimistic version guard, translating
 /// the row-level uniqueness of a claim into the stable conflict
-/// refusal (DR-LW-02, DR-LW-03).
+/// refusal.
 fn update_lane(span: &WriteSpan<'_>, lane: &Lane) -> Result<(), ApiError> {
     let preceding_version = lane.version() - 1;
     let changed = match span.execute(
@@ -444,7 +444,7 @@ mod lane_store {
 
         // A racing writer that never saw the first claim: the
         // row-level UNIQUE guard refuses what the aggregate could
-        // not see (DR-LW-03).
+        // not see.
         let racing = Lane::restore(
             second.id(),
             ProjectId::new(1),

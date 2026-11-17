@@ -1,7 +1,6 @@
 //! Migration 0017 reunifies the split legacy scopes the earlier
 //! commands wrote: rows keep their identities, times, and facts, and
-//! the one Project they can only belong to takes them back
-//! (KAN-T79-AC3).
+//! the one Project they can only belong to takes them back.
 
 use kanban_app::{CommentStore, EvidenceStore, ProjectStore, TimelineEnvelope};
 use kanban_dto::{TimelineEntityKind, TimelineEntityRef, TimelineEventKind, TimelineScope};

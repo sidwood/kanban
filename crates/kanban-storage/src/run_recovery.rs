@@ -47,7 +47,7 @@ impl SqliteRunRecoveryStore {
         // Acceptance and delivery answer the same rule, so an intent
         // accepted while custody held is closed rather than delivered
         // once a terminal Ticket, an archived Project, a supersession,
-        // a result, or a settled authority overtook it (KAN-T142-AC2).
+        // a result, or a settled authority overtook it.
         if context.admit_resume().is_err() {
             span.execute(
                 "UPDATE run_resume_deliveries SET status='obsolete' WHERE recovery_id=?1",
@@ -168,7 +168,7 @@ impl RunRecoveryStore for SqliteRunRecoveryStore {
         // The Ticket and Project are joined rather than remembered:
         // a resume decided at any seam reads the lifecycle state and
         // the archival that hold now, not the ones the attempt began
-        // under (KAN-T142).
+        // under.
         let row = conn.query_row(
             "SELECT runs.project_id, runs.ticket_id, (SELECT count(*) FROM run_recoveries WHERE run_id=runs.id),
                EXISTS(SELECT 1 FROM run_recoveries WHERE run_id=runs.id AND action='retry'),
@@ -289,8 +289,7 @@ impl RunRecoveryStore for SqliteRunRecoveryStore {
         // mutation waits for it, so nothing can invalidate this
         // delivery between the state it was authorised against and
         // the prompt it sends; the connection is released before the
-        // dispatch, so the transport call holds no database lock
-        // (KAN-T142-AC2).
+        // dispatch, so the transport call holds no database lock.
         let _authorised = self.delivery_gate.enter();
         let authorised = match self.authorise(id)? {
             Ok(authorised) => authorised,
@@ -454,7 +453,7 @@ mod resume_eligibility {
             .expect("the delivery row reads")
     }
 
-    /// KAN-T142-AC1: the custody projection reads the Ticket's current
+    /// The custody projection reads the Ticket's current
     /// state and the Project's current archival, so `can_resume`
     /// answers authoritative state rather than authority alone.
     #[test]
@@ -487,7 +486,7 @@ mod resume_eligibility {
         }
     }
 
-    /// KAN-T142-AC1: the store refuses to record a resume intent for a
+    /// The store refuses to record a resume intent for a
     /// terminal Ticket or an archived Project, and writes no recovery
     /// row, no Ruling, and no delivery intent while doing so.
     #[test]
@@ -534,7 +533,7 @@ mod resume_eligibility {
         (outcome, dispatched)
     }
 
-    /// KAN-T142-AC2: an intent accepted while custody was still valid
+    /// An intent accepted while custody was still valid
     /// is checked again at delivery. The delivery is refused and
     /// closed as obsolete without dispatching anything, and the
     /// operator's own change and the recovery audit both survive
@@ -579,7 +578,7 @@ mod resume_eligibility {
         }
     }
 
-    /// KAN-T142-AC3: an accepted prompt closes the intent as
+    /// An accepted prompt closes the intent as
     /// delivered, and no later pass dispatches a second one.
     #[test]
     fn an_accepted_prompt_closes_the_intent_and_delivers_no_second_time() {
@@ -604,7 +603,7 @@ mod resume_eligibility {
         assert_eq!(count(&database, "runs"), 1);
     }
 
-    /// KAN-T142-AC3: a Coordinator that answers and refuses, and a
+    /// A Coordinator that answers and refuses, and a
     /// transport that fails ambiguously, both leave the intent
     /// pending behind its bounded retry delay. Neither is recorded as
     /// a delivery.
@@ -655,7 +654,7 @@ mod resume_eligibility {
             .unwrap_or_else(|_| panic!("{disposition}: the authorisation is still held"));
     }
 
-    /// KAN-T142-AC2: every way out of a delivery releases the
+    /// Every way out of a delivery releases the
     /// authorisation, not only the accepted one. A refusal, an
     /// ambiguous transport failure, an intent current custody closed,
     /// and one still inside its retry delay all leave the gate free,
@@ -694,7 +693,7 @@ mod resume_eligibility {
         assert_authorisation_released(&database, "NotDue");
     }
 
-    /// KAN-T142-AC2: acknowledgement records that an authorised
+    /// Acknowledgement records that an authorised
     /// prompt was accepted. It is not a second chance to close an
     /// intent some other disposition already closed, so a row that is
     /// no longer pending is never rewritten as delivered.
@@ -726,7 +725,7 @@ mod resume_eligibility {
         );
     }
 
-    /// KAN-T142-AC2: the pending-intent query is a Project-scoped
+    /// The pending-intent query is a Project-scoped
     /// queue, so the refusal belongs at the delivery authorisation
     /// where current custody is read, not in the queue that finds the
     /// work.

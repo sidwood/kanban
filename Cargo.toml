@@ -10,6 +10,7 @@ members = [
     "crates/kanban-mcp",
     "crates/kanban-service",
     "crates/kanban-fake-core",
+    "crates/kanban-scratch",
 ]
 
 [workspace.package]

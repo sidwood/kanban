@@ -987,6 +987,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "kanban-scratch"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
 name = "kanban-service"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,15 @@
+[package]
+name = "kanban-scratch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Test helper: scratch directories with one recognisable name prefix, and a sweep for those a killed run left behind"
+
+[[bin]]
+name = "sweep-scratch"
+path = "src/main.rs"
+
+[dependencies]
+tempfile = "3.27.0"

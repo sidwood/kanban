@@ -138,9 +138,10 @@ onBeforeUnmount(() => {
                   :id="titleId"
                   class="font-display text-xl font-semibold tracking-tight text-ink"
                 >
-                  <!-- The number span carries a real trailing space, so the
-                       dialog is announced "KAN-T12 Title" rather than running
-                       the two together. -->
+                  <!-- The separating space sits after the span, so the span
+                       holds exactly the record number while the dialog is
+                       announced "KAN-T12 Title": number, space, then title.
+                       With mr-1 that space keeps the earlier gap. -->
                   <span
                     v-if="number"
                     class="mr-1 font-mono text-xl font-bold tracking-[0.02em] text-accent tabular-nums"

@@ -91,7 +91,7 @@ describe('HomeView boot surface', () => {
     const view = mountView(transport)
     await flushPromises()
 
-    expect(view.find('[data-testid="timeline-unselected"]').exists()).toBe(true)
+    expect(view.get('[data-testid="timeline-unselected"] h2').text()).toBe('Activity timeline')
     expect(view.find('[data-testid="timeline-surface"]').exists()).toBe(false)
     expect(view.find('[data-testid="timeline-unselected"]').text()).toContain(
       'Select a Project',

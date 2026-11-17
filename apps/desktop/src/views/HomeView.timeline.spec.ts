@@ -99,7 +99,7 @@ describe('HomeView timeline routing', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="timeline-unselected"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="timeline-surface"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="timeline-surface"] h2').text()).toBe('Activity timeline')
     expect(wrapper.find('[data-testid="timeline-surface"]').text()).toContain('Project 9')
 
     const timelineCalls = query.mock.calls.filter(([name]) => name === 'timeline.query')

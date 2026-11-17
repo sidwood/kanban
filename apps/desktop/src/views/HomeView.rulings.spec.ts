@@ -99,7 +99,7 @@ describe('HomeView rulings routing', () => {
     await wrapper.find('[data-testid="home-project-select"]').setValue('7')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="rulings-surface"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="rulings-surface"] h2').text()).toBe('Rulings and deferrals')
     expect(wrapper.find('[data-testid="rulings-surface"]').text()).toContain('Project 7')
 
     expect(query).toHaveBeenCalledWith('ruling.list', { project_id: 7 })

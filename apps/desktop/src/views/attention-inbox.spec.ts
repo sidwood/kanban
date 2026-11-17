@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AttentionItemRecord, AttentionState, AttentionListQuery, AttentionAcknowledgeRequest, AttentionListResponse } from '@kanban/contracts'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import AttentionInboxView from './AttentionInboxView.vue'
 import HomeView from './HomeView.vue'
 import router from '../router'
@@ -17,6 +18,18 @@ const project = {
   counters: { plan: 0, spec: 0, ticket: 8 }, version: 1,
 }
 const mounted: Array<{ unmount(): void }> = []
+
+// The summaries the inbox lists, in rendered order.
+const inboxItems = (wrapper: { findAll(selector: string): Array<{ text(): string }> }): string[] =>
+  wrapper.findAll('[data-testid="attention-item"] h2').map((heading) => heading.text())
+const summariesOf = (list: readonly AttentionState[]): string[] =>
+  list.map((kind) => `${kind} needs operator attention`)
+
+// What a screen reader gets from one control the spec located by test id.
+const control = (wrapper: { get(selector: string): { element: Element } }, testid: string) => {
+  const { element } = wrapper.get(`[data-testid="${testid}"]`)
+  return [roleOf(element), accessibleName(element)]
+}
 afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); vi.useRealTimers() })
 
 function harness(answerList?: (query: AttentionListQuery, current: AttentionItemRecord[]) => Promise<AttentionListResponse>) {
@@ -89,8 +102,7 @@ describe('attention-inbox', () => {
   it('renders every source class without acknowledging on read', async () => {
     const { wrapper, operations } = harness()
     await flushPromises()
-    expect(wrapper.findAll('[data-testid="attention-item"]')).toHaveLength(kinds.length)
-    for (const kind of kinds) expect(wrapper.text()).toContain(`${kind} needs operator attention`)
+    expect(inboxItems(wrapper)).toEqual(summariesOf(kinds))
     expect(wrapper.get('[data-testid="attention-ack"]').attributes('disabled')).toBeDefined()
     expect(operations.filter((op) => op.kind === 'command')).toEqual([])
   })
@@ -109,7 +121,7 @@ describe('attention-inbox', () => {
         item_id: 'attention-0', who: 'Operator A',
       },
     }])
-    expect(wrapper.findAll('[data-testid="attention-item"]')).toHaveLength(kinds.length - 1)
+    expect(inboxItems(wrapper)).toEqual(summariesOf(kinds.slice(1)))
   })
 
 
@@ -119,10 +131,10 @@ describe('attention-inbox', () => {
     await wrapper.get('[data-testid="attention-who"]').setValue('Operator A')
     await wrapper.get('[data-testid="attention-ack"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="attention-show-ack"]').exists()).toBe(true)
+    expect(control(wrapper, 'attention-show-ack')).toEqual(['checkbox', 'Show acknowledged'])
     await wrapper.get('[data-testid="attention-show-ack"]').setValue(true)
     await flushPromises()
-    expect(wrapper.findAll('[data-testid="attention-item"]')).toHaveLength(kinds.length)
+    expect(inboxItems(wrapper)).toEqual(summariesOf(kinds))
     expect(wrapper.text()).toContain('Operator A')
     expect(wrapper.text()).toContain('2026-09-08T01:00:00Z')
     expect(wrapper.findAll('[data-testid="attention-item"]')[0]!.get('[data-testid="attention-ack"]').attributes('disabled')).toBeDefined()
@@ -144,7 +156,7 @@ describe('attention-inbox', () => {
     await flushPromises()
     finishOld({ items: oldItems })
     await flushPromises()
-    expect(wrapper.findAll('[data-testid="attention-item"]')).toHaveLength(0)
+    expect(inboxItems(wrapper)).toEqual([])
   })
 
 
@@ -167,11 +179,14 @@ describe('attention-inbox', () => {
   it('opens notification preferences without acknowledging or requesting permission', async () => {
     const { wrapper, operations } = harness()
     await flushPromises()
-    expect(wrapper.find('[data-testid="attention-notifications"]').exists()).toBe(true)
+    expect(control(wrapper, 'attention-notifications')).toEqual([
+      'button',
+      'Notification preferences',
+    ])
     await wrapper.get('[data-testid="attention-notifications"]').trigger('click')
     await flushPromises()
     const preferences = wrapper.findComponent(NotificationSettings)
-    expect(preferences.exists()).toBe(true)
+    expect(preferences.get('h2').text()).toBe('Notification settings')
     expect(preferences.props('projects')).toEqual([project])
     expect(operations.filter((op) => op.kind === 'command')).toEqual([])
   })
@@ -181,11 +196,12 @@ describe('attention-inbox', () => {
     const { wrapper, operations } = harness()
     await flushPromises()
     const rows = wrapper.findAll('[data-testid="attention-item"]')
-    expect(rows).toHaveLength(kinds.length)
-    rows.forEach((row, index) => {
-      const open = row.get('[data-testid="attention-open"]')
-      expect(open.attributes('to')).toBe(`/projects/1/board?ticket=${index + 1}`)
-    })
+    expect(
+      rows.map((row) => {
+        const open = row.get('[data-testid="attention-open"]')
+        return [open.attributes('aria-label'), open.attributes('to')]
+      }),
+    ).toEqual(kinds.map((_, index) => ['Open the Ticket on its board', `/projects/1/board?ticket=${index + 1}`]))
     expect(wrapper.get('[data-testid="attention-source-attention-0"]').text()).toContain('ticket')
     // Opening a source is a read: the shell navigates and the item
     // stays exactly as unacknowledged as it was (DR-SA-12).
@@ -215,7 +231,6 @@ describe('attention-inbox', () => {
   it('is reachable from the home screen and the application router', () => {
     const home = mount(HomeView, { global: { plugins: [createPinia(), router], stubs: { RouterLink: true }, provide: { [kanbanTransportKey as symbol]: undefined } } })
     mounted.push(home)
-    expect(home.find('[data-testid="attention-link"]').exists()).toBe(true)
     expect(home.get('[data-testid="attention-link"]').attributes('to')).toBe('/attention')
     const route = router.getRoutes().find((record) => record.path === '/attention')
     expect(route?.components?.default).toBe(AttentionInboxView)

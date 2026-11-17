@@ -54,7 +54,9 @@ describe('InitiativesView', () => {
       record({ id: 2, name: 'Beta', archived: true, version: 2 }),
     ])
 
-    expect(wrapper.find('[data-testid="initiative-list"]').exists()).toBe(true)
+    expect(
+      wrapper.findAll('[data-testid^="initiative-name-"]').map((name) => name.text()),
+    ).toEqual(['Alpha', 'Beta'])
     expect(wrapper.find('[data-testid="initiative-name-1"]').text()).toBe('Alpha')
     expect(wrapper.find('[data-testid="initiative-name-2"]').text()).toBe('Beta')
     expect(wrapper.find('[data-testid="initiative-archived-2"]').text()).toBe('Archived')

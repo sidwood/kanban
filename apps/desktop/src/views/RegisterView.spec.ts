@@ -84,7 +84,9 @@ describe('RegisterView', () => {
       record({ id: 2, code: 'WAVE', archived: true, version: 2 }),
     ])
 
-    expect(wrapper.find('[data-testid="project-list"]').exists()).toBe(true)
+    expect(
+      wrapper.findAll('[data-testid^="project-code-"]').map((code) => code.text()),
+    ).toEqual(['CORE', 'WAVE'])
     expect(wrapper.find('[data-testid="project-code-1"]').text()).toBe('CORE')
     expect(wrapper.find('[data-testid="project-name-1"]').text()).toBe('Control plane')
     expect(wrapper.find('[data-testid="project-counters-1"]').text()).toContain('P2')

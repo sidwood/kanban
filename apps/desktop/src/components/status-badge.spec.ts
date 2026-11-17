@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { accessibleName } from '../test/accessible'
 import StatusBadge from './StatusBadge.vue'
 
 describe('StatusBadge', () => {
@@ -26,6 +27,7 @@ describe('StatusBadge', () => {
     })
 
     expect(wrapper.classes()).toContain('uppercase')
-    expect(wrapper.find('span[aria-hidden="true"]').exists()).toBe(true)
+    expect(accessibleName(wrapper.element)).toBe('Blocked')
+    expect(wrapper.get('span[aria-hidden="true"]').text()).toBe('')
   })
 })

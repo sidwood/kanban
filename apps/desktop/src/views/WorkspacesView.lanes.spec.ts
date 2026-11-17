@@ -12,6 +12,7 @@ import type {
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import { useLanesStore } from '../stores/lanes'
 import WorkspacesView from './WorkspacesView.vue'
 
@@ -225,8 +226,8 @@ describe('WorkspacesView lanes', () => {
     await flushPromises()
 
     const error = wrapper.find('[data-testid="lane-error"]')
-    expect(error.exists()).toBe(true)
-    expect(error.text()).toContain('never be an execution Lane')
+    expect(roleOf(error.element)).toBe('alert')
+    expect(accessibleName(error.element)).toContain('never be an execution Lane')
   })
 
   it('releases a lane claim through the lane version', async () => {

@@ -131,7 +131,7 @@ describe('WorkspacesView', () => {
     expect(wrapper.find('[data-testid="workspace-health-1"]').text()).toBe('available')
     expect(wrapper.find('[data-testid="workspace-path-2"]').text()).toBe('/workspaces/kanban.feature')
     expect(wrapper.find('[data-testid="workspace-health-2"]').text()).toBe('dirty')
-    expect(wrapper.find('[data-testid="workspace-seed-1"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="workspace-seed-1"]').text()).toBe('Seed')
   })
 
   it('renders a detached checkout as the closed state, never a branch', async () => {

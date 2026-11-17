@@ -179,5 +179,28 @@ prove_contract_verification_rejects_untracked() {
     env GIT_INDEX_FILE="$index" just verify-contracts
 }
 
+# The citation check must bite on a fresh citation and hold on the
+# tree as it stands, so a planted comment proves both directions.
+prove_citation_check_bites() {
+  local tree="$work/citation-tree"
+  mkdir -p "$tree/crates/kanban-domain/src"
+  printf '// The queue drains in order (KAN-T31).\n' \
+    >"$tree/crates/kanban-domain/src/citation_probe.rs"
+  expect_failure "names a tracker or requirement id" \
+    "the citation check with a planted citation" \
+    python3 "$root/scripts/check_tracker_citations.py" "$tree"
+  rm "$tree/crates/kanban-domain/src/citation_probe.rs"
+  python3 "$root/scripts/check_tracker_citations.py" "$tree" \
+    >"$work/citations-clean.log" 2>&1 \
+    || fail "the citation check refused a clean tree:"$'\n'"$(cat "$work/citations-clean.log")"
+  rm -rf "$tree"
+
+  local live
+  if ! live="$(python3 "$root/scripts/check_tracker_citations.py" 2>&1)"; then
+    fail "the working tree carries a citation:"$'\n'"$live"
+  fi
+}
+
 prove_clean_clone_enforces_hooks
 prove_contract_verification_rejects_untracked
+prove_citation_check_bites

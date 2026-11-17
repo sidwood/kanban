@@ -1,0 +1,3 @@
+# Product-data identifiers that must survive the citation check.
+# One allowance per line: <path>::<id>::<reason>
+crates/kanban-storage/src/timeline_scope_migration.rs::kan-p1::a stored timeline scope name the unification migration splits, a value the product wrote

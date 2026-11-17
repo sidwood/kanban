@@ -29,6 +29,11 @@
 - The exception stops there. An id that records which ticket, spec, or
   requirement prompted a change, a `DR-` requirement id included, stays
   out of code comments, test names, and commit messages.
+- Actor columns. An entity table whose lifecycle events the timeline
+  records with their actor needs no actor column of its own.
+- Column order. A version column at the end of the substantive band
+  conforms. New tables and rebuilds follow the band order, and no table is
+  rebuilt only to reorder its columns.
 
 ## Commits
 

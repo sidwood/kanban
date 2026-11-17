@@ -566,15 +566,11 @@ mod tests {
 
     #[test]
     fn generation_is_deterministic() {
-        let temp_one =
-            std::env::temp_dir().join(format!("kanban-contracts-gen-a-{}", std::process::id()));
-        let temp_two =
-            std::env::temp_dir().join(format!("kanban-contracts-gen-b-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&temp_one);
-        let _ = fs::remove_dir_all(&temp_two);
+        let temp_one = kanban_scratch::tempdir().expect("a scratch directory is available");
+        let temp_two = kanban_scratch::tempdir().expect("a scratch directory is available");
 
-        generate(&temp_one).expect("first generation succeeds");
-        generate(&temp_two).expect("second generation succeeds");
+        generate(temp_one.path()).expect("first generation succeeds");
+        generate(temp_two.path()).expect("second generation succeeds");
 
         for file_name in [
             "src/client.ts",
@@ -582,26 +578,21 @@ mod tests {
             "src/mcp-tools.json",
             "src/vocabulary.ts",
         ] {
-            let first = fs::read_to_string(temp_one.join(file_name)).expect("first artifact");
-            let second = fs::read_to_string(temp_two.join(file_name)).expect("second artifact");
+            let first =
+                fs::read_to_string(temp_one.path().join(file_name)).expect("first artifact");
+            let second =
+                fs::read_to_string(temp_two.path().join(file_name)).expect("second artifact");
             assert_eq!(first, second, "{file_name} must be deterministic");
         }
-
-        let _ = fs::remove_dir_all(temp_one);
-        let _ = fs::remove_dir_all(temp_two);
     }
 
     #[test]
     fn generated_client_lists_only_exposed_events() {
-        let temp_root = std::env::temp_dir().join(format!(
-            "kanban-contracts-gen-events-{}",
-            std::process::id()
-        ));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
 
         let client_source =
-            fs::read_to_string(temp_root.join("src/client.ts")).expect("client exists");
+            fs::read_to_string(temp_root.path().join("src/client.ts")).expect("client exists");
         for event in exposed_events() {
             assert!(
                 client_source.contains(&format!("'{}'", event.name.as_str())),
@@ -627,19 +618,15 @@ mod tests {
             event_count >= exposed_events().len(),
             "generated client must map every event payload"
         );
-
-        let _ = fs::remove_dir_all(temp_root);
     }
 
     #[test]
     fn generated_client_lists_only_exposed_operations() {
-        let temp_root =
-            std::env::temp_dir().join(format!("kanban-contracts-gen-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
 
         let client_source =
-            fs::read_to_string(temp_root.join("src/client.ts")).expect("client exists");
+            fs::read_to_string(temp_root.path().join("src/client.ts")).expect("client exists");
         for operation in exposed_operations() {
             assert!(
                 client_source.contains(&format!("'{}'", operation.name)),
@@ -654,45 +641,35 @@ mod tests {
             exposed_operations().len(),
             "generated client must not expose extra operations"
         );
-
-        let _ = fs::remove_dir_all(temp_root);
     }
 
     #[test]
     fn generation_removes_orphaned_schema_files() {
-        let temp_root = std::env::temp_dir().join(format!(
-            "kanban-contracts-gen-orphans-{}",
-            std::process::id()
-        ));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("initial generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("initial generation succeeds");
 
-        let orphan_path = temp_root.join("src/schemas/OrphanedSchema.json");
+        let orphan_path = temp_root.path().join("src/schemas/OrphanedSchema.json");
         fs::write(&orphan_path, "{}\n").expect("orphan schema is written");
         assert!(
             orphan_path.is_file(),
             "orphan schema must exist before regeneration"
         );
 
-        generate(&temp_root).expect("regeneration succeeds");
+        generate(temp_root.path()).expect("regeneration succeeds");
         assert!(
             !orphan_path.exists(),
             "orphaned schema files must be removed during regeneration"
         );
-
-        let _ = fs::remove_dir_all(temp_root);
     }
 
     #[test]
     fn generated_typescript_has_no_trailing_blank_lines() {
-        let temp_root =
-            std::env::temp_dir().join(format!("kanban-contracts-gen-eof-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
 
         for file_name in ["src/types.ts", "src/client.ts"] {
-            let source =
-                fs::read_to_string(temp_root.join(file_name)).expect("generated file exists");
+            let source = fs::read_to_string(temp_root.path().join(file_name))
+                .expect("generated file exists");
             assert!(
                 source.ends_with('\n'),
                 "{file_name} must end with a single newline"
@@ -702,19 +679,15 @@ mod tests {
                 "{file_name} must not end with a blank line"
             );
         }
-
-        let _ = fs::remove_dir_all(temp_root);
     }
 
     #[test]
     fn generated_client_emits_operation_command_map() {
-        let temp_root =
-            std::env::temp_dir().join(format!("kanban-contracts-gen-map-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
 
         let client_source =
-            fs::read_to_string(temp_root.join("src/client.ts")).expect("client exists");
+            fs::read_to_string(temp_root.path().join("src/client.ts")).expect("client exists");
         assert!(
             client_source.contains("export const KANBAN_OPERATION_COMMANDS"),
             "generated client must export the operation-command map"
@@ -730,8 +703,6 @@ mod tests {
                 operation.name
             );
         }
-
-        let _ = fs::remove_dir_all(temp_root);
     }
 
     #[test]
@@ -744,15 +715,11 @@ mod tests {
 
     #[test]
     fn generated_vocabulary_carries_the_current_chip_schema() {
-        let temp_root = std::env::temp_dir().join(format!(
-            "kanban-contracts-gen-vocabulary-{}",
-            std::process::id()
-        ));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
 
-        let vocabulary_source =
-            fs::read_to_string(temp_root.join("src/vocabulary.ts")).expect("vocabulary exists");
+        let vocabulary_source = fs::read_to_string(temp_root.path().join("src/vocabulary.ts"))
+            .expect("vocabulary exists");
         let current = kanban_dto::ChipVocabulary::current();
         assert!(
             vocabulary_source.contains("export const CHIP_VOCABULARY: ChipVocabulary ="),
@@ -772,48 +739,35 @@ mod tests {
             }
         }
 
-        let index = fs::read_to_string(temp_root.join("src/index.ts")).expect("index exists");
+        let index =
+            fs::read_to_string(temp_root.path().join("src/index.ts")).expect("index exists");
         assert!(
             index.contains("export * from './vocabulary.js';"),
             "the package exports the vocabulary:\n{index}"
         );
-
-        let _ = fs::remove_dir_all(&temp_root);
     }
 
     #[test]
     fn documented_nested_structs_render_as_their_type() {
-        let temp_root = std::env::temp_dir().join(format!(
-            "kanban-contracts-gen-nested-{}",
-            std::process::id()
-        ));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
 
-        let types = fs::read_to_string(temp_root.join("src/types.ts")).expect("types exist");
+        let types = fs::read_to_string(temp_root.path().join("src/types.ts")).expect("types exist");
         assert!(
             types.contains("counters: ProjectCounters;"),
             "a documented nested struct is its type, not an empty object:\n{types}"
         );
-
-        let _ = fs::remove_dir_all(&temp_root);
     }
 
     #[test]
     fn optional_schema_properties_render_as_optional_typescript() {
-        let temp_root = std::env::temp_dir().join(format!(
-            "kanban-contracts-gen-optional-{}",
-            std::process::id()
-        ));
-        let _ = fs::remove_dir_all(&temp_root);
-        generate(&temp_root).expect("generation succeeds");
+        let temp_root = kanban_scratch::tempdir().expect("a scratch directory is available");
+        generate(temp_root.path()).expect("generation succeeds");
 
-        let types = fs::read_to_string(temp_root.join("src/types.ts")).expect("types exist");
+        let types = fs::read_to_string(temp_root.path().join("src/types.ts")).expect("types exist");
         assert!(
             types.contains("current_version?: number | null;"),
             "fields the Rust side may omit must render optional:\n{types}"
         );
-
-        let _ = fs::remove_dir_all(&temp_root);
     }
 }

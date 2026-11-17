@@ -185,9 +185,8 @@ impl std::error::Error for CriterionError {}
 
 /// One Acceptance Criterion: an observable outcome linked to the User
 /// Stories it delivers (CONTEXT.md). The identity a Ticket mints for
-/// its criteria — the `KAN-T<n>-AC<k>` of the planning corpus —
-/// belongs to the Ticket aggregate; this value carries the
-/// rule-bearing content alone. Creation and edit enforce the same
+/// its criteria belongs to the Ticket aggregate; this value carries
+/// the rule-bearing content alone. Creation and edit enforce the same
 /// links, so a criterion never exists unlinked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AcceptanceCriterion {

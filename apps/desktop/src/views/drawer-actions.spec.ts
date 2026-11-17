@@ -1405,6 +1405,53 @@ describe('the human review decision in the drawer', () => {
     expect(issued(state, 'review.human.submit')).toEqual([])
   })
 
+  it('never sends a rejection whose finding is out of scope', async () => {
+    const state = harness({ tickets: [implementation()], reviews: [review] })
+    await openDrawer(state)
+
+    await click('drawer-review-decision')
+    await type('review-decision-summary', 'This needs work.')
+    await click('review-decision-reject')
+    await type('review-finding-severity', 'p1')
+    await type('review-finding-summary', 'The label reads oddly.')
+    await type('review-finding-evidence', 'The panel shows it.')
+    await type('review-finding-location', 'review panel')
+    await type('review-finding-resolution', 'Reword the label.')
+    expect(submitButton('review-decision-submit').disabled).toBe(false)
+    await click('review-finding-in-scope')
+
+    expect(document.querySelector('[data-testid="review-decision-incomplete"]')?.textContent).toContain(
+      'in-scope P0 to P2 finding',
+    )
+    expect(submitButton('review-decision-submit').disabled).toBe(true)
+    await submitForm('review-decision')
+    await forceClick('review-decision-submit')
+    expect(issued(state, 'review.human.submit')).toEqual([])
+  })
+
+  it('closes the decision form once a verdict lands and clears what was typed for the next slot', async () => {
+    const twoHumans: ReviewExecutionRecord = {
+      ...review,
+      stages: [{ index: 0, status: 'waiting', slots: [humanSlot(72), humanSlot(73)] }],
+    }
+    const state = harness({ tickets: [implementation()], reviews: [twoHumans] })
+    await openDrawer(state)
+
+    await click('drawer-review-decision')
+    await type('review-decision-summary', 'The slice holds; the gates are green.')
+    await click('review-decision-submit')
+
+    expect(issued(state, 'review.human.submit')).toHaveLength(1)
+    expect(document.querySelector('[data-testid="review-decision"]')).toBeNull()
+    await click('drawer-review-decision')
+    expect(document.querySelector('[data-testid="review-decision"]')?.textContent).toContain(
+      'Human slot 73',
+    )
+    expect(
+      (document.querySelector('[data-testid="review-decision-summary"]') as HTMLTextAreaElement).value,
+    ).toBe('')
+  })
+
   it('a landed rejection shows the new attempt and the revalidation the gate needs', async () => {
     const solo: ReviewExecutionRecord = {
       ...review,

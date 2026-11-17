@@ -265,7 +265,7 @@ fn probe_core(path: &Path, deadline: Instant) -> std::io::Result<CoreReadiness> 
                                         && !health.service.started_at.is_empty()
                                         && health.database.journal_mode == "wal"
                                         && health.database.schema_version
-                                            == kanban_storage::migrations::LATEST_SCHEMA_VERSION
+                                            >= kanban_storage::migrations::LATEST_SCHEMA_VERSION
                                 },
                             )
                         }

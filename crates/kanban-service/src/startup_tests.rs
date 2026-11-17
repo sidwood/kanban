@@ -47,6 +47,31 @@ fn lifecycle_startup_healthy_reuse_never_calls_the_credential_factory() {
 }
 
 #[test]
+fn lifecycle_startup_reuses_a_running_core_on_a_database_with_a_newer_additive_migration() {
+    use kanban_storage::migrations::{AllowAllMigrations, LATEST_SCHEMA_VERSION};
+    let dir = kanban_scratch::tempdir().unwrap();
+    let mut database = kanban_storage::Database::open(&dir.path().join("kanban.sqlite")).unwrap();
+    database.migrate(&AllowAllMigrations).unwrap();
+    database
+        .connection()
+        .execute_batch(&format!(
+            "INSERT INTO schema_migrations (version, name)
+                 VALUES ({}, 'fabricated additive');",
+            LATEST_SCHEMA_VERSION + 1
+        ))
+        .unwrap();
+    drop(database);
+    let core = crate::serve_with_runtime(dir.path(), runtime(dir.path())).unwrap();
+
+    run_with_runtime_factory(dir.path(), |_| {
+        panic!("a follower must not access installation credentials")
+    })
+    .expect("a healthy core on a readable newer database is reused");
+
+    core.shutdown();
+}
+
+#[test]
 fn lifecycle_startup_public_serve_paths_wait_without_touching_the_database() {
     let dir = kanban_scratch::tempdir().unwrap();
     let owner = StartupOwner::acquire(dir.path()).unwrap();

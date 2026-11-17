@@ -7,6 +7,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
 import { editorHarness, editorProject, otherProject } from '../test/editor-harness'
 import QuickBugDialog from './QuickBugDialog.vue'
@@ -49,13 +50,20 @@ describe('quick Bug capture', () => {
     await flushPromises()
 
     const dialog = wrapper.find('[data-testid="quick-bug-dialog"]')
-    expect(dialog.exists()).toBe(true)
-    expect(dialog.attributes('role')).toBe('dialog')
+    expect([roleOf(dialog.element), accessibleName(dialog.element)]).toEqual([
+      'dialog',
+      'Capture a Bug',
+    ])
     expect(dialog.attributes('aria-modal')).toBe('true')
     expect(dialog.attributes('data-dialog-size')).toBe('small')
-    expect(wrapper.find('[data-testid="quick-bug-title"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="quick-bug-actual"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="quick-bug-evidence"]').exists()).toBe(true)
+    const fields = ['quick-bug-title', 'quick-bug-actual', 'quick-bug-evidence'].map(
+      (testid) => wrapper.get(`[data-testid="${testid}"]`).element,
+    )
+    expect(fields.map((field) => [roleOf(field), accessibleName(field)])).toEqual([
+      ['textbox', 'Bug title'],
+      ['textbox', 'Actual behaviour'],
+      ['textbox', 'Reporter evidence'],
+    ])
     // Nothing a qualification owns belongs to a capture (DR-TK-09).
     expect(wrapper.find('[data-testid="quick-bug-severity"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="quick-bug-criteria"]').exists()).toBe(false)

@@ -21,6 +21,7 @@ import type {
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import { PALETTE_NAVIGATION } from '../stores/palette-navigation'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
 import { harness, ticket } from '../test/shell-harness'
@@ -79,7 +80,8 @@ describe('the Ticket editor entry points', () => {
     const dialog = useTicketDialogStore(pinia)
     expect(dialog.editorOpen).toBe(true)
     expect(dialog.editor).toMatchObject({ mode: 'create', projectId: 1 })
-    expect(wrapper.find('[data-testid="ticket-dialog"]').exists()).toBe(true)
+    const opened = wrapper.get('[data-testid="ticket-dialog"]').element
+    expect([roleOf(opened), accessibleName(opened)]).toEqual(['dialog', 'New issue'])
   })
 
   // KAN-T139-AC3: what the dialog saves is the core's, so a fresh
@@ -105,7 +107,8 @@ describe('the Ticket editor entry points', () => {
     wrapper.unmount()
     mounted.splice(mounted.indexOf(wrapper), 1)
     const reloaded = await mountApp(state.transport, '/projects/1/board', createPinia())
-    expect(reloaded.find(`[data-testid="kanban-card-${created.id}"]`).exists()).toBe(true)
+    const card = reloaded.get(`[data-testid="kanban-card-${created.id}"]`).element
+    expect([roleOf(card), accessibleName(card)]).toEqual(['article', 'Archive the old exports'])
   })
 
   it('the global shortcut opens quick Bug capture, and nothing else does', async () => {
@@ -120,7 +123,8 @@ describe('the Ticket editor entry points', () => {
     await flushPromises()
 
     expect(dialog.quickBugOpen).toBe(true)
-    expect(wrapper.find('[data-testid="quick-bug-dialog"]').exists()).toBe(true)
+    const captured = wrapper.get('[data-testid="quick-bug-dialog"]').element
+    expect([roleOf(captured), accessibleName(captured)]).toEqual(['dialog', 'Capture a Bug'])
   })
 })
 
@@ -351,7 +355,7 @@ async function mountCovering(core: ReturnType<typeof coveringCore>) {
   })
   mounted.push(wrapper)
   await flushPromises()
-  expect(wrapper.find('[data-testid="coverage-gap-CORE-S1-US3"]').exists()).toBe(true)
+  expect(wrapper.get('[data-testid="coverage-gap-CORE-S1-US3"]').text()).toBe('uncovered')
   expect(wrapper.find('[data-testid="graph-blocking-9"]').text()).toContain('CORE-S1-US3')
   await wrapper.find('[data-testid="coverage-cover-CORE-S1-US3"]').trigger('click')
   await flushPromises()
@@ -565,8 +569,12 @@ describe('a Story cover still landing after its dialog closed', () => {
     })
     expect(dialog.editorOpen).toBe(false)
     expect(wrapper.find('[data-testid="coverage-gap-CORE-S1-US1"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="coverage-claim-CORE-S1-US1-4"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="coverage-claim-CORE-S1-US3-3"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="coverage-claim-CORE-S1-US1-4"]').text()).toBe(
+      'CORE-4 — Covers story CORE-S1-US1.',
+    )
+    expect(wrapper.get('[data-testid="coverage-claim-CORE-S1-US3-3"]').text()).toBe(
+      'CORE-3 — Covers story CORE-S1-US3.',
+    )
   })
 
   it('saves its own fields without closing the next Story\'s dialog', async () => {

@@ -9,6 +9,7 @@ import type { IssueMilestoneRecord, IssueRecord } from '@kanban/contracts'
 import router from '../router'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import { useIssueOverlayStore } from '../stores/issue-overlay'
 import { useTicketDialogStore } from '../stores/ticket-dialog'
 import {
@@ -97,8 +98,7 @@ describe('the Ticket editor dialog', () => {
     await flushPromises()
 
     const dialog = wrapper.find('[data-testid="ticket-dialog"]')
-    expect(dialog.exists()).toBe(true)
-    expect(dialog.attributes('role')).toBe('dialog')
+    expect([roleOf(dialog.element), accessibleName(dialog.element)]).toEqual(['dialog', 'New issue'])
     expect(dialog.attributes('aria-modal')).toBe('true')
     const project = wrapper.find('[data-testid="ticket-project"]')
       .element as HTMLSelectElement
@@ -136,7 +136,8 @@ describe('the Ticket editor dialog', () => {
       'Spec authoring creates content versions end to end',
     )
     expect(wrapper.find('[data-testid="ticket-create"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="ticket-save-issue"]').exists()).toBe(true)
+    const save = wrapper.get('[data-testid="ticket-save-issue"]').element
+    expect([roleOf(save), accessibleName(save)]).toEqual(['button', 'Save issue'])
   })
 
   it('drawer Edit waits for a free issue read while four are on the wire', async () => {
@@ -210,8 +211,13 @@ describe('the Ticket editor dialog', () => {
     useTicketDialogStore().openEdit({ projectId: 4, ticketId: 1 })
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="ticket-title"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="ticket-description"]').exists()).toBe(true)
+    const fields = ['ticket-title', 'ticket-description'].map(
+      (testid) => wrapper.get(`[data-testid="${testid}"]`).element,
+    )
+    expect(fields.map((field) => [roleOf(field), accessibleName(field)])).toEqual([
+      ['textbox', 'Issue title'],
+      ['textbox', 'Issue description'],
+    ])
     expect(wrapper.find('[data-testid="ticket-slice"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="ticket-criteria-fact"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="ticket-completion"]').exists()).toBe(false)
@@ -284,8 +290,9 @@ describe('the Ticket editor dialog', () => {
     await wrapper.find('[data-testid="ticket-create"]').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="ticket-error"]').text()).toBe('the title cannot be empty')
-    expect(wrapper.find('[data-testid="ticket-dialog"]').exists()).toBe(true)
+    const refusal = wrapper.get('[data-testid="ticket-error"]').element
+    expect([roleOf(refusal), accessibleName(refusal)]).toEqual(['alert', 'the title cannot be empty'])
+    expect(roleOf(wrapper.get('[data-testid="ticket-dialog"]').element)).toBe('dialog')
   })
 
   it('editing an issue sends issue.save at the version the record was read at', async () => {
@@ -609,7 +616,9 @@ describe('the Ticket editor dialog', () => {
     useTicketDialogStore().openCreate({ projectId: null })
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="ticket-project-missing"]').exists()).toBe(true)
+    const missing = wrapper.get('[data-testid="ticket-project-missing"]').element
+    expect(roleOf(missing)).toBe('alert')
+    expect(accessibleName(missing)).toBe('Register a project before creating an issue. Register a project')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 

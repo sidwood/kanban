@@ -7,6 +7,7 @@ import type { SearchGlobalHit, SearchGlobalResponse } from '@kanban/contracts'
 import CommandPalette from './CommandPalette.vue'
 import { kanbanTransportKey } from '../core/transport'
 import type { ShellTransport } from '../core/transport'
+import { accessibleName, roleOf } from '../test/accessible'
 import { usePaletteStore } from '../stores/palette'
 
 function harness(answer: (request: unknown) => Promise<SearchGlobalResponse>) {
@@ -64,6 +65,10 @@ describe('CommandPalette', () => {
     await vi.waitFor(() => {
       expect(wrapper.findAll('[data-testid="palette-item"]').length).toBeGreaterThan(0)
     })
+    const items = [...wrapper.element.querySelectorAll('[data-testid="palette-item"]')]
+    expect(items.map((item) => [roleOf(item), accessibleName(item)])).toEqual([
+      ['button', 'ticketCORE-1 · Archive the register'],
+    ])
 
     expect(queries).toEqual([{ name: 'search.global', request: { q: 'archive' } }])
     expect(commands).toEqual([])

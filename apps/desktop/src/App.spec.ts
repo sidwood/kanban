@@ -368,7 +368,7 @@ describe('the application shell', () => {
   })
 
   // The editor has no destination at all: New Ticket opens the dialog
-  // in place, and the rail offers nothing (KAN-T139-AC1).
+  // in place, and the rail offers nothing.
   it('reaches the ticket editor from the board as a dialog, not from the rail', async () => {
     const wrapper = await mountApp(harness({ tickets: [ticket()] }).transport)
     expect(wrapper.find('[data-testid="rail-link-tickets"]').exists()).toBe(false)

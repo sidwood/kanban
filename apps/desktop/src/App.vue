@@ -79,8 +79,7 @@ function onGlobalKeydown(event: KeyboardEvent): void {
     return
   }
   // Quick Bug capture is a shortcut, not a destination: it opens on
-  // the Project the shell is scoped to, wherever the operator is
-  // (KAN-S4-US3).
+  // the Project the shell is scoped to, wherever the operator is.
   if ((event.metaKey || event.ctrlKey) && event.shiftKey && key === 'b') {
     event.preventDefault()
     if (ticketDialog.quickBugOpen) {

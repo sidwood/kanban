@@ -19,8 +19,7 @@ import AttentionInboxView from '../views/AttentionInboxView.vue'
 // The board is the front door; every operational surface the
 // application already had keeps its route. The Ticket editor is not
 // one of them: it is a dialog off New Ticket, off a Spec's uncovered
-// Story, and off the drawer's Edit, and has no destination of its own
-// (KAN-T139-AC1).
+// Story, and off the drawer's Edit, and has no destination of its own.
 const router = createRouter({
   history: createWebHistory(),
   routes: [

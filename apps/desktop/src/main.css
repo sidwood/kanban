@@ -9,7 +9,7 @@
 /*
  * The SmokeFree Surface presentation, carried as the Kanban design
  * tokens: the typography, colour ramps, themes, spacing radii, and
- * shadows the board preserves (DR-BP-02). Domain wording lives in the
+ * shadows the board preserves. Domain wording lives in the
  * components; only the presentation lives here.
  */
 @theme {

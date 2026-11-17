@@ -44,7 +44,7 @@ describe('the route catalogue', () => {
   })
 
   // The Ticket editor is a dialog off context and a shortcut, so it
-  // has no destination to resolve at all (KAN-T139-AC1).
+  // has no destination to resolve at all.
   it('has no Ticket editor destination', () => {
     expect(router.resolve('/planning/tickets').matched).toHaveLength(0)
   })

@@ -1268,7 +1268,7 @@ mod executable_graph {
         assert_eq!(
             edges,
             vec![edge(first, second)],
-            "approval installs the proposal edges (Sid ruling 3)"
+            "approval installs the proposal edges"
         );
         let waiting = harness
             .core

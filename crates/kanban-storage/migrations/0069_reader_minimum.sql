@@ -11,14 +11,17 @@
 -- The migration runner writes the row: it seeds it here from the
 -- classification of every earlier migration and raises it with each
 -- later migration that is marked as raising. The triggers below refuse
--- to lower it, replace it, or delete it, so no ordinary write can let
--- an older build back in. Earlier builds never touch this table, so
--- nothing here refuses a write an earlier build makes. Every statement
--- is guarded, so a repeated upgrade does not fail.
+-- to lower it, replace it, or delete it, and the column check refuses
+-- any value that is not an integer, so no ordinary write can let an
+-- older build back in or leave a value no build can read. Earlier
+-- builds never touch this table, so nothing here refuses a write an
+-- earlier build makes. Every statement is guarded, so a repeated
+-- upgrade does not fail.
 
 CREATE TABLE IF NOT EXISTS reader_minimum (
     id INTEGER PRIMARY KEY CHECK (id = 1),
-    minimum_version INTEGER NOT NULL CHECK (minimum_version >= 0)
+    minimum_version INTEGER NOT NULL
+        CHECK (typeof(minimum_version) = 'integer' AND minimum_version >= 0)
 );
 
 CREATE TRIGGER IF NOT EXISTS reader_minimum_never_lowered

@@ -2222,6 +2222,50 @@ mod tests {
         assert_eq!(stored_minimum(&database), before + 1);
     }
 
+    #[test]
+    fn ordinary_writers_cannot_store_a_value_that_is_not_an_integer_as_the_minimum() {
+        let (_dir, mut database) = scratch_database();
+        database
+            .migrate(&AllowAllMigrations)
+            .expect("the migrations apply");
+        let before = stored_minimum(&database);
+
+        for literal in ["'abc'", "9999.5", "1e300", "x'00'", "NULL"] {
+            let statements = [
+                format!("UPDATE reader_minimum SET minimum_version = {literal}"),
+                format!("INSERT INTO reader_minimum (id, minimum_version) VALUES (1, {literal})"),
+                format!(
+                    "INSERT OR REPLACE INTO reader_minimum (id, minimum_version) \
+                     VALUES (1, {literal})"
+                ),
+            ];
+            for statement in statements {
+                let outcome = database.connection().execute(&statement, []);
+
+                assert!(outcome.is_err(), "{statement} is refused");
+            }
+        }
+
+        let stored_type: String = database
+            .connection()
+            .query_row(
+                "SELECT typeof(minimum_version) FROM reader_minimum WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .expect("the minimum is readable");
+        assert_eq!(stored_type, "integer");
+        assert_eq!(stored_minimum(&database), before);
+        database
+            .connection()
+            .execute(
+                "UPDATE reader_minimum SET minimum_version = ?1",
+                [before + 1],
+            )
+            .expect("raising by an integer is allowed");
+        assert_eq!(stored_minimum(&database), before + 1);
+    }
+
     /// Fabricate what a newer build leaves behind: history rows for
     /// migrations this build has never heard of, and the minimum.
     fn fabricate_newer_history(database: &Database, additive: i64, minimum: i64) {

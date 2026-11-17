@@ -28,7 +28,7 @@ class CredentialAccountTests(unittest.TestCase):
     any other."""
 
     def setUp(self):
-        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.root = Path(tempfile.mkdtemp(prefix="kanban-test-")).resolve()
         self.addCleanup(lambda: __import__("shutil").rmtree(self.root, ignore_errors=True))
 
     def directory(self, *parts):
@@ -97,7 +97,7 @@ class FakeSecurity:
 
 class InstallationSecretTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.root = Path(tempfile.mkdtemp(prefix="kanban-test-")).resolve()
         self.addCleanup(lambda: __import__("shutil").rmtree(self.root, ignore_errors=True))
         self.data = self.root / "Kanban"
         (self.data / "installation-credential").mkdir(parents=True)
@@ -734,7 +734,7 @@ class BearerTests(unittest.TestCase):
         redact.add(secret)
 
         def reason_for(message):
-            with tempfile.TemporaryDirectory(prefix="ka-stop-", dir="/tmp") as root:
+            with tempfile.TemporaryDirectory(prefix="kanban-test-stop-", dir="/tmp") as root:
                 data_dir = Path(root) / "Kanban"
                 data_dir.mkdir()
                 path = data_dir / "core.sock"
@@ -835,7 +835,7 @@ class CoreProcessTests(unittest.TestCase):
         import sys
         import tempfile
         from pathlib import Path
-        with tempfile.TemporaryDirectory() as root:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as root:
             data_dir = Path(root) / ("d" * 120) / "Kanban"
             core = harness.CoreProcess(sys.executable, data_dir, 1, Path(root) / "core.log")
             with self.assertRaises(harness.HarnessError) as raised:
@@ -1155,7 +1155,7 @@ class SelectionTests(unittest.TestCase):
         core.assert_not_called()
 
     def test_a_read_only_selection_with_no_readable_test_is_rejected_before_a_core_starts(self):
-        with tempfile.TemporaryDirectory() as root:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as root:
             data = Path(root) / "Kanban"
             data.mkdir()
             (data / "kanban.sqlite").write_bytes(b"")
@@ -1172,7 +1172,7 @@ class StartupFailureTests(unittest.TestCase):
     def test_a_core_that_never_opens_its_port_is_reaped(self):
         import signal
 
-        with tempfile.TemporaryDirectory() as root:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as root:
             root = Path(root)
             script = root / "sleeping-core"
             script.write_text("#!/bin/sh\nexec sleep 30\n")
@@ -1216,7 +1216,7 @@ class StartupFailureTests(unittest.TestCase):
                 process.wait(timeout=5)
 
         self.addCleanup(kill)
-        with tempfile.TemporaryDirectory() as root, \
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as root, \
                 patch.object(harness.CoreProcess, "start", start), \
                 patch("scripts.acceptance.harness.keychain_secret",
                       side_effect=AssertionError("keychain")):
@@ -1283,7 +1283,7 @@ class ReadOnlyStoreTests(unittest.TestCase):
                 return harness.ToolResult(True, payloads.get(name, {}))
 
         FakeCore.started = []
-        with tempfile.TemporaryDirectory() as root:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as root:
             inspected = Path(root) / "store"
             data = inspected / "Kanban"
             data.mkdir(parents=True)
@@ -1329,7 +1329,7 @@ class ReadOnlyStoreTests(unittest.TestCase):
                 }
                 return harness.ToolResult(True, payloads.get(name, {}))
 
-        with tempfile.TemporaryDirectory() as root:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as root:
             inspected = Path(root)
             (inspected / "kanban.sqlite").write_bytes(b"original-database")
             captured = StringIO()
@@ -1355,7 +1355,7 @@ class ReadOnlyStoreTests(unittest.TestCase):
             self.assertTrue(failed)
 
     def test_a_snapshot_keeps_private_credential_permissions(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             source = Path(tmp) / "source"
             private = source / "installation-credential"
             private.mkdir(parents=True, mode=0o700)
@@ -1423,7 +1423,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
         from contextlib import redirect_stdout
         from scripts.acceptance import __main__ as cli
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp)
             inspected = root / "inspected"
             data = inspected / "Kanban"
@@ -1476,7 +1476,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertIn("Kanban/kanban.sqlite-wal", names)
 
     def test_linked_database_sidecars_record_present_absent_and_changed_bytes(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp)
             store = root / "store"
             outside = root / "outside"
@@ -1526,7 +1526,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertEqual(after["kanban.sqlite-journal"], present["kanban.sqlite-journal"])
 
     def test_a_sqlite_header_link_records_sidecars_beside_its_target(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp)
             store = root / "store"
             outside = root / "outside"
@@ -1542,7 +1542,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertEqual(fingerprint["payload.bin-journal"], ("absent",))
 
     def test_a_linked_text_file_keeps_its_raw_target_and_content(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp)
             store = root / "store"
             outside = root / "outside"
@@ -1571,7 +1571,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             )
 
     def test_an_in_store_link_records_the_target_content(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             store = Path(tmp)
             (store / "attention.bin").write_bytes(b"initial")
             (store / "link").symlink_to("attention.bin")
@@ -1585,7 +1585,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             )
 
     def test_a_dangling_link_is_recorded_as_dangling(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             store = Path(tmp)
             link = store / "missing"
             link.symlink_to("missing-target")
@@ -1595,7 +1595,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertEqual(harness.store_changes(fingerprint, harness.store_fingerprint(store)), [])
 
     def test_a_looping_link_stops_within_a_fixed_hop_bound(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             store = Path(tmp)
             (store / "self").symlink_to("self")
             (store / "a").symlink_to("b")
@@ -1626,7 +1626,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
         return current
 
     def test_retargeting_a_link_records_the_new_text_and_content(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp)
             store = root / "store"
             outside = root / "outside"
@@ -1648,7 +1648,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertEqual(harness.store_changes(before, after), ["current"])
 
     def test_a_link_to_a_directory_is_not_walked(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp)
             store = root / "store"
             external = root / "external"
@@ -1664,7 +1664,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertEqual(harness.store_changes(before, harness.store_fingerprint(store)), [])
 
     def test_an_in_store_sidecar_keeps_its_own_bytes(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp)
             store = root / "store"
             outside = root / "outside"
@@ -1691,7 +1691,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             )
 
     def test_an_unlinked_store_fingerprint_matches_the_file_walk(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             store = Path(tmp)
             nested = store / "nested"
             nested.mkdir()
@@ -1718,7 +1718,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             )
 
     def test_hard_linked_relative_symlinks_resolve_from_their_own_directories(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp).resolve()
             store = root / "store"
             outside = root / "outside"
@@ -1754,7 +1754,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertEqual(link.read_bytes(), target.read_bytes())
 
     def test_a_loop_in_a_target_parent_is_not_a_dangling_link(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp).resolve()
             store = root / "store"
             outside = root / "outside"
@@ -1779,7 +1779,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             self.assertEqual(harness.store_changes(before, after), ["cycle-payload"])
 
     def test_an_unreadable_target_is_not_a_dangling_link(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
             root = Path(tmp).resolve()
             store = root / "store"
             store.mkdir()
@@ -1805,7 +1805,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             for chained in (False, True):
                 for absolute in (False, True):
                     with self.subTest(suffix=suffix, chained=chained, absolute=absolute):
-                        with tempfile.TemporaryDirectory() as tmp:
+                        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
                             root = Path(tmp).resolve()
                             store = root / "store"
                             outside = root / "outside"
@@ -1828,7 +1828,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
 
     def test_an_external_link_becoming_valid_changes_the_store_identity(self):
         for suffix in ("/", "/.", "/./"):
-            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
                 root = Path(tmp).resolve()
                 store = root / "store"
                 outside = root / "outside"
@@ -1860,7 +1860,7 @@ class LinkedStoreFingerprintTests(unittest.TestCase):
             for chained in (False, True):
                 for absolute in (False, True):
                     with self.subTest(suffix=suffix, chained=chained, absolute=absolute):
-                        with tempfile.TemporaryDirectory() as tmp:
+                        with tempfile.TemporaryDirectory(prefix="kanban-test-") as tmp:
                             root = Path(tmp).resolve()
                             store = root / "store"
                             outside = root / "outside"

@@ -33,7 +33,7 @@ class SourceSnapshotTests(unittest.TestCase):
 class InputStagingTests(unittest.TestCase):
     def test_release_hook_requires_exact_staged_source_and_identity(self):
         self.assertTrue(hasattr(package_inputs, "verify_inputs"), "missing staged release-hook verification")
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             files = {"source": ("100644", b"exact source")}
             with package_inputs.staged_inputs(files, IDENTITY, Path(directory) / "staging") as (root, receipt):
                 environment = {"KANBAN_PACKAGE_INPUT_SHA256": receipt["input_sha256"],
@@ -56,7 +56,7 @@ class InputStagingTests(unittest.TestCase):
                     package_inputs.verify_inputs(root, environment)
 
     def test_staging_rejects_unsafe_paths_and_borrowed_roots(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             base = Path(directory) / "staging"
             for name, mode in [("../escape", "100644"), ("/escape", "100644"),
                                (".git/HEAD", "100644"), ("link", "120000")]:
@@ -76,7 +76,7 @@ class InputStagingTests(unittest.TestCase):
             self.assertEqual(list(borrowed.iterdir()), [])
 
     def test_lock_prevents_overlap_and_cleanup_preserves_unowned_files(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             base = Path(directory) / "staging"
             files = {"script": ("100755", b"exact source")}
             with package_inputs.staged_inputs(files, IDENTITY, base) as (root, receipt):

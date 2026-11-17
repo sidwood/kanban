@@ -14,7 +14,7 @@ class InstalledSmokeTests(unittest.TestCase):
     def test_installation_supports_a_long_default_temporary_directory(self):
         import socket
         from unittest.mock import patch
-        with tempfile.TemporaryDirectory() as outer:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as outer:
             long_default = Path(outer) / ("nested-" * 20)
             long_default.mkdir()
             with patch.object(tempfile, "tempdir", str(long_default)):
@@ -35,7 +35,7 @@ class InstalledSmokeTests(unittest.TestCase):
                     package_smoke.remove_owned_credential(account)
 
     def test_identity_uses_the_tauri_resource_layout(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             app = Path(directory) / "Kanban.app"
             resource = app / "Contents/Resources/resources/build-identity.json"
             resource.parent.mkdir(parents=True)
@@ -45,7 +45,7 @@ class InstalledSmokeTests(unittest.TestCase):
 
     def test_selected_storage_matches_the_service_database_name(self):
         import sqlite3
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             root = Path(directory)
             with sqlite3.connect(root / "kanban.sqlite") as database:
                 database.execute("CREATE TABLE fixture (id INTEGER PRIMARY KEY)")
@@ -55,7 +55,7 @@ class InstalledSmokeTests(unittest.TestCase):
                 package_smoke.require_stopped_data(root)
 
     def test_missing_image_fails_with_a_failed_receipt(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             root = Path(directory)
             report = root / "receipt.json"
             result = subprocess.run(

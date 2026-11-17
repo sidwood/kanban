@@ -19,7 +19,7 @@ class ReleaseBuildTests(unittest.TestCase):
         patch = subprocess.check_output(["git", "diff", "--binary", "HEAD"], cwd=ROOT)
         untracked = subprocess.check_output(
             ["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT).split(b"\0")
-        with tempfile.TemporaryDirectory(prefix="kanban-cross-root-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-cross-root-") as temporary:
             directory = Path(os.environ.get("KANBAN_PACKAGING_TEST_ROOT", temporary))
             if directory != Path(temporary):
                 directory.mkdir(parents=True, exist_ok=False)
@@ -66,7 +66,7 @@ class ReleaseBuildTests(unittest.TestCase):
                                 f"{hashlib.sha256(left).hexdigest()} != {hashlib.sha256(right).hexdigest()}")
 
     def test_just_package_builds_real_release_sidecars_and_app(self):
-        with tempfile.TemporaryDirectory(prefix="kanban-release-test-") as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-release-") as directory:
             output = Path(directory) / "artifacts"
             result = subprocess.run(["just", "package", "--allow-dirty", "--output", str(output)], cwd=ROOT)
             self.assertEqual(result.returncode, 0, "just package must build, not describe, the release")

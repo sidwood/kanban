@@ -55,7 +55,7 @@ class FinderCatalogTests(unittest.TestCase):
         return data
 
     def assert_rejected_unchanged(self, data):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             image = Path(directory) / "catalog.bin"
             image.write_bytes(data)
             try:
@@ -66,7 +66,7 @@ class FinderCatalogTests(unittest.TestCase):
 
     def test_only_regular_file_defaults_are_cleared_and_repeating_is_safe(self):
         for mode in (0o100644, 0o120777):
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
                 data = self.catalog_image()
                 second = 5120 + 272 + 10
                 struct.pack_into(">H", data, second + 42, mode)
@@ -239,7 +239,7 @@ class FinderCatalogTests(unittest.TestCase):
         expected = bytearray(data)
         for key in (5120 + 14, 5120 + 272):
             expected[key + 10 + 48:key + 10 + 56] = bytes(8)
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             image = Path(directory) / "catalog.bin"
             image.write_bytes(data)
             package.clear_xorriso_finder_info(image)
@@ -326,7 +326,7 @@ class PackagingTests(unittest.TestCase):
 
     def test_udif_normalization_changes_only_its_unsigned_segment_id(self):
         self.assertTrue(hasattr(package, "normalize_udif"), "missing validated UDIF boundary")
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             path = Path(directory) / "fixture.dmg"
             footer = bytearray(512)
             footer[:12] = b"koly" + struct.pack(">II", 4, 512)
@@ -348,7 +348,7 @@ class PackagingTests(unittest.TestCase):
                 package.normalize_udif(path, bytes(32))
 
     def test_app_archive_contains_every_byte_with_stable_metadata(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-") as directory:
             root = Path(directory)
             archives = []
             for index in range(2):

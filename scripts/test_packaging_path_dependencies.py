@@ -31,7 +31,7 @@ class ExternalPathReproducibilityTests(unittest.TestCase):
             "apps/shell/src/main.rs": 'fn main() { println!("{}", repro_core::message()); }\n',
         }
         products = []
-        with tempfile.TemporaryDirectory(prefix="kanban-path-regression-") as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-path-regression-") as directory:
             for label in ("first", "second"):
                 root = Path(directory) / label
                 for name, content in sources.items():

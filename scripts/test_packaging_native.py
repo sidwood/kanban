@@ -30,7 +30,7 @@ import package
 class NativePackagingTests(unittest.TestCase):
     def test_icon_is_repeatable_and_native_readable(self):
         self.assertTrue(hasattr(package, "make_icon"), "missing generated release icon")
-        with tempfile.TemporaryDirectory(prefix="kanban-icon-") as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-icon-") as directory:
             paths = [Path(directory) / f"icon-{index}.icns" for index in range(2)]
             for path in paths:
                 package.make_icon(ROOT / "apps/desktop/src-tauri/icons/icon.png", path)
@@ -41,7 +41,7 @@ class NativePackagingTests(unittest.TestCase):
 
     def test_independent_images_have_identical_bytes_and_mount(self):
         self.assertTrue(SCRIPT.exists(), "the native image packaging entry point is missing")
-        with tempfile.TemporaryDirectory(prefix="kanban-native-package-") as directory:
+        with tempfile.TemporaryDirectory(prefix="kanban-test-native-package-") as directory:
             root = Path(directory)
             source = root / "fixture.c"
             source.write_text('#include <stdio.h>\nint main(void) { puts("packaging fixture"); return 0; }\n')

@@ -45,12 +45,13 @@ build: need-rust need-web
     cargo build --workspace
     pnpm -r run build
 
-# fmt, clippy, Rust tests, contract drift, the repository gates, the
-# spelling gate, the CI workflow policy, web lint, typecheck, and web
-# tests.
+# fmt, clippy, the scratch sweep, Rust tests, contract drift, the
+# repository gates, the spelling gate, the CI workflow policy, web
+# lint, typecheck, and web tests.
 check: need-rust need-web
     cargo fmt --all --check
     cargo clippy --workspace --all-targets -- -D warnings
+    just sweep-scratch
     cargo test --workspace
     just check-shell
     just verify-contracts
@@ -61,6 +62,12 @@ check: need-rust need-web
     pnpm -r run lint
     pnpm -r run typecheck
     pnpm -r run test
+
+# Remove the scratch directories a killed test run left behind: those
+# named kanban-test-* that have not changed for a day, in the system
+# temporary directory. Nothing else is touched.
+sweep-scratch: need-rust
+    cargo run --quiet -p kanban-scratch --bin sweep-scratch
 
 # The Tauri shell workspace: fmt, clippy, and tests for the crate in
 # apps/desktop/src-tauri, which is deliberately outside the root
@@ -155,6 +162,7 @@ check-packaging:
     python3 scripts/test_package_inputs.py
     python3 scripts/test_packaging_path_dependencies.py
     python3 -m unittest scripts.test_package_smoke -v
+    python3 -m unittest scripts.test_scratch_directories -v
 
 [positional-arguments]
 package-smoke *args:

@@ -126,7 +126,7 @@ const PACED_DEADLINE: Duration = Duration::from_millis(500);
 /// bound the stall it scripts outlasts the deadline.
 const PIECES: usize = 16;
 
-/// KAN-T142-AC2: one request, one deadline. A peer that keeps
+/// One request, one deadline. A peer that keeps
 /// feeding complete event frames answers every individual read well
 /// inside its window, so only a deadline over the whole round trip
 /// can stop it holding the request — and everything queued behind
@@ -166,7 +166,7 @@ fn a_request_deadline_covers_the_event_frames_that_arrive_before_its_answer() {
     );
 }
 
-/// KAN-T142-AC2: a response line arriving one fragment at a time
+/// A response line arriving one fragment at a time
 /// spends that same one deadline. Each fragment is timely; the line
 /// they build is not.
 #[test]
@@ -203,7 +203,7 @@ fn a_request_deadline_covers_a_response_that_arrives_in_fragments() {
     );
 }
 
-/// KAN-T142-AC2: an answer that arrives after its own request gave
+/// An answer that arrives after its own request gave
 /// up must never be read as the next request's. A prompt result is
 /// an acknowledgement of delivery, so a stale one satisfying a later
 /// prompt would record a delivery nobody accepted.
@@ -442,7 +442,7 @@ fn a_paced_prompt_uses_the_requested_non_empty_fragment_count() {
     );
 }
 
-/// DR-HB-11, KAN-T78-AC2: the subscription is not a request. Its
+/// The subscription is not a request. Its
 /// caller's window is the only bound on it, so a quiet session that
 /// pushes an event long after a request would have expired is still
 /// observed rather than torn down.

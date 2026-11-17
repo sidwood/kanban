@@ -1,8 +1,8 @@
-//! Reconciliation (DR-HB-09): full session state is compared on a
+//! Reconciliation: full session state is compared on a
 //! fixed cadence — every five minutes by default — and every
 //! difference the comparison finds is reported, so observation
 //! survives the push events a session missed. A per-Project polling
-//! fallback (DR-HB-10) tightens that cadence to whole-session
+//! fallback tightens that cadence to whole-session
 //! captures every ten seconds for Projects that opt in.
 
 use std::time::{Duration, SystemTime};
@@ -14,15 +14,15 @@ use crate::client::SessionClient;
 use crate::error::HerdrError;
 use crate::protocol::Snapshot;
 
-/// How often reconciliation compares full session state by default
-/// (DR-HB-09): every five minutes.
+/// How often reconciliation compares full session state by default:
+/// every five minutes.
 pub const DEFAULT_RECONCILIATION_INTERVAL: Duration = Duration::from_secs(5 * 60);
 
-/// The whole-session polling fallback's interval (DR-HB-10): ten
+/// The whole-session polling fallback's interval: ten
 /// seconds.
 pub const DEFAULT_POLLING_FALLBACK_INTERVAL: Duration = Duration::from_secs(10);
 
-/// The per-Project whole-session polling fallback (DR-HB-10):
+/// The per-Project whole-session polling fallback:
 /// available to every Project, off until one opts in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PollingFallback {
@@ -161,7 +161,7 @@ pub struct SnapshotDifference {
     pub changes: Vec<StateDifference>,
 }
 
-/// Compare full session state (DR-HB-09): every top-level key of the
+/// Compare full session state: every top-level key of the
 /// state Herdr exposed, deep-compared per key. Capture stamps move
 /// with every capture and identity is verified by the session
 /// mapping, so neither participates in the comparison. State Herdr

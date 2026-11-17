@@ -4,7 +4,7 @@ use kanban_domain::HerdrSession;
 
 /// The `--session` arguments for one Herdr command or connector: a
 /// named session passes `--session NAME`, and the default session
-/// passes nothing at all, so Herdr selects its own default (DR-HB-20).
+/// passes nothing at all, so Herdr selects its own default.
 pub fn session_arguments(session: &HerdrSession) -> Vec<String> {
     match session.as_name() {
         Some(name) => vec!["--session".to_owned(), name.to_owned()],

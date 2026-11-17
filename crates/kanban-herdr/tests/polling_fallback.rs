@@ -1,5 +1,5 @@
-//! Client gate for the whole-session polling fallback (KAN-T41,
-//! DR-HB-10): a per-Project ten-second cadence of full-session
+//! Client gate for the whole-session polling fallback: a per-Project
+//! ten-second cadence of full-session
 //! captures, available to any Project that opts in and off for every
 //! Project that has not.
 
@@ -41,7 +41,7 @@ fn snapshot_of(state: Value) -> kanban_herdr::Snapshot {
 fn polling_fallback_is_off_by_default() {
     assert!(
         !PollingFallback::default().is_enabled(),
-        "the polling fallback is off unless a Project opts in (DR-HB-10)"
+        "the polling fallback is off unless a Project opts in"
     );
     assert_eq!(
         ReconciliationPlan::default().effective_interval(),
@@ -55,7 +55,7 @@ fn polling_fallback_carries_the_ten_second_interval() {
     assert_eq!(
         DEFAULT_POLLING_FALLBACK_INTERVAL,
         Duration::from_secs(10),
-        "the whole-session polling fallback polls every ten seconds (DR-HB-10)"
+        "the whole-session polling fallback polls every ten seconds"
     );
     assert_eq!(
         PollingFallback::off().interval(),

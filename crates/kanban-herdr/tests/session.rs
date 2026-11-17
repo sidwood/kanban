@@ -65,7 +65,7 @@ fn identical_workspace_identifiers_resolve_inside_their_own_sessions() {
     let dir = kanban_scratch::tempdir().expect("a scratch directory is available");
     // Two sessions serve the same Herdr workspace identifier mapped to
     // two different product workspaces: identity resolves inside the
-    // session the binding selected, never across sessions (DR-HB-19).
+    // session the binding selected, never across sessions.
     let _alpha = ScriptedSession::bind_with_workspace(
         dir.path(),
         "alpha",

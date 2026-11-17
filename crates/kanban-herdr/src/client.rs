@@ -1,4 +1,4 @@
-//! The per-session Herdr socket client (DR-HB-12).
+//! The per-session Herdr socket client.
 
 use std::collections::VecDeque;
 use std::io::{ErrorKind, Read, Write};
@@ -15,7 +15,7 @@ use crate::protocol::{HerdrRequest, HerdrResponse, Snapshot};
 use crate::session::SessionMapping;
 
 /// How long one request round-trip may block before the observer
-/// treats the session as unresponsive (DR-HB-11).
+/// treats the session as unresponsive.
 ///
 /// This bounds the whole round trip, not each read within it: the
 /// write, every push event that overtakes the answer, the fragments
@@ -23,7 +23,7 @@ use crate::session::SessionMapping;
 /// same budget. A session that keeps feeding complete frames, or
 /// one response fragment at a time, is therefore unable to hold a
 /// request — or the delivery authorisation waiting on it — open
-/// past this (KAN-T142-AC2).
+/// past this.
 pub const SESSION_IO_TIMEOUT: Duration = Duration::from_secs(5);
 
 const MAX_RESPONSE_FRAME_BYTES: usize = 4 * 1024 * 1024;
@@ -47,7 +47,7 @@ pub struct PromptRequest {
 }
 
 /// The role tab dispatch wakes: the Project Coordinator, never an
-/// implementation agent (DR-HB-14, DR-HB-16).
+/// implementation agent.
 pub const COORDINATOR_ROLE: &str = "coordinator";
 
 /// A wake delivered to the Project Coordinator on dispatch.
@@ -281,7 +281,7 @@ impl SessionClient {
     /// however many event frames or response fragments arrive in
     /// between. A request that runs out of time abandons the
     /// connection rather than leaving an answer in flight that could
-    /// satisfy the next one (KAN-T142-AC2).
+    /// satisfy the next one.
     fn request<T>(
         &mut self,
         request: HerdrRequest,
@@ -348,7 +348,7 @@ impl SessionClient {
     /// answer from the next request's, so the socket is shut down and
     /// every later call refuses: a prompt result arriving after its
     /// deadline can then neither answer another request nor be
-    /// recorded as a delivery (KAN-T142-AC2).
+    /// recorded as a delivery.
     fn abandon(&mut self) {
         self.abandoned = true;
         self.pending.clear();

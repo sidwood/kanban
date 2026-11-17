@@ -1,5 +1,5 @@
-//! Herdr gate for coordinator waking (KAN-T42-AC3, DR-HB-14,
-//! DR-HB-16): the core wakes the Project Coordinator over the per-
+//! Herdr gate for coordinator waking: the core wakes the Project
+//! Coordinator over the per-
 //! session socket on dispatch and never launches implementation
 //! agents itself.
 
@@ -83,7 +83,7 @@ fn wake_never_launches_an_implementation_agent() {
     );
     for request in &recorded {
         // Exhaustive: a Launch (or any other) method would fail to
-        // compile here, which is how DR-HB-16 stays enforced.
+        // compile here, which is how the launch gate stays enforced.
         match request {
             HerdrRequest::Snapshot
             | HerdrRequest::Subscribe

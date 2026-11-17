@@ -24,7 +24,7 @@ pub fn herdr_sessions_dir() -> Result<PathBuf, HerdrError> {
 
 /// The per-session Herdr socket for `session`. The default session is
 /// addressed by its own well-known socket; no session name travels
-/// with the connection (DR-HB-20).
+/// with the connection.
 pub fn session_socket_path(session: &HerdrSession) -> Result<PathBuf, HerdrError> {
     session_socket_in(&herdr_sessions_dir()?, session)
 }

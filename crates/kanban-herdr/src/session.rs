@@ -1,6 +1,6 @@
 //! One Project's Herdr binding: the effective session, the product
 //! workspace it maps, and the target Herdr workspace inside that
-//! session (DR-HB-01, DR-HB-02, DR-HB-19).
+//! session.
 
 use kanban_domain::HerdrSession;
 
@@ -39,7 +39,7 @@ impl SessionMapping {
 
     /// The one target Herdr workspace, resolved inside the effective
     /// session: the same identifier in a different session is a
-    /// different workspace (DR-HB-19).
+    /// different workspace.
     pub fn herdr_workspace(&self) -> &str {
         &self.herdr_workspace
     }

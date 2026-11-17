@@ -16,7 +16,7 @@ pub enum HerdrRequest {
     /// Deliver a prompt to one role tab.
     Prompt { role: String, message: String },
     /// Wake one role tab — the Project Coordinator on dispatch —
-    /// without launching an implementation agent (DR-HB-14, DR-HB-16).
+    /// without launching an implementation agent.
     Wake {
         role: String,
         dispatch_request_id: u64,

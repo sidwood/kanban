@@ -207,8 +207,7 @@ fn a_hold_before_close_ends_every_connection() {
 /// Every connection can carry its own script, the final one
 /// repeating: a test gives one connection a refusal, the next a held
 /// subscription that closes, so an observer loop is scripted cycle by
-/// cycle instead of one behaviour split across every connection
-/// (KAN-T130-AC1).
+/// cycle instead of one behaviour split across every connection.
 #[test]
 fn connection_scripts_serve_each_connection_in_order() {
     let dir = kanban_scratch::tempdir().expect("a scratch directory is available");

@@ -1,4 +1,4 @@
-//! Client gate for reconciliation (KAN-T41, DR-HB-09): full session
+//! Client gate for reconciliation: full session
 //! state is compared on a fixed cadence — every five minutes by
 //! default — and every difference the comparison finds is reported,
 //! so observation survives the push events a session missed.
@@ -52,7 +52,7 @@ fn reconcile_defaults_to_five_minutes() {
     assert_eq!(
         DEFAULT_RECONCILIATION_INTERVAL,
         Duration::from_secs(5 * 60),
-        "reconciliation compares full session state every five minutes by default (DR-HB-09)"
+        "reconciliation compares full session state every five minutes by default"
     );
     assert_eq!(
         ReconciliationPlan::default().interval(),

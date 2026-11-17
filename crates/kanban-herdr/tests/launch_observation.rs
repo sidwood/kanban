@@ -1,4 +1,4 @@
-//! Herdr gate for launch observation (KAN-T46-AC3, DR-HB-15, DR-HB-16):
+//! Herdr gate for launch observation:
 //! the Coordinator launches implementation agents through the
 //! session socket prompt path, and the launch is observable through
 //! telemetry — never through a direct Kanban launch method.
@@ -82,7 +82,7 @@ fn launch_observation_never_uses_a_direct_kanban_launch_method() {
 
     for request in fixture.recorded_requests() {
         // Exhaustive: a Launch (or any other) method would fail to
-        // compile here, which is how DR-HB-16 stays enforced.
+        // compile here, which is how the launch gate stays enforced.
         match request {
             HerdrRequest::Snapshot
             | HerdrRequest::Subscribe

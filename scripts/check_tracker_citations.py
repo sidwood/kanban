@@ -17,16 +17,19 @@ import re
 import sys
 from pathlib import Path
 
-# A full identifier carries its family prefix; a bare one is a ticket
-# or criterion row cited alone, usually in parentheses after a
-# sentence. The lookbehind keeps rendered keys and full ids out of the
-# bare net.
+# A full identifier carries its family prefix; a bare one is a ticket,
+# criterion, story, or requirement row cited alone, usually in
+# parentheses after a sentence. A ruling is cited by its number. The
+# lookbehind keeps rendered keys and full ids out of the bare net.
 FULL_ID = re.compile(
     r'kan-[tsp][0-9]+(?:-us[0-9]+|-ac[0-9]+)?'
     r'|kan_[tsp][0-9]+(?:_(?:us|ac)[0-9]+)?'
     r'|dr-[a-z]+-[0-9]+', re.I
 )
-BARE_ID = re.compile(r'(?<![\w-])(?:t[0-9]+|ac[0-9]+)\b', re.I)
+BARE_ID = re.compile(
+    r'(?<![\w-])(?:(?:t|ac|us)[0-9]+|r[0-9]{2})\b'
+    r'|\brulings?\s+[0-9]+\b', re.I
+)
 
 HASH_COMMENT = {'.sh', '.py', '.yml', '.yaml', '.toml', '.workflow'}
 SLASH_COMMENT = {'.rs', '.mjs', '.js', '.ts'}

@@ -224,6 +224,25 @@ prove_citation_check_bites() {
     $'# don\'t cite (T38), it isn\'t the reason\n' \
     "the citation check with a planted citation between apostrophes"
 
+  # A ruling, a story, and a requirement row cited by number alone.
+  plant_and_refuse "$domain" \
+    $'// The graph stands (Sid ruling 3).\n' \
+    "the citation check with a planted ruling citation"
+  plant_and_refuse "$domain" \
+    $'// The queue drains in order (US6).\n' \
+    "the citation check with a planted story citation"
+  plant_and_refuse "$domain" \
+    $'/// Refused once closed (R05).\n' \
+    "the citation check with a planted requirement-row citation"
+
+  # A rendered key or a fixture value is product data and stays clean.
+  mkdir -p "$tree/$(dirname "$domain")"
+  printf '%s' $'let key = "KAN-T1"; // renders as CORE-T17\n' \
+    >"$tree/$domain"
+  python3 "$judge" "$tree" >"$work/citations-data.log" 2>&1 \
+    || fail "the citation check refused product data:"$'\n'"$(cat "$work/citations-data.log")"
+  rm "$tree/$domain"
+
   rm -rf "$tree"
 
   local live
